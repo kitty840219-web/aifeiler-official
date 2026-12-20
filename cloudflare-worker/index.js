@@ -1,4 +1,8 @@
-const ALLOWED_ORIGIN = "https://kitty840219-web.github.io";
+const ALLOWED_ORIGINS = new Set([
+  "https://kitty840219-web.github.io",
+  "https://www.aifeiler-design.com",
+  "https://aifeiler-design.com",
+]);
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.6-flash"];
 
 const SYSTEM_PROMPT = `你是一位專業、溫柔但不迴避重點的繁體中文塔羅解讀師，同時通曉星座、八字與紫微斗數。
@@ -18,7 +22,7 @@ const SYSTEM_PROMPT = `你是一位專業、溫柔但不迴避重點的繁體中
 
 function cors(origin) {
   return {
-    "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN,
+    ...(ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Content-Type": "application/json; charset=utf-8",
@@ -182,7 +186,7 @@ const worker = {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method !== "POST") return json({ error: "只接受 POST 請求" }, 405, origin);
-    if (origin && origin !== ALLOWED_ORIGIN && !origin.startsWith("http://localhost:")) {
+    if (origin && !ALLOWED_ORIGINS.has(origin) && !origin.startsWith("http://localhost:")) {
       return json({ error: "不允許的來源" }, 403, origin);
     }
     if (!env.GEMINI_API_KEY) return json({ error: "服務尚未完成設定" }, 503, origin);
