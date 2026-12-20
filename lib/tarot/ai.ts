@@ -1,5 +1,5 @@
 import { CardDraw } from "./cards";
-import { ReadingReport, ReadingStyle } from "./reading";
+import { generateReading, ReadingReport, ReadingStyle } from "./reading";
 
 // Gemini 金鑰只會留在 Cloudflare Worker 的加密密鑰中，不會送到瀏覽器。
 export const TAROT_API_URL = process.env.NEXT_PUBLIC_TAROT_API_URL || "https://claude.kitty840219.workers.dev";
@@ -59,12 +59,24 @@ export async function requestAiReading(
   try {
     return await postReading(body);
   } catch (error) {
-    // A bare "Failed to fetch" is usually a transient network/cold-start hiccup, not a real
-    // server error — retry once before surfacing it to the user.
-    if (error instanceof TypeError) {
-      await sleep(800);
+    if (!(error instanceof TypeError)) throw error;
+    await sleep(800);
+    try {
       return await postReading(body);
+    } catch (retryError) {
+      if (!(retryError instanceof TypeError) || !draws.length) throw retryError;
+      // Keep each card paired with its original spread position during an outage.
+      const reports = draws.map(({ card, isReversed }) =>
+        generateReading(card, isReversed, followUp || question, styles)
+      );
+      const notice = "AI 暫時無法連線，以下為基本牌義解讀，未使用出生資料。";
+      return {
+        title: "基本牌義解讀",
+        paragraphs: reports.map((report, index) =>
+          (index === 0 ? notice + "\n\n" : "") + report.paragraphs.slice(0, 2).join(" ")
+        ),
+        summary: reports[reports.length - 1].paragraphs[3] || reports[0].summary,
+      };
     }
-    throw error;
   }
 }
