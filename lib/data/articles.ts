@@ -15,42 +15,25 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
-  "id": "quote-plant-flowers",
-  "title": "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。",
-  "date": "2026-12-27",
+  "id": "quote-mountain-strength",
+  "title": "一座山，不需要向風證明自己的高度。",
   "tag": "最新語錄",
-  "image": "/images/articles/quote-plant-flowers.jpg",
-  "heroImage": "/images/articles/quote-plant-flowers.jpg",
-  "excerpt": "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。",
+  "date": "2026-12-26",
+  "image": "/images/articles/quote-mountain-strength.jpg",
+  "heroImage": "/images/articles/quote-mountain-strength.jpg",
+  "excerpt": "當你比其他人強一點時，或許他人會嫉妒你、不服，會攻擊你，甚至詆毀你。",
   "body": [
-    "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。"
+    "當你比其他人強一點時，或許他人會嫉妒你、不服，會攻擊你，甚至詆毀你。然而，當你足夠強大以至於遠遠超越時，他人連嫉妒的勇氣都沒有，剩下的只是對你的仰望和深深的敬畏，他們會愛你、怕你、敬你。—— 底層邏輯。"
   ],
   "link": {
-    "href": "https://www.facebook.com/share/p/18kZFqoFMr/?mibextid=wwXIfr",
-    "label": "前往 Facebook 原貼文 →"
-  }
-},
-{
-  "id": "quote-own-colors",
-  "title": "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
-  "date": "2026-12-27",
-  "tag": "最新語錄",
-  "image": "/images/articles/quote-own-colors.jpg",
-  "heroImage": "/images/articles/quote-own-colors.jpg",
-  "excerpt": "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
-  "body": [
-    "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
-    "— 艾飛樂 Aifeiler"
-  ],
-  "link": {
-    "href": "https://www.facebook.com/share/p/1c6s1o7UQQ/?mibextid=wwXIfr",
+    "href": "https://www.facebook.com/share/p/1D11jq58V6/?mibextid=wwXIfr",
     "label": "前往 Facebook 原貼文 →"
   }
 },
 {
   "id": "quote-embrace-yourself",
   "title": "願我們在理解世界的同時，也不忘擁抱自己。",
-  "date": "2026-12-27",
+  "date": "2026-12-24",
   "tag": "最新語錄",
   "image": "/images/articles/quote-embrace-yourself.jpg",
   "heroImage": "/images/articles/quote-embrace-yourself.jpg",
@@ -62,22 +45,6 @@ export const ARTICLES: Article[] = [
   ],
   "link": {
     "href": "https://www.facebook.com/share/p/1FsuCS1tDd/?mibextid=wwXIfr",
-    "label": "前往 Facebook 原貼文 →"
-  }
-},
-{
-  "id": "quote-mountain-strength",
-  "title": "一座山，不需要向風證明自己的高度。",
-  "tag": "最新語錄",
-  "date": "2026-12-27",
-  "image": "/images/articles/quote-mountain-strength.jpg",
-  "heroImage": "/images/articles/quote-mountain-strength.jpg",
-  "excerpt": "當你比其他人強一點時，或許他人會嫉妒你、不服，會攻擊你，甚至詆毀你。",
-  "body": [
-    "當你比其他人強一點時，或許他人會嫉妒你、不服，會攻擊你，甚至詆毀你。然而，當你足夠強大以至於遠遠超越時，他人連嫉妒的勇氣都沒有，剩下的只是對你的仰望和深深的敬畏，他們會愛你、怕你、敬你。—— 底層邏輯。"
-  ],
-  "link": {
-    "href": "https://www.facebook.com/share/p/1D11jq58V6/?mibextid=wwXIfr",
     "label": "前往 Facebook 原貼文 →"
   }
 },
@@ -94,6 +61,39 @@ export const ARTICLES: Article[] = [
     "當然，獨處並非全然沒寂寞。偶爾也會懷念以前那些再也回不去時光。然而，我已漸漸懂得，不必因為寂寞而急於尋找陪伴，也不必因為生命中的空缺，而否定此刻所擁有一切。真正的滿足，不是生活中再也沒有缺憾，而是即使有所缺憾，依然能夠感受到生命的完整。",
     "如果說人生前半場，是不斷地走向世界，努力在世界中尋找自己位置；那麼，或許也可以試著慢慢地走回自己，在自己心靈深處，找到一處可以安居地方。獨處，不是繁華散盡之後的落寞，而是歷經繁華之後，依然能夠安享清寂的能力。我仍然熱愛人間，也仍然眷戀人與人之間溫情。只是如今的我，不再害怕一個人時光。"
   ]
+},
+{
+  "id": "quote-plant-flowers",
+  "title": "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。",
+  "date": "2026-12-23",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-plant-flowers.jpg",
+  "heroImage": "/images/articles/quote-plant-flowers.jpg",
+  "excerpt": "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。",
+  "body": [
+    "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/18kZFqoFMr/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
+  "id": "quote-own-colors",
+  "title": "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
+  "date": "2026-12-23",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-own-colors.jpg",
+  "heroImage": "/images/articles/quote-own-colors.jpg",
+  "excerpt": "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
+  "body": [
+    "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
+    "— 艾飛樂 Aifeiler"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/1c6s1o7UQQ/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
 },
 {
   "id": "quote-winter-solstice",
@@ -147,7 +147,29 @@ export const ARTICLES: Article[] = [
   "link": {
     "href": "https://www.facebook.com/share/p/1FzXX8bPRv/?mibextid=wwXIfr",
     "label": "前往 Facebook 原貼文 →"
-  }
+  },
+  "galleryImages": [
+    {
+      "src": "/images/articles/quote-changing-skies-2.jpg",
+      "alt": "手持地圖和指南針",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/articles/quote-changing-skies-3.jpg",
+      "alt": "推開門迎向陽光",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/articles/quote-changing-skies-4.jpg",
+      "alt": "調整改變的路標",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/articles/quote-changing-skies-5.jpg",
+      "alt": "雨後的陽光",
+      "aspect": "square"
+    }
+  ]
 },
 {
   "id": "quote-fading-affection",
