@@ -15,6 +15,24 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "quote-changing-skies",
+  "title": "風雲變色開創新局，墨守成規難成新局。",
+  "date": "2026-12-16",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-changing-skies.svg",
+  "excerpt": "世界一直都在變，很多時候真正讓人困住的，不一定是眼前沒有機會，而是仍用過去方法面對新的局勢。",
+  "body": [
+    "風雲變色開創新局，\n墨守成規難成新局。",
+    "世界一直都在變，\n很多時候真正讓人困住的，\n不一定是眼前沒有機會，\n而是仍用過去方法面對新的局勢。",
+    "當環境開始改變，\n正是考驗我們能不能跟著調整的時候。\n所謂「開創新局」，並不是一味冒險，\n而是願意看清變化、改變方法，\n甚至離開熟悉的舒適圈。",
+    "人生遇到風雲變色之時，\n未必都是壞事，\n有時反而正是重新整頓、突破現況開始。"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/1FzXX8bPRv/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
   "id": "quote-fading-affection",
   "title": "學會接受喜歡會褪色",
   "date": "2026-11-30",
