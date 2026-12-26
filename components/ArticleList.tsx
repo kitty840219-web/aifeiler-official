@@ -1,5 +1,7 @@
 "use client";
 
+import NewBadge, { categoryUpdates } from "@/components/NewBadge";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,6 +15,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
   const [selected, setSelected] = useState<Article | null>(null);
   const [category, setCategory] = useState("最新語錄");
   const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "工具小幫手", "服務資訊", "系統維護"];
+  const updates = categoryUpdates(articles);
   const articleTags = Array.from(new Set(articles.map((article) => article.tag)));
   const categories = [
     "全部文章",
@@ -48,6 +51,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
                   : "border-paper/35 bg-white/10 text-paper hover:border-paper/70 hover:bg-white/20"
               }`}
             >
+              <NewBadge time={updates[item]} />
               {item}
             </button>
           ))}

@@ -38,7 +38,7 @@ export function parseHistory(log) {
     return { sha, date: taipeiDate(timestamp), subject, files: files.map(x => x.trim()).filter(Boolean) };
   });
 }
-function relevant(event) {
+export function relevant(event) {
   // Content-only posts and historical demo work do not become maintenance notices.
   if (/^Add eSIM plans marketplace demo/i.test(event.subject)) return false;
   return event.files.some(p => /^(app\/|components\/|lib\/|cloudflare-worker\/|\.github\/workflows\/|next\.config|package(?:-lock)?\.json|scripts\/optimize-images)/.test(p)

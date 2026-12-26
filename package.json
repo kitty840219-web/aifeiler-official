@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "node scripts/generate-maintenance-articles.mjs",
+    "predev": "node scripts/recent-content.mjs",
+    "prebuild": "node scripts/generate-maintenance-articles.mjs && node scripts/recent-content.mjs",
     "test:maintenance": "node --test scripts/generate-maintenance-articles.test.mjs",
     "test:quotes": "node --test scripts/test-quote-calendar.mjs",
     "dev": "next dev",

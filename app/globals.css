@@ -411,3 +411,48 @@ main { font-weight: 500; }
 
 /* Keep site navigation usable above the independent game interaction layer. */
 body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label="主要導覽"]{z-index:90}
+
+.new-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border: 1px solid #fff3cc;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(120deg, #a23d46, #b35430);
+  font: 700 11px/1 Georgia, serif;
+  letter-spacing: .025em;
+  white-space: nowrap;
+  pointer-events: none;
+  margin-inline-end: .5rem;
+  vertical-align: middle;
+  box-shadow: 0 1px 5px #a5593655;
+}
+.new-badge span { color: #ffe699; }
+.site-article-filters button { position: relative; }
+.site-article-filters .new-badge, .site-bottom-nav .new-badge {
+  position: absolute;
+  top: -9px;
+  left: 5px;
+  z-index: 2;
+  margin: 0;
+}
+.site-bottom-nav .new-badge {
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  padding: 2px 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .new-badge { animation: new-glow 2.4s ease-in-out infinite alternate; }
+  .new-badge span { animation: new-star 1.6s ease-in-out infinite alternate; }
+}
+@keyframes new-glow {
+  to { box-shadow: 0 0 5px #ffd982, 0 0 12px #e69a45aa; }
+}
+@keyframes new-star {
+  from { transform: scale(.8); }
+  to { transform: scale(1.2) rotate(45deg); color: white; }
+}

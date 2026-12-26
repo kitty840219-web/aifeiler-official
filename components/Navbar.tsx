@@ -1,5 +1,7 @@
 "use client";
 
+import NewBadge from "@/components/NewBadge";
+
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -75,7 +77,7 @@ function NavbarInner() {
                 pathname === link.href ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
               }`}
             >
-              {link.label}
+              <NewBadge href={link.href} />{link.label}
             </Link>
           ))}
         </nav>

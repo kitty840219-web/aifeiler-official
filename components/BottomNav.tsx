@@ -1,5 +1,7 @@
 "use client";
 
+import NewBadge from "@/components/NewBadge";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -51,7 +53,7 @@ function BottomNavInner() {
               href={tab.href}
               aria-current={active ? "page" : undefined}
               onClick={() => handleTap(tab.href)}
-              className="flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[9px] font-medium"
+              className="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[9px] font-medium"
             >
               <span
                 className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-all ${tab.badge} ${
@@ -73,6 +75,7 @@ function BottomNavInner() {
                     </span>
                   ))}
               </span>
+              <NewBadge href={tab.href} />
               <span className={active ? "text-gold-light" : "text-paper/60"}>{tab.label}</span>
             </Link>
           );
