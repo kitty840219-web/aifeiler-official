@@ -40,3 +40,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 efa3961 與 ca15f73 補上全文主圖欄位。三篇在正式網站均已核對列表、全文主圖載入與三篇原文。
 
 本批使用作者提供的 Facebook 公開貼文 og:image，先核對貼文文字與插畫，再下載到專案。600px JPEG 已小於縮圖上限，列表與全文共用同檔。有 Facebook 連結時，核對公開嵌入貼文 plugins/post.php 的 abbr[data-utime]，以 Asia/Taipei 計算日期。多圖請核對相簿順序。此批八篇均已核對。
+
+### 文章標題排版
+
+語錄標題從插畫或原文取意，盡量在十二字內。保留正文，列表與全文使用同一標題。完整顯示插畫，日期、標題與閱讀入口置中緊湊排列，不預留空行。所有分類標題自然均衡換行，不用行數限制或省略號。此次精簡 26 篇語錄標題。

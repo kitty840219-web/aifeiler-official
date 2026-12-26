@@ -59,7 +59,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
             key={a.id}
             type="button"
             onClick={() => setSelected(a)}
-            className="maintenance-title-row block w-full px-2 py-4 text-left text-[#2b2a5c] transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514368] sm:px-4"
+            className="maintenance-title-row block w-full px-2 py-4 text-center text-[#2b2a5c] transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514368] sm:px-4"
             style={{ gridColumn: "1 / -1" }}
           >
             <h3 className="font-serif font-semibold leading-relaxed" style={{ fontSize: "15px" }}><time dateTime={a.date} className="whitespace-nowrap">{a.date}</time>{" ｜ "}{a.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "")}</h3>
@@ -69,7 +69,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
             key={a.id}
             type="button"
             onClick={() => setSelected(a)}
-            className="article-case-card group text-left transition hover:-translate-y-1"
+            className="article-case-card group self-start bg-white text-center transition hover:-translate-y-1"
           >
             <div className="article-case-image relative overflow-hidden bg-paper">
               {a.youtubeId ? (
@@ -90,14 +90,14 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
               ) : null}
               <span className="article-case-tag absolute left-5 top-5 rounded-full px-3 py-1.5 text-xs font-bold">{a.tag}</span>
             </div>
-            <div className="article-case-info relative z-10 mx-5 -mt-10 px-6 pb-8 pt-6">
-              <div className="article-case-meta flex items-center justify-between gap-3 text-xs text-[#514d70]">
+            <div className="article-case-info">
+              <div className="article-case-meta flex items-center gap-3 text-xs text-[#514d70]">
                 <span className="article-case-author">{a.tag === "系統維護" ? "艾飛樂系統更新" : "艾飛樂創作分享"}</span>
                 <time dateTime={a.date}>{a.date}</time>
               </div>
-              <h3 className="article-case-title mt-3 font-serif text-xl font-bold leading-snug text-[#2b2a5c]">{a.title}</h3>
+              <h3 className="article-case-title font-serif font-bold text-[#2b2a5c]">{a.title}</h3>
               <p className="article-case-excerpt mt-3 line-clamp-2 text-sm leading-relaxed text-[#403d61]">{a.excerpt}</p>
-              <p className="article-case-read-more mt-5 text-sm font-bold text-gold-dark">{a.youtubeId ? (a.tag === "最新MV" ? "觀看 MV →" : "觀看短片 →") : "閱讀全文 →"}</p>
+              <p className="article-case-read-more text-sm font-bold text-gold-dark">{a.youtubeId ? (a.tag === "最新MV" ? "觀看 MV →" : "觀看短片 →") : "閱讀全文 →"}</p>
             </div>
           </button>
         ))}
@@ -125,12 +125,12 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
               ✕
             </button>
             <div className="flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] border border-gold/30 bg-white p-6 text-[#2b2a5c] shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div className="mb-3 flex items-center gap-2">
+              <div className="mb-2 flex items-center justify-center gap-2">
                 <Star className="h-3 w-3 text-gold-light" />
                 <TagChip tone="gold">{selected.tag}</TagChip>
                 <span className="text-xs text-[#514d70]">{selected.date}</span>
               </div>
-              <h2 className="font-serif text-xl font-bold text-[#2b2a5c]">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
+              <h2 className="article-dialog-title font-serif font-bold text-[#2b2a5c]">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
               {selected.youtubeId && (
                 <div className="relative mx-auto mt-4 aspect-[9/16] w-full max-w-[320px] shrink-0 overflow-hidden rounded-2xl bg-black">
                   <iframe

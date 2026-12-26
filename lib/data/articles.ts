@@ -16,7 +16,7 @@ export type Article = {
 export const ARTICLES: Article[] = [
 {
   "id": "quote-mountain-strength",
-  "title": "一座山，不需要向風證明自己的高度。",
+  "title": "山不必向風證明高度",
   "tag": "最新語錄",
   "date": "2026-12-26",
   "image": "/images/articles/quote-mountain-strength.jpg",
@@ -32,7 +32,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-embrace-yourself",
-  "title": "願我們在理解世界的同時，也不忘擁抱自己。",
+  "title": "理解世界，也擁抱自己",
   "date": "2026-12-24",
   "tag": "最新語錄",
   "image": "/images/articles/quote-embrace-yourself.jpg",
@@ -52,7 +52,7 @@ export const ARTICLES: Article[] = [
   "id": "quote-quiet-after-the-crowds",
   "date": "2026-12-23",
   "tag": "最新語錄",
-  "title": "獨處，是歷經繁華之後，依然能夠安享清寂的能力",
+  "title": "獨處，安享清寂",
   "image": "/images/articles/quote-quiet-after-the-crowds.svg",
   "heroImage": "/images/articles/quote-quiet-after-the-crowds.svg",
   "excerpt": "我仍然熱愛人間，也仍然眷戀人與人之間溫情。只是如今的我，不再害怕一個人時光。",
@@ -64,7 +64,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-plant-flowers",
-  "title": "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。",
+  "title": "喜歡蝴蝶，就去種花",
   "date": "2026-12-23",
   "tag": "最新語錄",
   "image": "/images/articles/quote-plant-flowers.jpg",
@@ -80,7 +80,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-own-colors",
-  "title": "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
+  "title": "綻放自己的色彩",
   "date": "2026-12-23",
   "tag": "最新語錄",
   "image": "/images/articles/quote-own-colors.jpg",
@@ -97,7 +97,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-winter-solstice",
-  "title": "真心對你好的人，都在細節裡。",
+  "title": "真心藏在細節裡",
   "date": "2026-12-22",
   "tag": "最新語錄",
   "image": "/images/articles/quote-winter-solstice.jpg",
@@ -116,7 +116,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-steadfast-love",
-  "title": "愛從來不是選擇，而是堅定。",
+  "title": "愛是堅定",
   "date": "2026-12-20",
   "tag": "最新語錄",
   "image": "/images/articles/quote-steadfast-love.jpg",
@@ -132,7 +132,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-changing-skies",
-  "title": "風雲變色開創新局，墨守成規難成新局。",
+  "title": "風雲變色，開創新局",
   "date": "2026-12-16",
   "tag": "最新語錄",
   "image": "/images/articles/quote-changing-skies.jpg",
@@ -816,7 +816,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-redefining-adulthood",
-  "title": "我們一直誤解成為真正大人的定義。",
+  "title": "成為大人的定義",
   "date": "2026-11-08",
   "tag": "最新語錄",
   "image": "/images/articles/quote-redefining-adulthood.webp",
@@ -834,7 +834,7 @@ export const ARTICLES: Article[] = [
 },
 {
   "id": "quote-clear-eyes-calm-heart",
-  "title": "眼明是一種天賦，但心靜才是修養。",
+  "title": "眼明是天賦，心靜是修養",
   "date": "2026-11-07",
   "tag": "最新語錄",
   "image": "/images/articles/quote-clear-eyes-calm-heart.webp",
@@ -1227,7 +1227,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-last-dignity",
-    title: "轉身，是留給這段關係最後的體面。",
+    title: "轉身，是最後的體面",
     date: "2026-07-13",
     tag: "最新語錄",
     image: "/images/articles/quote-last-dignity.webp",
@@ -1242,7 +1242,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-strong-by-enduring",
-    title: "沒人天生是強者，大家都是強行撐著。",
+    title: "沒人天生是強者",
     date: "2026-07-10",
     tag: "最新語錄",
     image: "/images/articles/quote-strong-by-enduring.webp",
@@ -1274,7 +1274,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-workplace-chess",
-    title: "在職場的賽局裡，我既是棋子，也是棋手。",
+    title: "既是棋子，也是棋手",
     date: "2026-07-03",
     tag: "最新語錄",
     image: "/images/articles/quote-workplace-chess.webp",
@@ -1297,7 +1297,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-solitude",
-    title: "喜歡獨處，是我對自己最溫柔的體貼。",
+    title: "獨處，是溫柔的體貼",
     date: "2026-07-02",
     tag: "最新語錄",
     image: "/images/articles/quote-solitude.webp",
@@ -1315,7 +1315,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-distant-admiration",
-    title: "遠遠看著盛開的花就很美，不一定要摘回家。",
+    title: "遠遠看花開",
     date: "2026-07-01",
     tag: "最新語錄",
     image: "/images/articles/quote-distant-admiration.webp",
@@ -1369,7 +1369,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-grateful-today",
-    title: "與其去害怕失去，不如去感謝現在擁有的這一天。",
+    title: "感謝現在擁有的這一天",
     date: "2026-06-19",
     tag: "最新語錄",
     image: "/images/articles/quote-grateful-today.webp",
@@ -1380,7 +1380,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-tide-in-heart",
-    title: "我已經把想你的潮水，壓回心裡好多遍。",
+    title: "想你的潮水",
     date: "2026-06-16",
     tag: "最新語錄",
     image: "/images/articles/quote-tide-in-heart.webp",
@@ -1394,7 +1394,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-hidden-cracks",
-    title: "表面像一面無波的湖，底下卻藏著碎裂的光。",
+    title: "湖面下碎裂的光",
     date: "2026-04-22",
     tag: "最新語錄",
     image: "/images/articles/quote-hidden-cracks.webp",
@@ -1538,7 +1538,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-no-one-wins",
-    title: "誰也沒有贏，只是在彼此的世界裡慢慢失去彼此。",
+    title: "誰也沒有贏",
     date: "2026-03-24",
     tag: "最新語錄",
     image: "/images/articles/quote-no-one-wins.webp",
@@ -1553,7 +1553,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-tenderness-and-indifference",
-    title: "我可以給你全世界的溫柔，也可以給你全世界的冷漠。",
+    title: "溫柔與冷漠",
     date: "2026-03-16",
     tag: "最新語錄",
     image: "/images/articles/quote-tenderness-and-indifference.webp",
@@ -1593,7 +1593,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-facing-truth",
-    title: "面對真相雖然痛，但卻是復原的開始。",
+    title: "面對真相，是復原的開始",
     date: "2026-02-28",
     tag: "最新語錄",
     image: "/images/articles/quote-facing-truth.webp",
@@ -1608,7 +1608,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-mature-reunion",
-    title: "真正的復合，是成熟之後再一次選擇彼此。",
+    title: "成熟後，再次選擇彼此",
     date: "2026-02-27",
     tag: "最新語錄",
     image: "/images/articles/quote-mature-reunion.webp",
@@ -1638,7 +1638,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-different-temperatures",
-    title: "那時候的快樂很真，只是我們感受著不同的溫度。",
+    title: "那時候的快樂很真",
     date: "2026-02-14",
     tag: "最新語錄",
     image: "/images/articles/quote-different-temperatures.webp",
@@ -1649,7 +1649,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-choose-happiness",
-    title: "很多煩惱，其實只是一念之間，所以我選快樂。",
+    title: "一念之間，我選快樂",
     date: "2026-01-20",
     tag: "最新語錄",
     image: "/images/articles/quote-choose-happiness.webp",
@@ -1671,7 +1671,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-new-year-gentleness",
-    title: "新年快樂，願你走的每一步都離自己更近一點。",
+    title: "願每一步都離自己更近",
     date: "2026-01-01",
     tag: "最新語錄",
     image: "/images/articles/quote-new-year-gentleness.webp",
@@ -1682,7 +1682,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quote-right-place",
-    title: "世界很大，位置站對了，很多事情自然會鬆開。",
+    title: "站對位置，世界就鬆開了",
     date: "2025-12-25",
     tag: "最新語錄",
     image: "/images/articles/quote-right-place.webp",
