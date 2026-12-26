@@ -18,6 +18,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 收到發布指示後直接推到網站部署分支，盡量將圖片、文章和紀錄合併一次提交。確認 GitHub Pages 成功，驗證 https://www.aifeiler-design.com/works/ 的手機版與電腦版列表和全文。完成後只回正式網站連結，不附截圖，未完成部分簡短說明。
 - 每次更新在下表新增或修訂紀錄。日期為文章標示日期。勿寫入帳密、權杖或私人資料。
 
+### 原圖上傳範例
+
+沿用 01c83af 的單圖流程與 d65d3dd 的多圖流程。直接從 Codex 可讀取的附件或專案原檔取得圖片，直接推送 GitHub，不經 Google Drive。先確認能讀取圖片資料再發布，不用文字封面替代原圖。
+依照 `scripts/optimize-images.py` 的規格保留原圖比例和署名，產生 WebP 主圖及最長邊 640px 的縮圖。將縮圖存入 `public/images/articles/thumbnails/`，更新 `lib/data/imageThumbnails.ts`，與文章、主圖一起提交。核對列表使用縮圖、全文使用大圖，兩處均為同一幅原作。
+
 ### 最新語錄發布紀錄
 
 | 日期 | 文章 | 發布提交 | 圖片狀態 |
