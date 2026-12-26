@@ -7,3 +7,23 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## 艾飛樂官網文章發布
+
+每次接到文章更新，先讀本節與最新的 `lib/data/articles.ts`、`components/ArticleList.tsx`，比對日期、標題、原文及來源，避免重複刊登。以使用者當次指示為準。
+
+- 保留指定日期、分類、分段、標點和原貼文網址。未提供網址時不自造連結。
+- 最新語錄以 2026-11-15〈每一次相遇，都有它的意義。〉為版型。列表 image 和全文 heroImage 使用同一張原插畫，全文順序為分類與日期、標題、完整主圖、內文。多圖用 galleryImages，依文意排列，不重複封面。
+- 原圖放在 `public/images/articles/`。若只有預覽，先查可用附件和既有素材，不擅自用其他插畫、文字封面或重繪代替。缺圖須註明，補圖時更新原文章。
+- 收到發布指示後直接推到網站部署分支，盡量將圖片、文章和紀錄合併一次提交。確認 GitHub Pages 成功，驗證 https://www.aifeiler-design.com/works/ 的手機版與電腦版列表和全文。完成後只回正式網站連結，不附截圖，未完成部分簡短說明。
+- 每次更新在下表新增或修訂紀錄。日期為文章標示日期。勿寫入帳密、權杖或私人資料。
+
+### 最新語錄發布紀錄
+
+| 日期 | 文章 | 發布提交 | 圖片狀態 |
+| --- | --- | --- | --- |
+| 2026-12-23 | 獨處，是歷經繁華之後，依然能夠安享清寂的能力 | 77c9d09 | 暫用文字封面，待補草帽女孩閉眼、城市與信封插畫 |
+| 2026-12-16 | 風雲變色開創新局，墨守成規難成新局。 | 481a2d2 | 暫用文字封面，待補五張原圖，依序為風雲、地圖、路標、開門、雨後 |
+| 2026-11-30 | 學會接受喜歡會褪色 | 784c7e7 | 暫用夕陽文字封面，待補 Facebook 原圖 |
+
+efa3961 與 ca15f73 補上全文主圖欄位。三篇在正式網站均已核對列表、全文主圖載入與三篇原文。原插畫仍待補。
