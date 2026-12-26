@@ -53,6 +53,7 @@ export const ARTICLES: Article[] = [
   "date": "2026-11-30",
   "tag": "最新語錄",
   "image": "/images/articles/quote-fading-affection.svg",
+  "heroImage": "/images/articles/quote-fading-affection.svg",
   "excerpt": "人與人之間，曾經喜歡，不代表永遠都會一直喜歡。",
   "body": [
     "人與人之間，曾經喜歡，\n不代表永遠都會一直喜歡。\n我們都曾在某個瞬間，\n真心實意地靠近過彼此，\n那些並肩走過的溫度、\n毫無保留的分享，在當下全都是真的。",
