@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+<defs><linearGradient id="paper" x2=".4" y2="1"><stop stop-color="#c7cbd8"/><stop offset=".42" stop-color="#fff5e1"/><stop offset="1" stop-color="#f6c689"/></linearGradient></defs>
+<rect width="800" height="800" fill="url(#paper)"/>
+<rect x="46" y="46" width="708" height="708" fill="none" stroke="#fff8ea" stroke-width="3"/>
+<g fill="#46352d" font-family="Noto Serif CJK TC,Songti TC,serif" text-anchor="middle">
+<text x="400" y="204" font-size="22" letter-spacing="5">2026 · 12 · 16</text>
+<g font-size="59" letter-spacing="5" font-weight="700"><text x="423" y="340">風雲變色開創新局，</text><text x="423" y="445">墨守成規難成新局。</text></g>
+<path d="M276 512h108m32 0h108" stroke="#af7044" stroke-width="2"/><path d="M400 496l5 11 10 5-10 5-5 11-5-11-10-5 10-5Z" fill="#af7044"/>
+<text x="400" y="603" font-size="26" letter-spacing="6">艾飛樂語錄</text></g></svg>
