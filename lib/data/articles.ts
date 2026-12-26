@@ -115,6 +115,23 @@ export const ARTICLES: Article[] = [
   }
 },
 {
+  "id": "quote-moonlit-studio",
+  "title": "不辜負自己的熱愛",
+  "date": "2026-12-20",
+  "tag": "最新語錄",
+  "excerpt": "你也正在某個無人看見的角落，默默為自己的夢想努力著嗎？",
+  "body": [
+    "即使無人欣賞，\n也不辜負自己的熱愛。",
+    "你也正在某個無人看見的角落，\n默默為自己的夢想努力著嗎？"
+  ],
+  "image": "/images/articles/quote-moonlit-studio.jpg",
+  "heroImage": "/images/articles/quote-moonlit-studio.jpg",
+  "link": {
+    "href": "https://www.facebook.com/share/p/1SaFXp7Z9q/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
   "id": "quote-steadfast-love",
   "title": "愛是堅定",
   "date": "2026-12-20",
