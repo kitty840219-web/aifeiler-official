@@ -15,6 +15,73 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "quote-plant-flowers",
+  "title": "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。",
+  "date": "2026-12-27",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-plant-flowers.jpg",
+  "heroImage": "/images/articles/quote-plant-flowers.jpg",
+  "excerpt": "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。",
+  "body": [
+    "喜歡蝴蝶的話，你該做的是種花，而不是抓蝴蝶。"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/18kZFqoFMr/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
+  "id": "quote-own-colors",
+  "title": "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
+  "date": "2026-12-27",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-own-colors.jpg",
+  "heroImage": "/images/articles/quote-own-colors.jpg",
+  "excerpt": "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
+  "body": [
+    "你不需要成為一道完美的光，只需要勇敢地綻放屬於自己的色彩。",
+    "— 艾飛樂 Aifeiler"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/1c6s1o7UQQ/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
+  "id": "quote-embrace-yourself",
+  "title": "願我們在理解世界的同時，也不忘擁抱自己。",
+  "date": "2026-12-27",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-embrace-yourself.jpg",
+  "heroImage": "/images/articles/quote-embrace-yourself.jpg",
+  "excerpt": "願我們在理解世界的同時，也不忘擁抱自己。",
+  "body": [
+    "願我們在理解世界的同時，也不忘擁抱自己。",
+    "/",
+    "其實我是一個容易想很多的高敏人。經營語錄的這個帳號，起初只是想透過文字與插畫安撫自己內在小孩、接住當下的情緒，不想把太多心事倒給別人、成為他人的負擔。習慣把情緒消化完再面對世界，但也可能因為這份敏感，成了別人眼中的樹洞、溫暖的人，總能一眼就看懂對方當下的痛與共鳴。只是有時候，我也很害怕遇到與我同樣敏感的靈魂，很害怕自己的一句無心，不小心就刺傷了對方。"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/1FsuCS1tDd/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
+  "id": "quote-mountain-strength",
+  "title": "一座山，不需要向風證明自己的高度。",
+  "tag": "最新語錄",
+  "date": "2026-12-27",
+  "image": "/images/articles/quote-mountain-strength.jpg",
+  "heroImage": "/images/articles/quote-mountain-strength.jpg",
+  "excerpt": "當你比其他人強一點時，或許他人會嫉妒你、不服，會攻擊你，甚至詆毀你。",
+  "body": [
+    "當你比其他人強一點時，或許他人會嫉妒你、不服，會攻擊你，甚至詆毀你。然而，當你足夠強大以至於遠遠超越時，他人連嫉妒的勇氣都沒有，剩下的只是對你的仰望和深深的敬畏，他們會愛你、怕你、敬你。—— 底層邏輯。"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/1D11jq58V6/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
   "id": "quote-quiet-after-the-crowds",
   "date": "2026-12-23",
   "tag": "最新語錄",
@@ -29,12 +96,47 @@ export const ARTICLES: Article[] = [
   ]
 },
 {
+  "id": "quote-winter-solstice",
+  "title": "真心對你好的人，都在細節裡。",
+  "date": "2026-12-22",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-winter-solstice.jpg",
+  "heroImage": "/images/articles/quote-winter-solstice.jpg",
+  "excerpt": "真心對你好的人，都在細節裡。人會說謊，但細節不會，愛是細節，不愛也是。",
+  "body": [
+    "真心對你好的人，都在細節裡。\n人會說謊，但細節不會，\n愛是細節，不愛也是。",
+    "祝大家冬至快樂～注意保暖～🧣🫶🏻",
+    "@aibi_0219 @dreamstar_illustration",
+    "#艾飛樂 #illustration #冬至"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/1Etb95wgGd/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
+  "id": "quote-steadfast-love",
+  "title": "愛從來不是選擇，而是堅定。",
+  "date": "2026-12-20",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-steadfast-love.jpg",
+  "heroImage": "/images/articles/quote-steadfast-love.jpg",
+  "excerpt": "當心中有比較時，那就不是愛，更不會堅定。",
+  "body": [
+    "當心中有比較時，\n那就不是愛，更不會堅定。"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/19eVyigUYf/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
   "id": "quote-changing-skies",
   "title": "風雲變色開創新局，墨守成規難成新局。",
   "date": "2026-12-16",
   "tag": "最新語錄",
-  "image": "/images/articles/quote-changing-skies.svg",
-  "heroImage": "/images/articles/quote-changing-skies.svg",
+  "image": "/images/articles/quote-changing-skies.jpg",
+  "heroImage": "/images/articles/quote-changing-skies.jpg",
   "excerpt": "世界一直都在變，很多時候真正讓人困住的，不一定是眼前沒有機會，而是仍用過去方法面對新的局勢。",
   "body": [
     "風雲變色開創新局，\n墨守成規難成新局。",
@@ -52,8 +154,8 @@ export const ARTICLES: Article[] = [
   "title": "學會接受喜歡會褪色",
   "date": "2026-11-30",
   "tag": "最新語錄",
-  "image": "/images/articles/quote-fading-affection.svg",
-  "heroImage": "/images/articles/quote-fading-affection.svg",
+  "image": "/images/articles/quote-fading-affection.jpg",
+  "heroImage": "/images/articles/quote-fading-affection.jpg",
   "excerpt": "人與人之間，曾經喜歡，不代表永遠都會一直喜歡。",
   "body": [
     "人與人之間，曾經喜歡，\n不代表永遠都會一直喜歡。\n我們都曾在某個瞬間，\n真心實意地靠近過彼此，\n那些並肩走過的溫度、\n毫無保留的分享，在當下全都是真的。",
