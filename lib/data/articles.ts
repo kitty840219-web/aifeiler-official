@@ -15,6 +15,24 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "quote-fading-affection",
+  "title": "學會接受喜歡會褪色",
+  "date": "2026-11-30",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-fading-affection.svg",
+  "excerpt": "人與人之間，曾經喜歡，不代表永遠都會一直喜歡。",
+  "body": [
+    "人與人之間，曾經喜歡，\n不代表永遠都會一直喜歡。\n我們都曾在某個瞬間，\n真心實意地靠近過彼此，\n那些並肩走過的溫度、\n毫無保留的分享，在當下全都是真的。",
+    "只是時間會往前走，\n人會長大，心境與位置也會悄悄改變。\n很多關係並沒有誰對不起誰，\n只是彼此的頻率不再同拍，\n走著走著，就各自去了不同的風景裡。",
+    "學會接受喜歡會褪色，\n不是對感情失望，\n而是懂得感謝曾經的相遇，\n然後溫柔地允許彼此，\n在某個路口自然散場。",
+    "#艾飛樂"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/share/p/1CmBF9ZL6o/?mibextid=wwXIfr",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
   "id": "outsourcing-design-video-pricing-update",
   "title": "外包合作｜平面設計・剪輯影片報價調整",
   "date": "2026-11-15",
