@@ -20,6 +20,7 @@ export const ARTICLES: Article[] = [
   "tag": "最新語錄",
   "title": "獨處，是歷經繁華之後，依然能夠安享清寂的能力",
   "image": "/images/articles/quote-quiet-after-the-crowds.svg",
+  "heroImage": "/images/articles/quote-quiet-after-the-crowds.svg",
   "excerpt": "我仍然熱愛人間，也仍然眷戀人與人之間溫情。只是如今的我，不再害怕一個人時光。",
   "body": [
     "我喜歡獨處時心靈無所拘束。那些曾經無處安放悲喜。那些走過的路、愛過的人、承受過的苦難，以及生命中無數的得失，都在獨處的時光裡，慢慢沉澱，成為滋養心靈的養分。獨處並不意味著與世界疏離。相反地，當內在的聲音愈來愈清晰，反而能以更從容、更寬厚的心去理解世界，理解他人，也理解過去那個未必事事周全自己。",
@@ -33,6 +34,7 @@ export const ARTICLES: Article[] = [
   "date": "2026-12-16",
   "tag": "最新語錄",
   "image": "/images/articles/quote-changing-skies.svg",
+  "heroImage": "/images/articles/quote-changing-skies.svg",
   "excerpt": "世界一直都在變，很多時候真正讓人困住的，不一定是眼前沒有機會，而是仍用過去方法面對新的局勢。",
   "body": [
     "風雲變色開創新局，\n墨守成規難成新局。",
