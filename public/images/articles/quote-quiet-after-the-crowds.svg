@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+<rect width="800" height="800" fill="#402334"/>
+<path d="M0 175Q200 40 420 102T800 30V0H0" fill="#a54e51"/>
+<path d="M0 75C300 148 500 -100 800 130V0H0" fill="#e6aa80"/>
+<path d="M0 110Q280 0 460 84T800 38" fill="none" stroke="#ffdfbd" stroke-width="2"/>
+<path d="M0 800V640C270 831 550 477 800 616V800" fill="#a34d51"/>
+<path d="M0 800V588C210 862 580 492 800 716V800" fill="#f3d8b6"/>
+<path d="M0 800V725C185 770 545 543 800 788V800" fill="#666651"/>
+<path d="M0 620C300 900 564 469 800 680" fill="none" stroke="#ffdfbd" stroke-width="3"/>
+<g fill="#ffe7c9" text-anchor="middle" font-family="Noto Serif CJK TC,Songti TC,serif">
+<text x="400" y="211" font-size="23" letter-spacing="5">艾飛樂語錄　·　2026.12.23</text>
+<g font-size="44" letter-spacing="2"><text x="408" y="327">獨處，不是繁華散盡之後的落寞，</text><text x="411" y="413">而是歷經繁華之後，</text><text x="410" y="499">依然能夠安享清寂的能力。</text></g>
+<text x="400" y="590" font-size="25" letter-spacing="3">@aibi_0219</text></g></svg>
