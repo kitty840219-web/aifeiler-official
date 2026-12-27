@@ -15,6 +15,27 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "mv-dance-together",
+  "title": "一起來跳舞",
+  "date": "2026-12-27",
+  "tag": "最新MV",
+  "youtubeId": "I_2Eqmz0s9o",
+  "excerpt": "想到什麼做什麼，剪了一個小影片🤣",
+  "body": [
+    "想到什麼做什麼\n剪了一個小影片🤣\n一起來跳舞💃"
+  ],
+  "links": [
+    {
+      "href": "https://youtube.com/shorts/I_2Eqmz0s9o?si=l9lgqtjFukiEuYc0",
+      "label": "觀看 YouTube Shorts →"
+    },
+    {
+      "href": "https://www.instagram.com/p/DhapmJ7k58d/?knvt=MWN1Z2NtMjhncnJqbg==",
+      "label": "前往 Instagram 原貼文 →"
+    }
+  ]
+},
+{
   "id": "quote-mountain-strength",
   "title": "山不必向風證明高度",
   "tag": "最新語錄",
