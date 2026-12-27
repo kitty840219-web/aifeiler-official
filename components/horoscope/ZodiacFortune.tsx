@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/basePath";
 import Star from "@/components/Star";
-import SectionHeading from "@/components/SectionHeading";
 import { ELEMENT_ICON, ZODIAC_SIGNS, ZodiacSign } from "@/lib/horoscope/signs";
 import { FortuneReport, generateFortune, todayKey } from "@/lib/horoscope/reading";
 import { PERSONALITY } from "@/lib/horoscope/personality";
@@ -269,18 +268,18 @@ export default function ZodiacFortune() {
     <div className="site-inset-page relative overflow-hidden bg-night-dark pb-16 pt-24 text-paper">
       <div className="bg-stars pointer-events-none absolute inset-0 opacity-30" />
       <div className="relative mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="site-hero-card grid grid-cols-[minmax(0,1fr)_120px] items-center gap-3 rounded-[2rem] bg-night-light/15 px-5 py-6">
-          <div>
-            <div className="mb-3 flex items-center gap-2">
-              <Star className="h-3 w-3 text-gold-light" />
-              <p className="text-xs font-semibold tracking-[0.3em] text-gold-light">HOROSCOPE</p>
-            </div>
-            <SectionHeading title="星座運勢" desc="選擇你的星座，看今日運勢、個性特質，還有星座配對。" />
+        <section className="site-page-heading relative overflow-hidden text-center" style={{ paddingBlock: 0 }}>
+          <div className="mb-3 flex items-center justify-center gap-2">
+            <Star className="h-3 w-3 text-gold-light" />
+            <p className="text-xs font-semibold tracking-[0.35em] text-gold-light sm:text-sm">HOROSCOPE</p>
+            <Star className="h-3 w-3 text-gold-light" delay="1s" />
           </div>
-          <div className="animate-float-slow relative h-40 w-full">
-            <Image src={asset("/images/horoscope/horoscope-guide-cutout.webp")} alt="小艾觀察十二星座" fill className="object-contain" sizes="120px" />
+          <h1 className="font-serif text-3xl font-bold text-paper sm:text-4xl">星座運勢</h1>
+          <div className="animate-float-slow relative mx-auto mt-4 h-40 w-40">
+            <Image src={asset("/images/horoscope/horoscope-guide-cutout.webp")} alt="小艾觀察十二星座" fill className="object-contain" sizes="160px" />
           </div>
-        </div>
+          <p className="mx-auto mt-4 max-w-xs text-balance text-sm leading-relaxed text-paper/70 sm:text-base">選擇你的星座，看今日運勢、個性特質，還有星座配對。</p>
+        </section>
 
         <div className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4">
           {ZODIAC_SIGNS.map((sign) => (
