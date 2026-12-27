@@ -17,6 +17,7 @@ function NavbarInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
+  const isCatalog = pathname.startsWith("/works/catalog") || (pathname.startsWith("/works") && searchParams.get("category") === "catalog");
 
   if (searchParams.get("embed") === "1") return null;
 
@@ -74,7 +75,7 @@ function NavbarInner() {
                 setOpen(false);
               }}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                (link.href === "/works/?category=catalog" ? pathname.startsWith("/works") && searchParams.get("category") === "catalog" : link.href === "/works" ? pathname.startsWith("/works") && searchParams.get("category") !== "catalog" : pathname === link.href) ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
+                (link.href === "/works/catalog" ? isCatalog : link.href === "/works" ? pathname.startsWith("/works") && !isCatalog : pathname === link.href) ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
               }`}
             >
               <NewBadge href={link.href} />{link.label}

@@ -12,7 +12,7 @@ import { playTwinkleSound } from "@/lib/sound";
 const TABS = [
   { href: "/story", label: "品牌故事", avatar: "/images/nav/nav-story.webp", badge: "bg-lavender/20" },
   { href: "/works", label: "最新文章", avatar: "/images/nav/nav-works.webp", badge: "bg-rose-300/20" },
-  { href: "/works/?category=catalog", label: "商品型錄", avatar: "/images/nav/nav-catalog.webp", badge: "bg-gold/20" },
+  { href: "/works/catalog", label: "商品型錄", avatar: "/images/nav/nav-catalog.webp", badge: "bg-gold/20" },
   { href: "/shop", label: "每日一句", avatar: "/images/nav/nav-shop.webp", badge: "bg-emerald-300/20" },
   { href: "/horoscope", label: "星座運勢", avatar: "/images/nav/nav-horoscope.webp", badge: "bg-sky-300/20" },
   { href: "/tarot", label: "塔羅占卜", avatar: "/images/nav/nav-tarot.webp", badge: "bg-violet-300/20" },
@@ -31,7 +31,7 @@ function BottomNavInner() {
   const searchParams = useSearchParams();
   const [justTapped, setJustTapped] = useState<string | null>(null);
 
-  if (searchParams.get("embed") === "1" || pathname.startsWith("/works/catalog/")) return null;
+  if (searchParams.get("embed") === "1" || pathname.replace(/\/$/, "").startsWith("/works/catalog/")) return null;
 
   function handleTap(href: string) {
     playTwinkleSound();
@@ -46,8 +46,8 @@ function BottomNavInner() {
     >
       <div className="mx-auto flex max-w-md items-stretch justify-between px-2">
         {TABS.map((tab) => {
-          const isCatalog = pathname.startsWith("/works") && searchParams.get("category") === "catalog";
-          const active = tab.href === "/works/?category=catalog" ? isCatalog : tab.href === "/works" ? pathname.startsWith("/works") && !isCatalog : tab.href === "/story" ? pathname.startsWith("/story") || pathname.startsWith("/about") : tab.href === "/learn" ? pathname.startsWith("/learn") || pathname.startsWith("/games") : tab.href === "/shop" ? pathname.startsWith("/shop") || pathname.startsWith("/daily-quote") : pathname.startsWith(tab.href);
+          const isCatalog = pathname.replace(/\/$/, "") === "/works/catalog" || (pathname.startsWith("/works") && searchParams.get("category") === "catalog");
+          const active = tab.href === "/works/catalog" ? isCatalog : tab.href === "/works" ? pathname.startsWith("/works") && !isCatalog : tab.href === "/story" ? pathname.startsWith("/story") || pathname.startsWith("/about") : tab.href === "/learn" ? pathname.startsWith("/learn") || pathname.startsWith("/games") : tab.href === "/shop" ? pathname.startsWith("/shop") || pathname.startsWith("/daily-quote") : pathname.startsWith(tab.href);
           const tapped = justTapped === tab.href;
           return (
             <Link

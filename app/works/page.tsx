@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import ArticleList from "@/components/ArticleList";
+import WorksCatalogMode from "@/components/WorksCatalogMode";
 import Star from "@/components/Star";
 import { ARTICLES } from "@/lib/data/articles";
 import maintenanceArticles from "@/lib/data/systemMaintenance.json";
@@ -11,7 +12,7 @@ import { asset } from "@/lib/basePath";
 export const metadata: Metadata = { title: `最新文章 ｜ ${SITE.brand}`, description: "艾飛樂最新文章與語錄創作。" };
 
 export default function WorksPage() {
-  return <div className="min-h-screen bg-night-dark">
+  return <Suspense fallback={null}><WorksCatalogMode><div className="min-h-screen bg-night-dark">
     <section className="site-page-heading relative overflow-hidden bg-night-dark pb-6 pt-8 text-center">
       <div className="bg-stars pointer-events-none absolute inset-0 opacity-30" />
       <div className="relative mx-auto max-w-3xl px-4 sm:px-6">
@@ -30,5 +31,5 @@ export default function WorksPage() {
         <Suspense fallback={null}><ArticleList articles={[...ARTICLES, ...maintenanceArticles]} /></Suspense>
       </div>
     </section>
-  </div>;
+  </div></WorksCatalogMode></Suspense>;
 }

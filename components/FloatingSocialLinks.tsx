@@ -16,7 +16,7 @@ const socials = [
 
 export default function FloatingSocialLinks() {
   const pathname = usePathname();
-  if (pathname === "/" || pathname.startsWith("/works/catalog/")) return null;
+  if (pathname === "/" || pathname.replace(/\/$/, "").startsWith("/works/catalog/")) return null;
   return (
     <nav
       aria-label="浮動快捷連結"

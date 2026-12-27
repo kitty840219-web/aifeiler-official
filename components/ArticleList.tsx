@@ -5,7 +5,6 @@ import NewBadge, { articleTime, categoryUpdates } from "@/components/NewBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import ProductCatalog from "@/components/ProductCatalog";
 import Image from "next/image";
 import type { Article } from "@/lib/data/articles";
 import TagChip from "@/components/TagChip";
@@ -15,20 +14,20 @@ import { ARTICLE_THUMBNAILS } from "@/lib/data/imageThumbnails";
 export default function ArticleList({ articles }: { articles: Article[] }) {
   const [selected, setSelected] = useState<Article | null>(null);
   const searchParams = useSearchParams();
-  const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "商品型錄", "工具小幫手", "服務資訊", "系統維護"];
+  const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "工具小幫手", "服務資訊", "系統維護"];
   const updates = categoryUpdates(articles);
   const articleTags = Array.from(new Set(articles.map((article) => article.tag)));
   const categories = [
     "全部文章",
-    ...preferredCategories.filter((tag) => tag !== "系統維護" && (tag === "最新短片" || tag === "商品型錄" || articleTags.includes(tag))),
-    ...articleTags.filter((tag) => !preferredCategories.includes(tag)),
+    ...preferredCategories.filter((tag) => tag !== "系統維護" && (tag === "最新短片" || articleTags.includes(tag))),
+    ...articleTags.filter((tag) => tag !== "商品型錄" && !preferredCategories.includes(tag)),
   ];
   const routeCategory = searchParams.get("category");
-  const category = routeCategory === "catalog" ? "商品型錄" : routeCategory === "maintenance" ? "系統維護" : routeCategory && categories.includes(routeCategory) ? routeCategory : "最新語錄";
+  const category = routeCategory === "maintenance" ? "系統維護" : routeCategory && categories.includes(routeCategory) ? routeCategory : "最新語錄";
   function setCategory(item: string) {
     const url = new URL(window.location.href);
     if (item === "最新語錄") url.searchParams.delete("category");
-    else url.searchParams.set("category", item === "商品型錄" ? "catalog" : item);
+    else url.searchParams.set("category", item);
     window.history.replaceState(null, "", url);
   }
   const newestFirst = [...articles].sort((a, b) => b.date.localeCompare(a.date));
@@ -66,7 +65,6 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
           ))}
         </div>
 
-        {category === "商品型錄" ? <ProductCatalog /> : <>
         {category === "系統維護" && <h2 className="mb-4 text-center font-serif text-xl font-bold text-paper">系統維護</h2>}
         <div className={category === "系統維護" ? "mx-auto max-w-5xl divide-y divide-[#b9adc6] border-y border-[#b9adc6]" : "article-case-grid"}>
         {displayedArticles.map((a, index) => a.tag === "系統維護" ? (
@@ -123,7 +121,6 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
             <p className="mt-3 text-sm text-paper/65">{category === "最新短片" ? "新的影音創作將在這裡與你見面。" : "下一篇想留下的話，正在慢慢寫成圖與故事。"}</p>
           </div>
         )}
-        </>}
       </div>
 
       {selected && (

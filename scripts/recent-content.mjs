@@ -5,7 +5,7 @@ import { relevant, taipeiDate } from './generate-maintenance-articles.mjs';
 
 const sections = {
   '/story': /^(app\/(story|about|portfolio)\/|lib\/data\/(story|book|portfolioManifest)\.|components\/(About|StoryReader))/,
-  '/works/?category=catalog': /^(app\/works\/catalog\/|components\/Product(?:Catalog|Detail)\.|lib\/data\/catalog\.|public\/images\/catalog\/)/,
+  '/works/catalog': /^(app\/works\/catalog\/|components\/(?:Product(?:Catalog|Detail)|CatalogPageContent)\.|lib\/data\/catalog\.|public\/images\/catalog\/)/,
   '/shop': /^(app\/(shop|daily-quote)\/|lib\/(quotes\/|data\/quotes\.))/,
   '/horoscope': /^(app|lib)\/horoscope\//,
   '/tarot': /^(app\/(?:\(tarot\)\/)?tarot\/|lib\/data\/tarot|lib\/tarot\/(cards|deck|spreads))/,
@@ -88,8 +88,9 @@ for (const record of log.split('\x1e').slice(1)) {
     if (current.has(id) && before.get(id) !== row) articles[id] ??= time;
   }
 }
-pages['/works/?category=catalog'] = Math.max(pages['/works/?category=catalog'] || 0, ...Object.values(products));
+pages['/works/catalog'] = Math.max(pages['/works/catalog'] || 0, ...Object.values(products));
+pages['/works/?category=catalog'] = pages['/works/catalog'];
 pages['/works/?category=maintenance'] = Math.max(0, ...Object.values(days));
-pages['/works'] = Math.max(0, pages['/works/?category=catalog'], ...Object.values(articles));
+pages['/works'] = Math.max(0, ...Object.values(articles));
 pages['/shop#collaboration'] = pages['/shop'];
 writeFileSync('lib/data/recentContent.json', JSON.stringify({ articles, products, pages, days }, null, 2) + '\n');
