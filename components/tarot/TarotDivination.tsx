@@ -13,7 +13,8 @@ import { getCardOrigin } from "@/lib/tarot/origins";
 
 import { FOLLOW_UP_LIMIT, FollowUpEntry, SavedReading, loadHistory, saveReading, deleteReading } from "@/lib/tarot/history";
 
-type Step = "cover" | "form" | "shuffle" | "spread" | "analyzing" | "reveal" | "history";
+type Step = "cover" | "form" | "shuffle" | "spread" | "flip" | "closing" | "analyzing" | "reveal" | "history";
+type ShufflePhase = "manual" | "gather" | "auto";
 type SpreadSize = 1 | 3 | 5;
 
 const STYLE_OPTIONS: { id: ReadingStyle; label: string; emoji: string; badge?: string }[] = [
@@ -61,7 +62,7 @@ type ShuffleVisualCard = ShufflePoint & { id: number; angle: number };
 
 function createShuffleVisuals(generation: number): ShuffleVisualCard[] {
   const random = mulberry32(0x6d2b79f5 + generation * 1013);
-  return SPREAD_SLOTS.map(id => ({ id, x: 9 + random() * 82, y: 7 + random() * 86, angle: (random() - 0.5) * 170 }));
+  return SPREAD_SLOTS.map(id => ({ id, x: 20 + random() * 60, y: 18 + random() * 64, angle: (random() - 0.5) * 108 }));
 }
 
 function shuffleClamp(value: number, low: number, high: number) {
@@ -86,10 +87,20 @@ function moveShuffleVisuals(cards: ShuffleVisualCard[], from: ShufflePoint, to: 
     const normal = Math.max(1, separation);
     return {
       ...card,
-      x: shuffleClamp(card.x + dx * influence * 0.85 + awayX / normal * push, 4, 96),
-      y: shuffleClamp(card.y + dy * influence * 0.85 + awayY / normal * push, 4, 96),
-      angle: ((card.angle + (dx - dy) * influence * 2.5 + 180) % 360 + 360) % 360 - 180,
+      x: shuffleClamp(card.x + dx * influence * 0.85 + awayX / normal * push, 12, 88),
+      y: shuffleClamp(card.y + dy * influence * 0.85 + awayY / normal * push, 10, 90),
+      angle: shuffleClamp(card.angle + (dx - dy) * influence * 1.8, -80, 80),
     };
+  });
+}
+
+function gatherShuffleVisuals(cards: ShuffleVisualCard[]): ShuffleVisualCard[] {
+  return cards.map(card => ({ ...card, x: 50 + ((card.id % 4) - 1.5) * 0.2, y: 50 + ((card.id % 5) - 2) * 0.18, angle: 0 }));
+}
+function autoShuffleVisuals(cards: ShuffleVisualCard[], direction: number): ShuffleVisualCard[] {
+  return cards.map(card => {
+    const side = (card.id % 2 === 0 ? 1 : -1) * direction;
+    return { ...card, x: 50 + side * (3 + card.id % 5 * 2), y: 50 + ((card.id % 5) - 2) * 1.2, angle: side * (6 + card.id % 7 * 2) };
   });
 }
 
@@ -376,9 +387,20 @@ export default function TarotDivination() {
   const [partnerName, setPartnerName] = useState("");
   const [partnerBirthDate, setPartnerBirthDate] = useState("");
   const [shuffleCards, setShuffleCards] = useState<ShuffleVisualCard[]>([]);
+  const [shufflePhase, setShufflePhase] = useState<ShufflePhase>("manual");
+  const [shuffleStarted, setShuffleStarted] = useState(false);
+  const shuffleDeadline = useRef<number | null>(null);
+  const flowTimers = useRef<number[]>([]);
+  const shuffleFinishing = useRef(false);
   const shuffleGeneration = useRef(0);
   const shufflePointer = useRef<(ShufflePoint & { id: number }) | null>(null);
   const [pickedSlots, setPickedSlots] = useState<number[]>([]);
+  const pickedSlotsRef = useRef<number[]>([]);
+  const drawPlan = useRef<CardDraw[]>([]);
+  const flipBusy = useRef(false);
+  const [activeFlip, setActiveFlip] = useState<{ draw: CardDraw; index: number; turned: boolean; settled: boolean } | null>(null);
+  const [deckExpanded, setDeckExpanded] = useState(true);
+  const [spreadReady, setSpreadReady] = useState(false);
   const [aimedSlot, setAimedSlot] = useState<number | null>(null);
   const aimPointer = useRef<number | null>(null);
   const suppressTouchClickUntil = useRef(0);
@@ -404,6 +426,27 @@ export default function TarotDivination() {
   const exportVersion = useRef(0);
 
   useEffect(() => () => { if (exportUrl) URL.revokeObjectURL(exportUrl); }, [exportUrl]);
+
+  useEffect(() => () => {
+    if (shuffleDeadline.current !== null) window.clearTimeout(shuffleDeadline.current);
+    flowTimers.current.forEach(timer => window.clearTimeout(timer));
+    requestVersion.current++;
+  }, []);
+
+  function clearFlowTimers() {
+    if (shuffleDeadline.current !== null) window.clearTimeout(shuffleDeadline.current);
+    shuffleDeadline.current = null;
+    flowTimers.current.forEach(timer => window.clearTimeout(timer));
+    flowTimers.current = [];
+  }
+  function delayFlow(callback: () => void, delay: number) {
+    const version = requestVersion.current;
+    const timer = window.setTimeout(() => {
+      flowTimers.current = flowTimers.current.filter(id => id !== timer);
+      if (version === requestVersion.current) callback();
+    }, delay);
+    flowTimers.current.push(timer);
+  }
 
   function snapshot(report: ReadingReport, draws: CardDraw[], entries: FollowUpEntry[]): SavedReading {
     if (!activeReportId.current) activeReportId.current = crypto.randomUUID();
@@ -480,9 +523,21 @@ export default function TarotDivination() {
     const composed = [`占卜主題：${selectedTopic.label}`, "想問的題目：", ...positions.map((item, index) => `${index + 1}. ${item}`), question.trim() ? `補充說明：${question.trim()}` : "補充說明：未填"].join("\n");
     setQuestion(composed); setReadingPositions(positions);
     setReadingDate(new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).replaceAll("/", "."));
+    clearFlowTimers();
     shuffleGeneration.current += 1;
     setShuffleCards(createShuffleVisuals(shuffleGeneration.current));
     shufflePointer.current = null;
+    shuffleFinishing.current = false;
+    setShufflePhase("manual");
+    setShuffleStarted(false);
+    pickedSlotsRef.current = [];
+    setPickedSlots([]);
+    drawPlan.current = [];
+    flipBusy.current = false;
+    setActiveFlip(null);
+    setResults([]);
+    setDeckExpanded(false);
+    setSpreadReady(false);
     setStep("shuffle");
   }
 
@@ -502,7 +557,7 @@ export default function TarotDivination() {
   }
 
   function startShuffleGesture(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (shuffleFinishing.current || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     shufflePointer.current = { id: event.pointerId, ...shufflePoint(event) };
@@ -510,10 +565,17 @@ export default function TarotDivination() {
 
   function moveShuffleGesture(event: ReactPointerEvent<HTMLDivElement>) {
     const previous = shufflePointer.current;
-    if (!previous || previous.id !== event.pointerId) return;
+    if (shuffleFinishing.current || !previous || previous.id !== event.pointerId) return;
     event.preventDefault();
     const point = shufflePoint(event);
     shufflePointer.current = { id: event.pointerId, ...point };
+    if (Math.hypot(point.x - previous.x, point.y - previous.y) > 0.01 && shuffleDeadline.current === null) {
+      const version = requestVersion.current;
+      setShuffleStarted(true);
+      shuffleDeadline.current = window.setTimeout(() => {
+        if (version === requestVersion.current) finishManualShuffle();
+      }, 5000);
+    }
     setShuffleCards(cards => moveShuffleVisuals(cards, previous, point));
   }
 
@@ -524,9 +586,28 @@ export default function TarotDivination() {
   }
 
   function finishManualShuffle() {
+    if (shuffleFinishing.current) return;
+    shuffleFinishing.current = true;
+    if (shuffleDeadline.current !== null) window.clearTimeout(shuffleDeadline.current);
+    shuffleDeadline.current = null;
     shufflePointer.current = null;
-    setShuffleCards([]);
-    setStep("spread");
+    setShufflePhase("gather");
+    setShuffleCards(gatherShuffleVisuals);
+    delayFlow(() => {
+      setShufflePhase("auto");
+      setShuffleCards(cards => autoShuffleVisuals(cards, 1));
+    }, 650);
+    delayFlow(() => setShuffleCards(cards => autoShuffleVisuals(cards, -1)), 970);
+    delayFlow(() => setShuffleCards(gatherShuffleVisuals), 1300);
+    delayFlow(() => {
+      setShuffleCards([]);
+      setShufflePhase("manual");
+      setDeckExpanded(false);
+      setSpreadReady(false);
+      setStep("spread");
+      delayFlow(() => setDeckExpanded(true), 70);
+      delayFlow(() => setSpreadReady(true), 650);
+    }, 1750);
   }
 
   function toggleStyle(id: ReadingStyle) {
@@ -551,7 +632,7 @@ export default function TarotDivination() {
   }
 
   function startAim(event: ReactPointerEvent<HTMLDivElement>) {
-    if ((event.pointerType !== "touch" && event.pointerType !== "pen") || !event.isPrimary) return;
+    if (step !== "spread" || !spreadReady || (event.pointerType !== "touch" && event.pointerType !== "pen") || !event.isPrimary) return;
     event.preventDefault();
     aimPointer.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -573,27 +654,62 @@ export default function TarotDivination() {
     if (slotId !== null) void handlePickCard(slotId);
   }
 
-  async function handlePickCard(slotId: number) {
-    if (pickedSlots.includes(slotId) || pickedSlots.length >= spreadSize) return;
-    const version = requestVersion.current;
-    const nextPicked = [...pickedSlots, slotId];
-    setPickedSlots(nextPicked);
-    if (nextPicked.length === spreadSize) {
-      const draws = drawUniqueCards(spreadSize);
-      setResults(draws);
-      setReadingError("");
-      setStep("analyzing");
-      try {
-        const nextReading = await requestAiReading(draws, question, styles, undefined, birthInfo, readingPositions);
-        if (version !== requestVersion.current) return;
-        setReading(nextReading);
-        persist(nextReading, draws, []);
-        setStep("reveal");
-      } catch (error) {
-        if (version !== requestVersion.current) return;
-        setReadingError(error instanceof Error ? error.message : "解牌服務暫時無法使用");
-      }
+  async function analyzeSelectedCards(draws: CardDraw[], version: number) {
+    if (version !== requestVersion.current) return;
+    setResults(draws);
+    setReadingError("");
+    setStep("analyzing");
+    try {
+      const nextReading = await requestAiReading(draws, question, styles, undefined, birthInfo, readingPositions);
+      if (version !== requestVersion.current) return;
+      setReading(nextReading);
+      persist(nextReading, draws, []);
+      setStep("reveal");
+    } catch (error) {
+      if (version !== requestVersion.current) return;
+      setReadingError(error instanceof Error ? error.message : "解牌服務暫時無法使用");
     }
+  }
+
+  function handlePickCard(slotId: number) {
+    if (step !== "spread" || !spreadReady || flipBusy.current || !SPREAD_SLOTS.includes(slotId) ||
+        pickedSlotsRef.current.includes(slotId) || pickedSlotsRef.current.length >= spreadSize) return;
+    // Pre-draw the same distinct, random 1/3/5 cards as the old final-pick path,
+    // then reveal each of those actual cards in the selected question order.
+    if (drawPlan.current.length !== spreadSize) drawPlan.current = drawUniqueCards(spreadSize);
+    const index = pickedSlotsRef.current.length;
+    const draw = drawPlan.current[index];
+    if (!draw) return;
+    const draws = drawPlan.current;
+    const version = requestVersion.current;
+    const nextPicked = [...pickedSlotsRef.current, slotId];
+    const isLast = nextPicked.length === spreadSize;
+    flipBusy.current = true;
+    pickedSlotsRef.current = nextPicked;
+    setPickedSlots(nextPicked);
+    setSpreadReady(false);
+    setAimedSlot(null);
+    setActiveFlip({ draw, index, turned: false, settled: false });
+    setStep("flip");
+    delayFlow(() => setActiveFlip(current => current ? { ...current, turned: true } : current), 80);
+    delayFlow(() => setActiveFlip(current => current ? { ...current, settled: true } : current), 780);
+    // The last face remains fully visible for two seconds AFTER its 700ms flip.
+    delayFlow(() => {
+      setResults(draws.slice(0, nextPicked.length));
+      setActiveFlip(null);
+      flipBusy.current = false;
+      if (!isLast) {
+        setDeckExpanded(true);
+        setSpreadReady(true);
+        setStep("spread");
+        return;
+      }
+      setDeckExpanded(true);
+      setSpreadReady(false);
+      setStep("closing");
+      delayFlow(() => setDeckExpanded(false), 70);
+      delayFlow(() => { void analyzeSelectedCards(draws, version); }, 700);
+    }, isLast ? 2780 : 1680);
   }
 
   async function retryReading() {
@@ -614,6 +730,16 @@ export default function TarotDivination() {
 
   function resetAll() {
     requestVersion.current++; exportVersion.current++; followUpBusy.current = false;
+    clearFlowTimers();
+    shuffleFinishing.current = true;
+    pickedSlotsRef.current = [];
+    drawPlan.current = [];
+    flipBusy.current = false;
+    setActiveFlip(null);
+    setSpreadReady(false);
+    setDeckExpanded(true);
+    setShuffleStarted(false);
+    setShufflePhase("manual");
     activeReportId.current = ""; createdAt.current = "";
     setExportUrl(""); setExportError(""); setExportBusy(false); setStorageNotice(""); setFollowUpLoading(false);
     setQuestion(""); setTopicId(""); setSelectedQuestions([]); setReadingPositions([]);
@@ -930,56 +1056,58 @@ export default function TarotDivination() {
       {step === "shuffle" && (
         <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-hidden">
           <div className="shrink-0 text-center">
-            <h2 className="text-xl font-semibold text-paper">親手洗牌</h2>
-            <p className="mt-1 text-xs text-gold-light/70">手指滑動畫面，讓牌張隨手勢打散</p>
+            <h2 className="text-xl font-semibold text-paper">{shufflePhase === "gather" ? "收攏牌堆" : shufflePhase === "auto" ? "正在洗牌" : "親手洗牌"}</h2>
+            <p className="mt-1 text-xs text-gold-light/70">{shufflePhase === "manual" ? (shuffleStarted ? "洗牌中，約 5 秒後收攏牌堆" : "手指滑動畫面，讓牌張隨手勢打散") : "讓牌張重新排列⋯"}</p>
           </div>
-          <div
-            role="group"
-            aria-label="手動洗牌區"
-            className="relative min-h-0 w-full flex-1 touch-none cursor-grab select-none overflow-hidden active:cursor-grabbing"
-            onPointerDown={startShuffleGesture}
-            onPointerMove={moveShuffleGesture}
-            onPointerUp={endShuffleGesture}
-            onPointerCancel={endShuffleGesture}
-            onLostPointerCapture={endShuffleGesture}
-          >
-            {shuffleCards.map(card => (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                key={card.id}
-                src={asset("/images/tarot/back.webp")}
-                alt=""
-                aria-hidden
-                draggable={false}
-                loading="eager"
-                decoding="async"
-                className="pointer-events-none absolute block h-auto w-[clamp(56px,29%,112px)] max-w-none rounded shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
-                style={{ left: `${card.x}%`, top: `${card.y}%`, transform: `translate(-50%, -50%) rotate(${card.angle}deg)` }}
-              />
-            ))}
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+            <div
+              role="group"
+              aria-label="手動洗牌區"
+              className="relative h-full max-h-[51svh] w-full max-w-[17rem] touch-none cursor-grab select-none overflow-hidden active:cursor-grabbing"
+              onPointerDown={startShuffleGesture}
+              onPointerMove={moveShuffleGesture}
+              onPointerUp={endShuffleGesture}
+              onPointerCancel={endShuffleGesture}
+              onLostPointerCapture={endShuffleGesture}
+            >
+              {shuffleCards.map(card => (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  key={card.id}
+                  src={asset("/images/tarot/back.webp")}
+                  alt=""
+                  aria-hidden
+                  draggable={false}
+                  loading="eager"
+                  decoding="async"
+                  className={`pointer-events-none absolute block h-auto w-[clamp(56px,31%,96px)] max-w-none rounded shadow-[0_2px_8px_rgba(0,0,0,0.5)] ${shufflePhase === "manual" ? "" : "transition-[left,top,transform] ease-in-out motion-reduce:transition-none"} ${shufflePhase === "gather" ? "duration-[620ms]" : "duration-300"}`}
+                  style={{ left: `${card.x}%`, top: `${card.y}%`, transform: `translate(-50%, -50%) rotate(${card.angle}deg)` }}
+                />
+              ))}
+            </div>
           </div>
-          <button type="button" onClick={finishManualShuffle} className="w-full shrink-0 rounded-xl bg-gold-light py-3 text-sm font-semibold text-[#0b0f2e]">洗牌完成</button>
+          <button type="button" disabled={shufflePhase !== "manual"} onClick={finishManualShuffle} className="w-full shrink-0 rounded-xl bg-gold-light py-3 text-sm font-semibold text-[#0b0f2e] disabled:opacity-50">{shufflePhase === "manual" ? "洗牌完成" : "洗牌中⋯"}</button>
         </div>
       )}
 
-      {step === "spread" && (
+      {(step === "spread" || step === "closing") && (
         <div className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-hidden">
           <p className="shrink-0 text-center text-xs text-gold-light/70">
-            {spreadSize === 1
+            {step === "closing" ? "牌陣完成，準備解牌" : spreadSize === 1
               ? "憑直覺，選一張牌"
               : `憑直覺依序選 ${spreadSize} 張牌 · 目前選第 ${Math.min(pickedSlots.length + 1, spreadSize)} 張：${
                   activePositionLabels[pickedSlots.length] ?? ""
                 }`}
           </p>
           <p className="shrink-0 text-center text-xs text-gold-light/70">
-            {aimedSlot !== null ? `瞄準第 ${aimedSlot + 1} 張牌，放開選牌` : `全部 ${SPREAD_SLOTS.length} 張牌 · 觸碰或滑動選牌`}
+            {step === "closing" ? "正在收攏牌堆⋯" : aimedSlot !== null ? `瞄準第 ${aimedSlot + 1} 張牌，放開選牌` : `全部 ${SPREAD_SLOTS.length} 張牌 · 觸碰或滑動選牌`}
           </p>
           <div className="min-h-0 w-full flex-1 overflow-hidden">
             <div
               role="group"
               aria-label="全部塔羅牌"
-              className="mx-auto grid h-full min-h-0 touch-none select-none overflow-hidden"
-              style={{ width: "min(60vw, 100%, 20rem)", gridTemplateRows: `repeat(${SPREAD_SLOTS.length - 1}, minmax(0, 1fr)) minmax(0, 28%)` }}
+              className="mx-auto grid h-full min-h-0 touch-none select-none overflow-hidden transition-[transform,opacity] duration-500 ease-in-out motion-reduce:transition-none"
+              style={{ width: "min(60vw, 100%, 20rem)", gridTemplateRows: `repeat(${SPREAD_SLOTS.length - 1}, minmax(0, 1fr)) minmax(0, 28%)`, transform: deckExpanded ? "scaleY(1)" : "scaleY(0.06)", opacity: deckExpanded ? 1 : 0.35 }}
               onPointerDown={startAim}
               onPointerMove={moveAim}
               onPointerUp={(event) => finishAim(event)}
@@ -1003,7 +1131,7 @@ export default function TarotDivination() {
                     }}
                     onFocus={() => setAimedSlot(slotId)}
                     onBlur={() => setAimedSlot(current => current === slotId ? null : current)}
-                    disabled={isPicked || pickedSlots.length >= spreadSize}
+                    disabled={step !== "spread" || !spreadReady || isPicked || pickedSlots.length >= spreadSize}
                     aria-label={`選擇第 ${slotId + 1} 張牌`}
                     aria-pressed={isPicked}
                     className={`relative block min-h-0 w-full overflow-hidden rounded-t-[3px] text-left shadow-[0_-1px_3px_rgba(0,0,0,0.25)] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-light disabled:cursor-default ${isLast ? "rounded-b-lg" : ""}`}
@@ -1026,6 +1154,26 @@ export default function TarotDivination() {
         </div>
       )}
 
+      {step === "flip" && activeFlip && (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden text-center">
+          <h2 className="shrink-0 text-lg font-semibold text-paper">第 {activeFlip.index + 1} 張牌</h2>
+          <p className="shrink-0 break-words text-xs text-gold-light/70">{activePositionLabels[activeFlip.index] || ""}</p>
+          <div className="relative mx-auto aspect-[3/5] w-[min(56vw,13rem,30svh)] shrink-0" style={{ perspective: "900px" }}>
+            <div className="relative h-full w-full transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transformStyle: "preserve-3d", transform: activeFlip.turned ? "rotateY(180deg)" : "rotateY(0deg)" }}>
+              <div className="absolute inset-0 overflow-hidden rounded-lg" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+                <CardBack className="h-full w-full" />
+              </div>
+              <div className="absolute inset-0 overflow-hidden rounded-lg" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+                <CardFront card={activeFlip.draw.card} isReversed={activeFlip.draw.isReversed} />
+              </div>
+            </div>
+          </div>
+          <div className="min-h-[3rem] shrink-0" aria-live="polite">
+            {activeFlip.settled && <p className="text-lg font-semibold text-paper">{activeFlip.draw.card.name}（{activeFlip.draw.isReversed ? "逆位" : "正位"}）</p>}
+          </div>
+        </div>
+      )}
+
       {step === "analyzing" && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <div className="animate-pulse text-4xl">🔮</div>
@@ -1043,7 +1191,7 @@ export default function TarotDivination() {
       )}
 
       {step === "reveal" && reading && results.length === spreadSize && (
-        <div className="flex flex-1 flex-col gap-5 py-2">
+        <div className="animate-page-in flex flex-1 flex-col gap-5 py-2 motion-reduce:animate-none">
           <header className="w-full rounded-xl border border-gold-light/20 bg-paper/5 p-4">
             <h2 className="text-lg font-semibold text-paper">艾飛樂語錄｜個人線上塔羅占卜</h2>
             <h3 className="mt-4 font-semibold text-paper">個案基本資料</h3>
