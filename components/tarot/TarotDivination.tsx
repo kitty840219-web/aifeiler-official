@@ -56,6 +56,43 @@ function mulberry32(seed: number) {
   };
 }
 
+type ShufflePoint = { x: number; y: number };
+type ShuffleVisualCard = ShufflePoint & { id: number; angle: number };
+
+function createShuffleVisuals(generation: number): ShuffleVisualCard[] {
+  const random = mulberry32(0x6d2b79f5 + generation * 1013);
+  return SPREAD_SLOTS.map(id => ({ id, x: 9 + random() * 82, y: 7 + random() * 86, angle: (random() - 0.5) * 170 }));
+}
+
+function shuffleClamp(value: number, low: number, high: number) {
+  return Math.min(high, Math.max(low, value));
+}
+
+function moveShuffleVisuals(cards: ShuffleVisualCard[], from: ShufflePoint, to: ShufflePoint): ShuffleVisualCard[] {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared < 0.0001) return cards;
+  const distance = Math.sqrt(lengthSquared);
+  return cards.map(card => {
+    // Measure proximity to the whole gesture, not just its endpoint, so a
+    // fast swipe still pushes aside the cards that the finger crosses.
+    const t = shuffleClamp(((card.x - from.x) * dx + (card.y - from.y) * dy) / lengthSquared, 0, 1);
+    const nearestX = from.x + t * dx, nearestY = from.y + t * dy;
+    const awayX = card.x - nearestX, awayY = card.y - nearestY;
+    const separation = Math.hypot(awayX, awayY);
+    const influence = Math.max(0, 1 - separation / 27);
+    if (influence === 0) return card;
+    const push = Math.min(8, distance * 0.25) * influence;
+    const normal = Math.max(1, separation);
+    return {
+      ...card,
+      x: shuffleClamp(card.x + dx * influence * 0.85 + awayX / normal * push, 4, 96),
+      y: shuffleClamp(card.y + dy * influence * 0.85 + awayY / normal * push, 4, 96),
+      angle: ((card.angle + (dx - dy) * influence * 2.5 + 180) % 360 + 360) % 360 - 180,
+    };
+  });
+}
+
 function CardBack({ className = "" }: { className?: string }) {
   return (
     <div className={`relative ${className}`}>
@@ -338,7 +375,9 @@ export default function TarotDivination() {
   const [selfBirthTime, setSelfBirthTime] = useState("");
   const [partnerName, setPartnerName] = useState("");
   const [partnerBirthDate, setPartnerBirthDate] = useState("");
-  const [shuffleTick, setShuffleTick] = useState(0);
+  const [shuffleCards, setShuffleCards] = useState<ShuffleVisualCard[]>([]);
+  const shuffleGeneration = useRef(0);
+  const shufflePointer = useRef<(ShufflePoint & { id: number }) | null>(null);
   const [pickedSlots, setPickedSlots] = useState<number[]>([]);
   const [aimedSlot, setAimedSlot] = useState<number | null>(null);
   const aimPointer = useRef<number | null>(null);
@@ -441,6 +480,9 @@ export default function TarotDivination() {
     const composed = [`占卜主題：${selectedTopic.label}`, "想問的題目：", ...positions.map((item, index) => `${index + 1}. ${item}`), question.trim() ? `補充說明：${question.trim()}` : "補充說明：未填"].join("\n");
     setQuestion(composed); setReadingPositions(positions);
     setReadingDate(new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).replaceAll("/", "."));
+    shuffleGeneration.current += 1;
+    setShuffleCards(createShuffleVisuals(shuffleGeneration.current));
+    shufflePointer.current = null;
     setStep("shuffle");
   }
 
@@ -451,15 +493,41 @@ export default function TarotDivination() {
       }
     : undefined;
 
-  useEffect(() => {
-    if (step !== "shuffle") return;
-    const ticker = setInterval(() => setShuffleTick((t) => t + 1), 180);
-    const timeout = setTimeout(() => setStep("spread"), 1620);
-    return () => {
-      clearInterval(ticker);
-      clearTimeout(timeout);
+  function shufflePoint(event: ReactPointerEvent<HTMLDivElement>): ShufflePoint {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    return {
+      x: shuffleClamp((event.clientX - bounds.left) / Math.max(1, bounds.width) * 100, 0, 100),
+      y: shuffleClamp((event.clientY - bounds.top) / Math.max(1, bounds.height) * 100, 0, 100),
     };
-  }, [step]);
+  }
+
+  function startShuffleGesture(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    shufflePointer.current = { id: event.pointerId, ...shufflePoint(event) };
+  }
+
+  function moveShuffleGesture(event: ReactPointerEvent<HTMLDivElement>) {
+    const previous = shufflePointer.current;
+    if (!previous || previous.id !== event.pointerId) return;
+    event.preventDefault();
+    const point = shufflePoint(event);
+    shufflePointer.current = { id: event.pointerId, ...point };
+    setShuffleCards(cards => moveShuffleVisuals(cards, previous, point));
+  }
+
+  function endShuffleGesture(event: ReactPointerEvent<HTMLDivElement>) {
+    if (shufflePointer.current?.id !== event.pointerId) return;
+    shufflePointer.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
+  function finishManualShuffle() {
+    shufflePointer.current = null;
+    setShuffleCards([]);
+    setStep("spread");
+  }
 
   function toggleStyle(id: ReadingStyle) {
     setStyles((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
@@ -556,6 +624,8 @@ export default function TarotDivination() {
     setPickedSlots([]);
     setAimedSlot(null);
     aimPointer.current = null;
+    setShuffleCards([]);
+    shufflePointer.current = null;
     setFollowUps([]);
     setFollowUpDraft("");
     setFollowUpQuestion("");
@@ -858,25 +928,37 @@ export default function TarotDivination() {
       )}
 
       {step === "shuffle" && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-6">
-          <p className="text-sm text-gold-light/70">牌正在為你重新排列⋯</p>
-          <div className="relative h-56 w-36">
-            {Array.from({ length: 7 }, (_, i) => {
-              const rand = mulberry32(i * 13 + shuffleTick);
-              const x = (rand() - 0.5) * 90;
-              const y = (rand() - 0.5) * 40;
-              const r = (rand() - 0.5) * 50;
-              return (
-                <div
-                  key={i}
-                  className="absolute inset-0 transition-transform duration-150 ease-out"
-                  style={{ transform: `translate(${x}px, ${y}px) rotate(${r}deg)` }}
-                >
-                  <CardBack className="h-full w-full" />
-                </div>
-              );
-            })}
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-hidden">
+          <div className="shrink-0 text-center">
+            <h2 className="text-xl font-semibold text-paper">親手洗牌</h2>
+            <p className="mt-1 text-xs text-gold-light/70">手指滑動畫面，讓牌張隨手勢打散</p>
           </div>
+          <div
+            role="group"
+            aria-label="手動洗牌區"
+            className="relative min-h-0 w-full flex-1 touch-none cursor-grab select-none overflow-hidden active:cursor-grabbing"
+            onPointerDown={startShuffleGesture}
+            onPointerMove={moveShuffleGesture}
+            onPointerUp={endShuffleGesture}
+            onPointerCancel={endShuffleGesture}
+            onLostPointerCapture={endShuffleGesture}
+          >
+            {shuffleCards.map(card => (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                key={card.id}
+                src={asset("/images/tarot/back.webp")}
+                alt=""
+                aria-hidden
+                draggable={false}
+                loading="eager"
+                decoding="async"
+                className="pointer-events-none absolute block h-auto w-[clamp(56px,29%,112px)] max-w-none rounded shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
+                style={{ left: `${card.x}%`, top: `${card.y}%`, transform: `translate(-50%, -50%) rotate(${card.angle}deg)` }}
+              />
+            ))}
+          </div>
+          <button type="button" onClick={finishManualShuffle} className="w-full shrink-0 rounded-xl bg-gold-light py-3 text-sm font-semibold text-[#0b0f2e]">洗牌完成</button>
         </div>
       )}
 
