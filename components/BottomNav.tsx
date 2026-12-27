@@ -48,7 +48,8 @@ function BottomNavInner() {
         {TABS.map((tab) => {
           const isCatalog = pathname.replace(/\/$/, "") === "/works/catalog" || (pathname.startsWith("/works") && searchParams.get("category") === "catalog");
           const active = tab.href === "/works/catalog" ? isCatalog : tab.href === "/works" ? pathname.startsWith("/works") && !isCatalog : tab.href === "/story" ? pathname.startsWith("/story") || pathname.startsWith("/about") : tab.href === "/learn" ? pathname.startsWith("/learn") || pathname.startsWith("/games") : tab.href === "/shop" ? pathname.startsWith("/shop") || pathname.startsWith("/daily-quote") : pathname.startsWith(tab.href);
-          const tapped = justTapped === tab.href;
+          const tapped = justTapped === tab.href && (tab.href !== "/works/catalog" || active);
+          const badge = tab.href === "/works/catalog" && !active ? "bg-transparent" : tab.badge;
           return (
             <Link
               key={tab.href}
@@ -58,7 +59,7 @@ function BottomNavInner() {
               className="relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[9px] font-medium max-[359px]:text-[7.5px]"
             >
               <span
-                className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-all ${tab.badge} ${
+                className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-all ${badge} ${
                   active ? "scale-110 shadow-[0_0_14px_4px_rgba(236,206,143,0.55)]" : "opacity-60"
                 } ${tapped ? "animate-glow-pulse" : ""}`}
               >

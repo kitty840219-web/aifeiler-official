@@ -688,8 +688,8 @@ export default function TarotDivination() {
 
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8 px-5 py-16 text-center text-paper">
-      <section className="site-page-heading relative w-full overflow-hidden text-center">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8 px-5 pb-16 text-center text-paper">
+      <section className="site-page-heading relative -mb-4 w-full overflow-hidden text-center" style={{ paddingBlockEnd: 0 }}>
         <div className="mb-3 flex items-center justify-center gap-2">
           <Star className="h-3 w-3 text-gold-light" />
           <p className="text-xs font-semibold tracking-[0.35em] text-gold-light sm:text-sm">TAROT READING</p>
