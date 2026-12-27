@@ -33,40 +33,47 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [sound, setSound] = useState<"starting" | "blocked" | "on" | "off">("starting");
 
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    let disposed = false;
-    video.muted = false;
-    video.play().catch((error) => {
-      if (disposed || error.name !== "NotAllowedError") return;
-      setSound("blocked");
-      // Keep the animation moving while the browser waits for user activation.
-      video.muted = true;
-      void video.play().catch(() => {});
-    });
-    return () => {
-      disposed = true;
-      video.pause();
-    };
-  }, []);
+  // A late autoplay rejection must never override a newer user gesture.
+  const request = useRef(0);
 
   function enableSound() {
     const video = ref.current;
     if (!video) return;
+    const id = ++request.current;
     video.muted = false;
-    void video.play().then(() => setSound("on")).catch(() => setSound("blocked"));
+    void video.play().then(() => {
+      if (id === request.current) setSound("on");
+    }).catch(() => {
+      if (id !== request.current) return;
+      setSound("blocked");
+      // Keep the visual background moving if the browser requires a tap.
+      video.muted = true;
+      void video.play().catch(() => {});
+    });
   }
 
   useEffect(() => {
-    if (sound !== "blocked") return;
+    const video = ref.current;
+    if (!video) return;
+    // Native autoplay may already have started before React hydrated.
+    enableSound();
+    return () => {
+      request.current++;
+      video.pause();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (sound !== "blocked" && sound !== "starting") return;
     function activate(event: Event) {
       if (event.target instanceof Element && event.target.closest("button, a")) return;
       enableSound();
     }
+    document.addEventListener("touchend", activate, { passive: true });
     document.addEventListener("click", activate);
     document.addEventListener("keydown", activate);
     return () => {
+      document.removeEventListener("touchend", activate);
       document.removeEventListener("click", activate);
       document.removeEventListener("keydown", activate);
     };
@@ -75,7 +82,8 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
   function toggleSound() {
     const video = ref.current;
     if (!video) return;
-    if (video.muted || video.paused) return enableSound();
+    if (sound !== "on" || video.muted || video.paused) return enableSound();
+    request.current++;
     video.muted = true;
     setSound("off");
   }
@@ -88,6 +96,8 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         poster={poster}
         src={src}
+        autoPlay
+        preload="auto"
         playsInline
         loop
         onPlaying={event => { if (!event.currentTarget.muted) setSound("on"); }}
