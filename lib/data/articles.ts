@@ -119,6 +119,33 @@ export const ARTICLES: Article[] = [
   }
 },
 {
+  "id": "mv-before-the-fireworks",
+  "title": "在煙火之前",
+  "date": "2026-12-21",
+  "tag": "最新MV",
+  "youtubeId": "I_2Eqmz0s9o",
+  "excerpt": "在第一聲煙火炸開之前，我選擇先按下一秒暫停。",
+  "body": [
+    "新作品動畫MV來囉 做了好久XD\n/",
+    "2026年就要翻頁了。在第一聲煙火炸開之前，我選擇先按下一秒暫停。這首《在煙火之前》，是一段寫給過去一年的溫柔回望。裡頭裝著那些關了燈卻還沒歇息的加班夜、無疾而終的爭吵與走散、吞回喉嚨裡說不出口的委屈，也裝著在漫長沉默之後，終於跟著家人踏上遠行、在車窗外看見的那片晚霞。",
+    "把這一年裡所有的好與壞、高光與跌撞，都折成光影、紙鶴與信封裡的風景。2026想在最安靜的這一刻，輕輕跟自己說一聲辛苦了，然後帶著那些被接住的溫度，準備好走向2027。"
+  ],
+  "links": [
+    {
+      "href": "https://youtu.be/ii1sWDL21n4?si=nB4Nf8JIsECWBvkd",
+      "label": "完整版YT⬇️"
+    },
+    {
+      "href": "https://youtube.com/shorts/I_2Eqmz0s9o?si=-hwXXQLZxpUZvmR0",
+      "label": "觀看 YouTube Shorts →"
+    },
+    {
+      "href": "https://www.facebook.com/share/v/1JeDpJqgRS/?mibextid=wwXIfr",
+      "label": "前往 Facebook 原貼文 →"
+    }
+  ]
+},
+{
   "id": "quote-moonlit-studio",
   "title": "不辜負自己的熱愛",
   "date": "2026-12-20",
