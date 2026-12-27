@@ -456,3 +456,9 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
   from { transform: scale(.8); }
   to { transform: scale(1.2) rotate(45deg); color: white; }
 }
+.article-case-tag:has(.new-badge) {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px 4px 4px;
+}
+.article-case-tag .new-badge { margin-inline-end: 5px; }

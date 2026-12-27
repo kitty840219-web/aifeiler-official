@@ -1,6 +1,6 @@
 "use client";
 
-import NewBadge, { categoryUpdates } from "@/components/NewBadge";
+import NewBadge, { articleTime, categoryUpdates } from "@/components/NewBadge";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -66,7 +66,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
             className="maintenance-title-row block w-full px-2 py-4 text-center text-[#2b2a5c] transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514368] sm:px-4"
             style={{ gridColumn: "1 / -1" }}
           >
-            <h3 className="font-serif font-semibold leading-relaxed" style={{ fontSize: "15px" }}><time dateTime={a.date} className="whitespace-nowrap">{a.date}</time>{" ｜ "}{a.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "")}</h3>
+            <h3 className="font-serif font-semibold leading-relaxed" style={{ fontSize: "15px" }}><NewBadge time={articleTime(a)} /><time dateTime={a.date} className="whitespace-nowrap">{a.date}</time>{" ｜ "}{a.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "")}</h3>
           </button>
         ) : (
           <button
@@ -92,7 +92,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
                   priority={index < 2}
                 />
               ) : null}
-              <span className="article-case-tag absolute left-5 top-5 rounded-full px-3 py-1.5 text-xs font-bold">{a.tag}</span>
+              <span className="article-case-tag absolute left-5 top-5 rounded-full px-3 py-1.5 text-xs font-bold"><NewBadge time={articleTime(a)} />{a.tag}</span>
             </div>
             <div className="article-case-info">
               <div className="article-case-meta flex items-center gap-3 text-xs text-[#514d70]">
@@ -131,6 +131,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
             <div className="flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] border border-gold/30 bg-white p-6 text-[#2b2a5c] shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <div className="mb-2 flex items-center justify-center gap-2">
                 <Star className="h-3 w-3 text-gold-light" />
+                <NewBadge time={articleTime(selected)} />
                 <TagChip tone="gold">{selected.tag}</TagChip>
                 <span className="text-xs text-[#514d70]">{selected.date}</span>
               </div>

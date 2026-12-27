@@ -9,11 +9,16 @@ const pages: Record<string, number> = recent.pages;
 const uploads: Record<string, number> = recent.articles;
 const days: Record<string, number> = recent.days;
 
+export function articleTime({ id, tag, date }: Article) {
+  return tag === "系統維護" ? days[date] : uploads[id];
+}
+
 export function categoryUpdates(articles: Article[]) {
   const updates: Record<string, number> = {};
-  for (const { id, tag, date } of articles) {
+  for (const article of articles) {
+    const { tag } = article;
     const maintenance = tag === "系統維護";
-    const time = maintenance ? days[date] : uploads[id];
+    const time = articleTime(article);
     if (!time) continue;
     updates[tag] = Math.max(updates[tag] || 0, time);
     if (!maintenance) updates["全部文章"] = Math.max(updates["全部文章"] || 0, time);
