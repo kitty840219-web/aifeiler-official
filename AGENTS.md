@@ -48,7 +48,7 @@ efa3961 與 ca15f73 補上全文主圖欄位。三篇在正式網站均已核對
 
 ### New 更新標記
 
-npm run build 與 npm run dev 會從 Git 歷史產生 recentContent.json。新增文章使用新的唯一 id，修改文章保留原 id。卡片、全文、全部文章與所屬分類自新增或最後修改文章、替換圖片起顯示七天，維護紀錄單獨計算。其他導覽入口依 scripts/recent-content.mjs 的內容路徑判斷，新增分頁時同步補上對應路徑。不要手動改 generated JSON 或每日重新設定時間。
+npm run build 與 npm run dev 會從 Git 歷史產生 recentContent.json。新增文章使用新的唯一 id，修改文章保留原 id。卡片、全文、全部文章與所屬分類自新增或最後修改文章、替換圖片起顯示七天，維護紀錄單獨計算。其他導覽入口依 scripts/recent-content.mjs 的內容路徑判斷，新增分頁時同步補上對應路徑。不要手動改 generated JSON 或每日重新設定時間。 商品型錄亦依實際 Git 更新顯示 New：分類、兩個主導覽捷徑、異動商品卡與詳情均共用七天期限；同商品多款式以最新實際異動為準。系統維護入口依最新維護紀錄獨立顯示 New。
 
 ### 最新MV 發布紀錄
 

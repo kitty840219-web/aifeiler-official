@@ -8,6 +8,10 @@ const week = 7 * 24 * 60 * 60 * 1000;
 const pages: Record<string, number> = recent.pages;
 const uploads: Record<string, number> = recent.articles;
 const days: Record<string, number> = recent.days;
+const products: Record<string, number> = (recent as {products?: Record<string, number>}).products || {};
+
+export function productTime(ids: string[]) { return Math.max(0, ...ids.map(id => products[id] || 0)); }
+export function pageTime(href: string) { return pages[href]; }
 
 export function articleTime({ id, tag, date }: Article) {
   return tag === "系統維護" ? days[date] : uploads[id];
@@ -23,6 +27,7 @@ export function categoryUpdates(articles: Article[]) {
     updates[tag] = Math.max(updates[tag] || 0, time);
     if (!maintenance) updates["全部文章"] = Math.max(updates["全部文章"] || 0, time);
   }
+  updates["商品型錄"] = pages["/works/?category=catalog"] || 0;
   return updates;
 }
 
