@@ -15,13 +15,13 @@ import { ARTICLE_THUMBNAILS } from "@/lib/data/imageThumbnails";
 export default function ArticleList({ articles }: { articles: Article[] }) {
   const [selected, setSelected] = useState<Article | null>(null);
   const searchParams = useSearchParams();
-  const [category, setCategory] = useState(searchParams.get("category") === "catalog" ? "商品型錄" : "最新語錄");
+  const [category, setCategory] = useState(searchParams.get("category") === "catalog" ? "商品型錄" : searchParams.get("category") === "maintenance" ? "系統維護" : "最新語錄");
   const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "商品型錄", "工具小幫手", "服務資訊", "系統維護"];
   const updates = categoryUpdates(articles);
   const articleTags = Array.from(new Set(articles.map((article) => article.tag)));
   const categories = [
     "全部文章",
-    ...preferredCategories.filter((tag) => tag === "最新短片" || tag === "商品型錄" || articleTags.includes(tag)),
+    ...preferredCategories.filter((tag) => tag !== "系統維護" && (tag === "最新短片" || tag === "商品型錄" || articleTags.includes(tag))),
     ...articleTags.filter((tag) => !preferredCategories.includes(tag)),
   ];
   const newestFirst = [...articles].sort((a, b) => b.date.localeCompare(a.date));
@@ -60,6 +60,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
         </div>
 
         {category === "商品型錄" ? <ProductCatalog /> : <>
+        {category === "系統維護" && <h2 className="mb-4 text-center font-serif text-xl font-bold text-paper">系統維護</h2>}
         <div className={category === "系統維護" ? "mx-auto max-w-5xl divide-y divide-[#b9adc6] border-y border-[#b9adc6]" : "article-case-grid"}>
         {displayedArticles.map((a, index) => a.tag === "系統維護" ? (
           <button
