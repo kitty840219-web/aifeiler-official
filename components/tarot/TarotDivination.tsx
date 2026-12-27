@@ -499,7 +499,7 @@ export default function TarotDivination() {
     event.preventDefault();
     const slotId = cancelled ? null : slotAtPointer(event);
     aimPointer.current = null;
-    suppressTouchClickUntil.current = Date.now() + 700;
+    suppressTouchClickUntil.current = event.timeStamp + 700;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     setAimedSlot(null);
     if (slotId !== null) void handlePickCard(slotId);
@@ -915,7 +915,7 @@ export default function TarotDivination() {
                     onClick={(event) => {
                       // Ignore the browser's duplicate synthetic click after touch release;
                       // keyboard clicks (detail 0) and ordinary pointer clicks still work.
-                      if (event.detail > 0 && Date.now() < suppressTouchClickUntil.current) return;
+                      if (event.detail > 0 && event.timeStamp < suppressTouchClickUntil.current) return;
                       setAimedSlot(null);
                       void handlePickCard(slotId);
                     }}
