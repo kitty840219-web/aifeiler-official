@@ -29,57 +29,58 @@ function InstagramIcon() {
   );
 }
 
-function IntroVideo({ src, poster, muted, onMute }: { src: string; poster: string; muted: boolean; onMute: (value: boolean) => void }) {
+function IntroVideo({ src, poster }: { src: string; poster: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [audible, setAudible] = useState(false);
+  const [sound, setSound] = useState<"starting" | "blocked" | "on" | "off">("starting");
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
     let disposed = false;
-    const gestures = new AbortController();
-
-    function enableSound(event: Event) {
-      if (!video || (event.target instanceof Element && event.target.closest("button, a"))) return;
-      video.muted = false;
-      void video.play().then(() => gestures.abort()).catch(() => {
-        if (!disposed) video.muted = true;
-      });
-    }
-
-    video.muted = muted;
-    video.play().catch(() => {
-      if (disposed || muted) return;
+    video.muted = false;
+    video.play().catch((error) => {
+      if (disposed || error.name !== "NotAllowedError") return;
+      setSound("blocked");
+      // Keep the animation moving while the browser waits for user activation.
       video.muted = true;
       void video.play().catch(() => {});
-      for (const type of ["click", "touchend", "keydown"]) {
-        document.addEventListener(type, enableSound, { signal: gestures.signal });
-      }
     });
     return () => {
       disposed = true;
-      gestures.abort();
+      video.pause();
     };
-  }, [muted]);
-
-  useEffect(() => {
-    const video = ref.current;
-    return () => video?.pause();
   }, []);
 
-  function syncSound() {
+  function enableSound() {
     const video = ref.current;
-    setAudible(!!video && !video.muted && !video.paused);
+    if (!video) return;
+    video.muted = false;
+    void video.play().then(() => setSound("on")).catch(() => setSound("blocked"));
   }
+
+  useEffect(() => {
+    if (sound !== "blocked") return;
+    function activate(event: Event) {
+      if (event.target instanceof Element && event.target.closest("button, a")) return;
+      enableSound();
+    }
+    document.addEventListener("click", activate);
+    document.addEventListener("keydown", activate);
+    return () => {
+      document.removeEventListener("click", activate);
+      document.removeEventListener("keydown", activate);
+    };
+  }, [sound]);
 
   function toggleSound() {
     const video = ref.current;
     if (!video) return;
-    video.muted = audible;
-    if (video.paused) void video.play().catch(syncSound);
-    onMute(video.muted);
+    if (video.muted || video.paused) return enableSound();
+    video.muted = true;
+    setSound("off");
   }
 
+  const audible = sound === "on";
   return (
     <>
       <video
@@ -89,21 +90,21 @@ function IntroVideo({ src, poster, muted, onMute }: { src: string; poster: strin
         src={src}
         playsInline
         loop
-        onPlaying={syncSound}
-        onPause={syncSound}
-        onVolumeChange={syncSound}
+        onPlaying={event => { if (!event.currentTarget.muted) setSound("on"); }}
+        onPause={() => setSound(current => current === "on" ? "blocked" : current)}
         aria-hidden="true"
       />
       <button
         type="button"
         onClick={toggleSound}
         aria-label={audible ? "關閉影片原聲" : "開啟影片原聲"}
-        className="absolute right-4 top-5 z-10 grid h-11 w-11 place-items-center rounded-full border border-white/50 bg-black/35 text-white backdrop-blur-sm"
+        className="absolute right-4 top-5 z-10 flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/50 bg-black/50 px-3 text-white backdrop-blur-sm"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 9h4l5-4v14l-5-4H3z" />
           <path d={audible ? "M16 9q3 3 0 6M19 6q6 6 0 12" : "m16 10 5 5m0-5-5 5"} />
         </svg>
+        {sound === "blocked" && <span className="text-sm font-semibold">點一下開啟原聲</span>}
       </button>
     </>
   );
@@ -115,7 +116,6 @@ export default function EntryGate() {
 }
 
 function HomeCarousel() {
-  const [muted, setMuted] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const nextSlide = (activeSlide + 1) % slides.length;
 
@@ -132,13 +132,11 @@ function HomeCarousel() {
       style={{ backgroundImage: `url(${asset("/images/home/fireworks.webp")})`, backgroundPosition: "center", backgroundSize: "cover" }}
     >
       {slides.map((slide, index) => {
-        // Only keep the current and next background in memory. Loading every
-        // full-screen image at once made mobile visitors wait on a 17 MB burst.
-        if (index !== activeSlide && index !== nextSlide) return null;
+        // Keep the soundtrack running under the stills.
         if (slide.video) {
-          if (index !== activeSlide) return null;
-          return <IntroVideo muted={muted} onMute={setMuted} key={slide.src} poster={asset(slide.src)} src={asset(slide.video)} />;
+          return <IntroVideo key={slide.src} poster={asset(slide.src)} src={asset(slide.video)} />;
         }
+        if (index !== activeSlide && index !== nextSlide) return null;
         return (
           <Image
             key={slide.src}
