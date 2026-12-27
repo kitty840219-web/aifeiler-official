@@ -1,12 +1,13 @@
 "use client";
 
-import NewBadge from "@/components/NewBadge";
+import NewBadge, { pageTime } from "@/components/NewBadge";
 
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { NAV, SITE } from "@/lib/data/site";
+import { SITE } from "@/lib/data/site";
+import { HEADER_MENU, type HeaderMenuLink, type HeaderMenuGroup } from "@/lib/data/headerMenu";
 import { asset } from "@/lib/basePath";
 import { playTwinkleSound } from "@/lib/sound";
 import BackgroundMusic from "@/components/BackgroundMusic";
@@ -17,8 +18,62 @@ function NavbarInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [playgroundOpen, setPlaygroundOpen] = useState(false);
+  const [gameGroup, setGameGroup] = useState<string | null>(null);
   const isCatalog = pathname.startsWith("/works/catalog") || (pathname.startsWith("/works") && searchParams.get("category") === "catalog");
 
+  const path = pathname.replace(/\/$/, "") || "/";
+  const isActive = (link: HeaderMenuLink) => {
+    if (link.external || link.href.includes("#")) return false;
+    if (link.href === "/works/catalog") return isCatalog;
+    if (link.href === "/works") return pathname.startsWith("/works") && !isCatalog;
+    if (link.href === "/learn") return path === "/learn" || path.startsWith("/learn/") || path.startsWith("/games/");
+    return path === link.href || path.startsWith(`${link.href}/`);
+  };
+  const closeMenu = () => {
+    setOpen(false);
+    setExpanded(null);
+    setPlaygroundOpen(false);
+    setGameGroup(null);
+  };
+  const chooseLink = () => { playTwinkleSound(); closeMenu(); };
+  const rowClass = (active: boolean) => `shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"}`;
+  const chevron = (shown: boolean) => (
+    <svg className={`h-4 w-4 shrink-0 transition-transform ${shown ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  );
+  const menuLink = (link: HeaderMenuLink) => link.external ? (
+    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" onClick={chooseLink} className={rowClass(false)}>{link.label}</a>
+  ) : (
+    <Link key={link.href} href={link.href} onClick={chooseLink} aria-current={isActive(link) ? "page" : undefined} className={rowClass(isActive(link))}><NewBadge href={link.href} />{link.label}</Link>
+  );
+  const groupTime = (links: HeaderMenuLink[]) => Math.max(0, ...links.map(link => link.external ? 0 : pageTime(link.href) || 0));
+  const renderPlayground = (entry: HeaderMenuGroup) => {
+    const playground = entry.playground;
+    if (!playground) return null;
+    return (
+      <div key="playground" className="shrink-0">
+        <div className="flex items-stretch gap-1">
+          <Link href={playground.href} onClick={chooseLink} aria-current={isActive(playground) ? "page" : undefined} className={`${rowClass(isActive(playground))} min-w-0 flex-1 leading-relaxed`}><NewBadge href={playground.href} />{playground.label}</Link>
+          <button type="button" aria-label={playgroundOpen ? "收合星光遊樂園遊戲分類" : "展開星光遊樂園遊戲分類"} aria-expanded={playgroundOpen} aria-controls="menu-playground" onClick={() => { setPlaygroundOpen(!playgroundOpen); setGameGroup(null); }} className="shrink-0 rounded-lg px-3 text-paper/80 hover:bg-paper/10">{chevron(playgroundOpen)}</button>
+        </div>
+        {playgroundOpen && (
+          <div id="menu-playground" className="ml-3 mt-1 flex flex-col gap-1 border-l border-paper/20 pl-3">
+            {playground.groups.map(group => {
+              const shown = gameGroup === group.id;
+              const active = group.links.some(isActive);
+              return <div key={group.id} className="shrink-0">
+                <button type="button" aria-expanded={shown} aria-controls={`menu-game-${group.id}`} onClick={() => setGameGroup(shown ? null : group.id)} className={`${rowClass(active && !shown)} flex w-full items-center justify-between gap-2 text-left`}>
+                  <span>{group.label}</span><span className="flex shrink-0 items-center gap-2"><span className="text-xs opacity-70">{group.links.length} 款</span>{chevron(shown)}</span>
+                </button>
+                {shown && <div id={`menu-game-${group.id}`} className="ml-3 mt-1 flex flex-col gap-1 border-l border-paper/20 pl-2">{group.links.map(menuLink)}</div>}
+              </div>;
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
   if (searchParams.get("embed") === "1") return null;
 
   return (
@@ -27,7 +82,7 @@ function NavbarInner() {
       style={open ? { maxHeight: "calc(100dvh - 8rem - env(safe-area-inset-bottom))" } : undefined}
     >
       <div className="site-navbar-row mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" aria-label="回到首頁" className="site-navbar-brand flex items-center gap-2.5" onClick={() => setOpen(false)}>
+        <Link href="/" aria-label="回到首頁" className="site-navbar-brand flex items-center gap-2.5" onClick={closeMenu}>
           <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold-light bg-night-light shadow-card">
             <Image
               src={asset("/images/nav/nav-about.webp")}
@@ -52,8 +107,10 @@ function NavbarInner() {
             <BackgroundMusic />
           </div>
           <button
-            aria-label="開啟選單"
-            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "關閉選單" : "開啟選單"}
+            aria-expanded={open}
+            aria-controls="site-main-menu"
+            onClick={() => open ? closeMenu() : setOpen(true)}
             className="site-navbar-menu flex h-9 w-9 items-center justify-center rounded-full text-paper"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -68,34 +125,21 @@ function NavbarInner() {
       </div>
 
       {open && (
-        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-t border-paper/10 bg-night-dark px-4 py-3">
-          {NAV.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => {
-                playTwinkleSound();
-                setOpen(false);
-              }}
-              className={`shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                (link.href === "/works/catalog" ? isCatalog : link.href === "/works" ? pathname.startsWith("/works") && !isCatalog : pathname === link.href) ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
-              }`}
-            >
-              <NewBadge href={link.href} />{link.label}
-            </Link>
-          ))}
-          <a
-            href="https://aifeiler-work-signoff.kitty840219.chatgpt.site/daily"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => {
-              playTwinkleSound();
-              setOpen(false);
-            }}
-            className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-paper/80 transition hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
-          >
-            工作平台
-          </a>
+        <nav id="site-main-menu" aria-label="主要選單" className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-t border-paper/10 bg-night-dark px-4 py-3">
+          {HEADER_MENU.map((entry) => {
+            if (entry.kind === "link") return menuLink(entry);
+            const links = entry.playground ? [...entry.children, entry.playground] : entry.children;
+            const active = links.some(isActive);
+            const shown = expanded === entry.id;
+            return (
+              <div key={entry.id} className="shrink-0">
+                <button type="button" aria-expanded={shown} aria-controls={`menu-group-${entry.id}`} onClick={() => { setExpanded(shown ? null : entry.id); setPlaygroundOpen(false); setGameGroup(null); }} className={`${rowClass(active && !shown)} flex w-full items-center justify-between gap-3 text-left`}>
+                  <span>{!shown && <NewBadge time={groupTime(links)} />}{entry.label}</span>{chevron(shown)}
+                </button>
+                {shown && <div id={`menu-group-${entry.id}`} className="ml-3 mt-1 flex flex-col gap-1 border-l border-paper/20 pl-3">{entry.children.map(menuLink)}{renderPlayground(entry)}</div>}
+              </div>
+            );
+          })}
         </nav>
       )}
     </header>
