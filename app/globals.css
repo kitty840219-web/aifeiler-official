@@ -461,3 +461,4 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
   text-align: center;
 }
 .article-case-tag .new-badge { top: -13px; }
+.article-dialog-meta .new-badge { margin: 0; }

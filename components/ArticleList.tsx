@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Article } from "@/lib/data/articles";
-import Star from "@/components/Star";
 import TagChip from "@/components/TagChip";
 import { asset } from "@/lib/basePath";
 import { ARTICLE_THUMBNAILS } from "@/lib/data/imageThumbnails";
@@ -129,11 +128,12 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
               ✕
             </button>
             <div className="flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] border border-gold/30 bg-white p-6 text-[#2b2a5c] shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div className="mb-2 flex items-center justify-center gap-2">
-                <Star className="h-3 w-3 text-gold-light" />
+              <div className="article-dialog-meta mb-2 flex shrink-0 flex-col items-center gap-1.5">
                 <NewBadge time={articleTime(selected)} />
                 <TagChip tone="gold">{selected.tag}</TagChip>
-                <span className="text-xs text-[#514d70]">{selected.date}</span>
+                <time dateTime={selected.date} className="text-xs tabular-nums text-[#514d70]">
+                  {selected.date}
+                </time>
               </div>
               <h2 className="article-dialog-title font-serif font-bold text-[#2b2a5c]">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
               {selected.youtubeId && (

@@ -55,3 +55,5 @@ npm run build 與 npm run dev 會從 Git 歷史產生 recentContent.json。新�
 《在煙火之前》已更正為完整版 ii1sWDL21n4（封面、播放及連結）。Facebook 貼文 1063174626825177 未提供公開發文時間，依其預覽圖時間（台灣 2026-12-21 05:39）暫列 12/21。
 
 2026-12-27〈一起來跳舞〉依作者提供的 Shorts I_2Eqmz0s9o 與 Instagram DhapmJ7k58d 獨立刊登。此 Shorts 僅供〈一起來跳舞〉使用。
+
+全文視窗由上至下置中排列 New ✦、分類框、日期、標題。New 在框外上方，過期不保留空行。
