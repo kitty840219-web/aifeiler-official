@@ -29,7 +29,7 @@ function InstagramIcon() {
   );
 }
 
-function IntroVideo({ src, poster }: { src: string; poster: string }) {
+function IntroVideo({ src, poster, muted, onMute }: { src: string; poster: string; muted: boolean; onMute: (value: boolean) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [audible, setAudible] = useState(false);
 
@@ -37,16 +37,34 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
     const video = ref.current;
     if (!video) return;
     let disposed = false;
-    try { video.muted = sessionStorage.getItem("intro-muted") === "yes"; } catch { video.muted = false; }
+    const gestures = new AbortController();
+
+    function enableSound(event: Event) {
+      if (!video || (event.target instanceof Element && event.target.closest("button, a"))) return;
+      video.muted = false;
+      void video.play().then(() => gestures.abort()).catch(() => {
+        if (!disposed) video.muted = true;
+      });
+    }
+
+    video.muted = muted;
     video.play().catch(() => {
-      if (disposed) return;
+      if (disposed || muted) return;
       video.muted = true;
       void video.play().catch(() => {});
+      for (const type of ["click", "touchend", "keydown"]) {
+        document.addEventListener(type, enableSound, { signal: gestures.signal });
+      }
     });
     return () => {
       disposed = true;
-      video.pause();
+      gestures.abort();
     };
+  }, [muted]);
+
+  useEffect(() => {
+    const video = ref.current;
+    return () => video?.pause();
   }, []);
 
   function syncSound() {
@@ -59,7 +77,7 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
     if (!video) return;
     video.muted = audible;
     if (video.paused) void video.play().catch(syncSound);
-    try { sessionStorage.setItem("intro-muted", video.muted ? "yes" : "no"); } catch { /* Storage disabled */ }
+    onMute(video.muted);
   }
 
   return (
@@ -93,18 +111,20 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
 
 export default function EntryGate() {
   const pathname = usePathname();
+  return pathname === "/" ? <HomeCarousel /> : null;
+}
+
+function HomeCarousel() {
+  const [muted, setMuted] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const nextSlide = (activeSlide + 1) % slides.length;
 
   useEffect(() => {
-    if (pathname !== "/") return;
     const timer = window.setTimeout(() => {
       setActiveSlide((current) => (current + 1) % slides.length);
     }, activeSlide === 0 ? 61000 : 6200);
     return () => window.clearTimeout(timer);
-  }, [pathname, activeSlide]);
-
-  if (pathname !== "/") return null;
+  }, [activeSlide]);
 
   return (
     <section
@@ -117,7 +137,7 @@ export default function EntryGate() {
         if (index !== activeSlide && index !== nextSlide) return null;
         if (slide.video) {
           if (index !== activeSlide) return null;
-          return <IntroVideo key={slide.src} poster={asset(slide.src)} src={asset(slide.video)} />;
+          return <IntroVideo muted={muted} onMute={setMuted} key={slide.src} poster={asset(slide.src)} src={asset(slide.video)} />;
         }
         return (
           <Image
