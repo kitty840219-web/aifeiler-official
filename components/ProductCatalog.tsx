@@ -9,7 +9,7 @@ export function CatalogCard({item}: {item: CatalogItem}) {
   const cover=item.groupCover || item.image;
   return <Link href={`/works/catalog/${item.id}/`} className="overflow-hidden rounded-[18px] border border-[#d9c6a1] bg-[#fffdf8] text-left text-[#3a3564] shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#a97c30]">
     <div className="relative aspect-square overflow-hidden bg-[#eeeae4]"><Image src={cover.startsWith("https://") ? cover : asset(cover)} alt={item.name} fill sizes="(min-width: 900px) 25vw, 50vw" className="object-contain"/></div>
-    <div className="p-3"><p className="flex flex-wrap items-center gap-1 text-[11px] font-bold text-[#a97c30]"><NewBadge time={productTime(variants.map(i=>i.id))} /><span>{item.series}</span><span className="rounded-full bg-[#f1e8d6] px-2 py-1 text-[10px] font-bold text-[#3a3564]">{item.category}</span></p><h3 className="mt-1 font-serif text-sm font-bold leading-relaxed">{item.name}</h3>{item.price && <p className="mt-2 text-base font-bold text-[#a97c30]">{item.price}</p>}<p className="mt-2 text-xs font-bold text-[#a97c30]">查看商品</p></div>
+    <div className="p-3"><p className="flex flex-wrap items-center gap-1 text-[11px] font-bold text-[#a97c30]"><NewBadge time={productTime(variants.map(i=>i.id))} /><span className="rounded-full bg-[#f1e8d6] px-2 py-1 text-[10px] font-bold text-[#3a3564]">{item.category}</span></p><h3 className="mt-1 font-serif text-sm font-bold leading-relaxed">{item.name}</h3>{item.price && <p className="mt-2 text-base font-bold text-[#a97c30]">{item.price}</p>}<p className="mt-2 text-xs font-bold text-[#a97c30]">查看商品</p></div>
   </Link>;
 }
 export default function ProductCatalog() {
