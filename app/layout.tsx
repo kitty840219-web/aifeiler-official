@@ -10,6 +10,7 @@ import FloatingSocialLinks from "@/components/FloatingSocialLinks";
 import MainWrapper from "@/components/MainWrapper";
 import PageTransition from "@/components/PageTransition";
 import EntryGate from "@/components/EntryGate";
+import ReviewBridge from "@/components/ReviewBridge";
 import MeteorShower from "@/components/MeteorShower";
 import StarField from "@/components/StarField";
 import { LINKS, SITE } from "@/lib/data/site";
@@ -75,6 +76,7 @@ export default function RootLayout({
           {VIEW_MODE_INIT_SCRIPT}
         </Script>
         <EntryGate />
+        <ReviewBridge />
         <StarField />
         <MeteorShower />
         <Navbar />
