@@ -4,6 +4,8 @@ import NewBadge, { articleTime, categoryUpdates } from "@/components/NewBadge";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import ProductCatalog from "@/components/ProductCatalog";
 import Image from "next/image";
 import type { Article } from "@/lib/data/articles";
 import TagChip from "@/components/TagChip";
@@ -12,13 +14,14 @@ import { ARTICLE_THUMBNAILS } from "@/lib/data/imageThumbnails";
 
 export default function ArticleList({ articles }: { articles: Article[] }) {
   const [selected, setSelected] = useState<Article | null>(null);
-  const [category, setCategory] = useState("最新語錄");
-  const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "工具小幫手", "服務資訊", "系統維護"];
+  const searchParams = useSearchParams();
+  const [category, setCategory] = useState(searchParams.get("category") === "catalog" ? "商品型錄" : "最新語錄");
+  const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "商品型錄", "工具小幫手", "服務資訊", "系統維護"];
   const updates = categoryUpdates(articles);
   const articleTags = Array.from(new Set(articles.map((article) => article.tag)));
   const categories = [
     "全部文章",
-    ...preferredCategories.filter((tag) => tag === "最新短片" || articleTags.includes(tag)),
+    ...preferredCategories.filter((tag) => tag === "最新短片" || tag === "商品型錄" || articleTags.includes(tag)),
     ...articleTags.filter((tag) => !preferredCategories.includes(tag)),
   ];
   const newestFirst = [...articles].sort((a, b) => b.date.localeCompare(a.date));
@@ -56,6 +59,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
           ))}
         </div>
 
+        {category === "商品型錄" ? <ProductCatalog /> : <>
         <div className={category === "系統維護" ? "mx-auto max-w-5xl divide-y divide-[#b9adc6] border-y border-[#b9adc6]" : "article-case-grid"}>
         {displayedArticles.map((a, index) => a.tag === "系統維護" ? (
           <button
@@ -111,6 +115,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
             <p className="mt-3 text-sm text-paper/65">{category === "最新短片" ? "新的影音創作將在這裡與你見面。" : "下一篇想留下的話，正在慢慢寫成圖與故事。"}</p>
           </div>
         )}
+        </>}
       </div>
 
       {selected && (

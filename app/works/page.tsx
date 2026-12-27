@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import ArticleList from "@/components/ArticleList";
@@ -26,7 +27,7 @@ export default function WorksPage() {
     <section className="site-section relative overflow-hidden bg-night-dark pb-16 pt-4">
       <div className="bg-stars pointer-events-none absolute inset-0 opacity-50" />
       <div className="relative">
-        <ArticleList articles={[...ARTICLES, ...maintenanceArticles]} />
+        <Suspense fallback={null}><ArticleList articles={[...ARTICLES, ...maintenanceArticles]} /></Suspense>
       </div>
     </section>
   </div>;

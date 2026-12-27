@@ -30,7 +30,7 @@ function BottomNavInner() {
   const searchParams = useSearchParams();
   const [justTapped, setJustTapped] = useState<string | null>(null);
 
-  if (searchParams.get("embed") === "1") return null;
+  if (searchParams.get("embed") === "1" || pathname.startsWith("/works/catalog/")) return null;
 
   function handleTap(href: string) {
     playTwinkleSound();

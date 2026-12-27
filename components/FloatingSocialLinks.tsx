@@ -14,7 +14,7 @@ const socials = [
 
 export default function FloatingSocialLinks() {
   const pathname = usePathname();
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname.startsWith("/works/catalog/")) return null;
   return (
     <nav
       aria-label="浮動社群連結"
