@@ -303,14 +303,14 @@ export const CATALOG: CatalogItem[] = [
     "name": "16 x 24吋長形抱枕｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
-    "image": "/images/catalog/dm/pillow-reference.webp",
+    "image": "/images/catalog/dm/pillow-reference-full.webp",
     "price": "NT$898",
     "shopeeUrl": null,
     "description": "16 x 24吋長形抱枕｜內在小孩X艾飛樂202612",
     "intro": "讓喜歡的角落，多一份安心。內在小孩系列長形抱枕，以小艾的原創插畫點綴沙發、房間與休息空間。",
     "size": "16 × 24 吋",
     "gallery": [
-      "/images/catalog/dm/pillow-reference.webp",
+      "/images/catalog/dm/pillow-reference-full.webp",
       "/images/catalog/pillow.webp"
     ]
   },
@@ -411,14 +411,14 @@ export const CATALOG: CatalogItem[] = [
     "name": "47x31吋門簾｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
-    "image": "/images/catalog/dm/curtain-reference.webp",
+    "image": "/images/catalog/dm/curtain-reference-full.webp",
     "price": "NT$1,120",
     "shopeeUrl": null,
     "description": "47x31吋門簾｜內在小孩X艾飛樂202612",
     "intro": "讓家的入口，多一份溫柔。內在小孩系列門簾，將原創插畫帶入居家門口與空間區隔。",
     "size": "47 × 31 吋",
     "gallery": [
-      "/images/catalog/dm/curtain-reference.webp",
+      "/images/catalog/dm/curtain-reference-full.webp",
       "/images/catalog/curtain.webp"
     ]
   },
@@ -622,12 +622,12 @@ export const CATALOG: CatalogItem[] = [
     "name": "長方形皮鑰匙圈｜你走得慢沒關係",
     "category": "隨身配件",
     "series": "你走得慢也沒關係",
-    "image": "/images/catalog/dm/slow-key.webp",
+    "image": "/images/catalog/dm/slow-key-full.webp",
     "price": "NT$340",
     "shopeeUrl": null,
     "description": "長方形皮鑰匙圈｜你走得慢沒關係",
     "gallery": [
-      "/images/catalog/dm/slow-key.webp"
+      "/images/catalog/dm/slow-key-full.webp"
     ],
     "intro": "以「你走得慢沒關係」插畫搭配長方形皮鑰匙圈，為鑰匙與隨身小物增添溫柔的陪伴。"
   },
@@ -636,12 +636,12 @@ export const CATALOG: CatalogItem[] = [
     "name": "證件套連頸繩｜你走得慢沒關係",
     "category": "隨身配件",
     "series": "你走得慢也沒關係",
-    "image": "/images/catalog/dm/slow-badge.webp",
+    "image": "/images/catalog/dm/slow-badge-full.webp",
     "price": "NT$611",
     "shopeeUrl": null,
     "description": "證件套連頸繩｜你走得慢沒關係",
     "gallery": [
-      "/images/catalog/dm/slow-badge.webp"
+      "/images/catalog/dm/slow-badge-full.webp"
     ],
     "intro": "柔和的花間小徑插畫搭配頸繩證件套，方便隨身攜帶證件。"
   },
@@ -650,12 +650,12 @@ export const CATALOG: CatalogItem[] = [
     "name": "行李牌｜你走得慢也沒關係 X 艾飛樂202612",
     "category": "旅行小物",
     "series": "你走得慢也沒關係",
-    "image": "/images/catalog/dm/slow-tag.webp",
+    "image": "/images/catalog/dm/slow-tag-full.webp",
     "price": "NT$512",
     "shopeeUrl": null,
     "description": "行李牌｜你走得慢也沒關係 X 艾飛樂202612",
     "gallery": [
-      "/images/catalog/dm/slow-tag.webp"
+      "/images/catalog/dm/slow-tag-full.webp"
     ],
     "intro": "以原創小艾插畫裝飾行李牌，陪伴每一次出發。"
   },
@@ -664,12 +664,12 @@ export const CATALOG: CatalogItem[] = [
     "name": "iPhone 15 Pro 手機殼｜內在小孩 X 艾飛樂 202612",
     "category": "隨身配件",
     "series": "內在小孩",
-    "image": "/images/catalog/dm/phone15pro.webp",
+    "image": "/images/catalog/dm/phone15pro-full.webp",
     "price": "NT$585",
     "shopeeUrl": null,
     "description": "iPhone 15 Pro 手機殼｜內在小孩 X 艾飛樂 202612",
     "gallery": [
-      "/images/catalog/dm/phone15pro.webp"
+      "/images/catalog/dm/phone15pro-full.webp"
     ],
     "intro": "內在小孩原創插畫手機殼，適用 iPhone 15 Pro。"
   }
