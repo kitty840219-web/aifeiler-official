@@ -74,7 +74,7 @@ function NavbarInner() {
                 setOpen(false);
               }}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                pathname === link.href ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
+                (link.href === "/works/?category=catalog" ? pathname.startsWith("/works") && searchParams.get("category") === "catalog" : link.href === "/works" ? pathname.startsWith("/works") && searchParams.get("category") !== "catalog" : pathname === link.href) ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
               }`}
             >
               <NewBadge href={link.href} />{link.label}

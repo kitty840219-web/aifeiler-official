@@ -15,7 +15,6 @@ import { ARTICLE_THUMBNAILS } from "@/lib/data/imageThumbnails";
 export default function ArticleList({ articles }: { articles: Article[] }) {
   const [selected, setSelected] = useState<Article | null>(null);
   const searchParams = useSearchParams();
-  const [category, setCategory] = useState(searchParams.get("category") === "catalog" ? "商品型錄" : searchParams.get("category") === "maintenance" ? "系統維護" : "最新語錄");
   const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "商品型錄", "工具小幫手", "服務資訊", "系統維護"];
   const updates = categoryUpdates(articles);
   const articleTags = Array.from(new Set(articles.map((article) => article.tag)));
@@ -24,6 +23,14 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
     ...preferredCategories.filter((tag) => tag !== "系統維護" && (tag === "最新短片" || tag === "商品型錄" || articleTags.includes(tag))),
     ...articleTags.filter((tag) => !preferredCategories.includes(tag)),
   ];
+  const routeCategory = searchParams.get("category");
+  const category = routeCategory === "catalog" ? "商品型錄" : routeCategory === "maintenance" ? "系統維護" : routeCategory && categories.includes(routeCategory) ? routeCategory : "最新語錄";
+  function setCategory(item: string) {
+    const url = new URL(window.location.href);
+    if (item === "最新語錄") url.searchParams.delete("category");
+    else url.searchParams.set("category", item === "商品型錄" ? "catalog" : item);
+    window.history.replaceState(null, "", url);
+  }
   const newestFirst = [...articles].sort((a, b) => b.date.localeCompare(a.date));
   const displayedArticles = category === "全部文章"
     ? newestFirst.filter((article) => article.tag !== "系統維護")
