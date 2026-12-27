@@ -431,7 +431,7 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
 }
 .new-badge span { color: #ffe699; }
 .site-article-filters button { position: relative; }
-.site-article-filters .new-badge, .site-bottom-nav .new-badge {
+.site-article-filters .new-badge, .article-case-tag .new-badge, .site-bottom-nav .new-badge {
   position: absolute;
   top: -9px;
   left: 5px;
@@ -457,8 +457,6 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
   to { transform: scale(1.2) rotate(45deg); color: white; }
 }
 .article-case-tag:has(.new-badge) {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px 4px 4px;
+  padding-top: 12px;
+  text-align: center;
 }
-.article-case-tag .new-badge { margin-inline-end: 5px; }
