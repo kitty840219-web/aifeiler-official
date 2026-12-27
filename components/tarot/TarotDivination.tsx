@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Star from "@/components/Star";
@@ -340,6 +340,9 @@ export default function TarotDivination() {
   const [partnerBirthDate, setPartnerBirthDate] = useState("");
   const [shuffleTick, setShuffleTick] = useState(0);
   const [pickedSlots, setPickedSlots] = useState<number[]>([]);
+  const [aimedSlot, setAimedSlot] = useState<number | null>(null);
+  const aimPointer = useRef<number | null>(null);
+  const suppressTouchClickUntil = useRef(0);
   const [results, setResults] = useState<CardDraw[]>([]);
   const [reading, setReading] = useState<ReadingReport | null>(null);
   const [readingError, setReadingError] = useState("");
@@ -462,6 +465,46 @@ export default function TarotDivination() {
     setStyles((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
   }
 
+  // With all 78 cards visible, touch targets are intentionally thin. A finger can
+  // move along the stack to aim, see the current slot number, then release once.
+  function slotAtPointer(event: ReactPointerEvent<HTMLDivElement>) {
+    const stack = event.currentTarget;
+    const bounds = stack.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX >= bounds.right ||
+        event.clientY < bounds.top || event.clientY >= bounds.bottom) return null;
+    for (const button of Array.from(stack.querySelectorAll<HTMLButtonElement>("button[data-tarot-slot]"))) {
+      const rect = button.getBoundingClientRect();
+      if (event.clientY >= rect.top && event.clientY < rect.bottom) {
+        const slotId = Number(button.dataset.tarotSlot);
+        return Number.isInteger(slotId) && SPREAD_SLOTS.includes(slotId) ? slotId : null;
+      }
+    }
+    return null;
+  }
+
+  function startAim(event: ReactPointerEvent<HTMLDivElement>) {
+    if ((event.pointerType !== "touch" && event.pointerType !== "pen") || !event.isPrimary) return;
+    event.preventDefault();
+    aimPointer.current = event.pointerId;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setAimedSlot(slotAtPointer(event));
+  }
+
+  function moveAim(event: ReactPointerEvent<HTMLDivElement>) {
+    if (aimPointer.current === event.pointerId) setAimedSlot(slotAtPointer(event));
+  }
+
+  function finishAim(event: ReactPointerEvent<HTMLDivElement>, cancelled = false) {
+    if (aimPointer.current !== event.pointerId) return;
+    event.preventDefault();
+    const slotId = cancelled ? null : slotAtPointer(event);
+    aimPointer.current = null;
+    suppressTouchClickUntil.current = Date.now() + 700;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    setAimedSlot(null);
+    if (slotId !== null) void handlePickCard(slotId);
+  }
+
   async function handlePickCard(slotId: number) {
     if (pickedSlots.includes(slotId) || pickedSlots.length >= spreadSize) return;
     const version = requestVersion.current;
@@ -511,6 +554,8 @@ export default function TarotDivination() {
     setReading(null);
     setReadingError("");
     setPickedSlots([]);
+    setAimedSlot(null);
+    aimPointer.current = null;
     setFollowUps([]);
     setFollowUpDraft("");
     setFollowUpQuestion("");
@@ -836,17 +881,28 @@ export default function TarotDivination() {
       )}
 
       {step === "spread" && (
-        <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
-          <p className="text-center text-xs text-gold-light/70">
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-hidden">
+          <p className="shrink-0 text-center text-xs text-gold-light/70">
             {spreadSize === 1
               ? "憑直覺，選一張牌"
               : `憑直覺依序選 ${spreadSize} 張牌 · 目前選第 ${Math.min(pickedSlots.length + 1, spreadSize)} 張：${
                   activePositionLabels[pickedSlots.length] ?? ""
                 }`}
           </p>
-          <p className="text-center text-xs text-gold-light/70">↕ 上下滑動查看全部 {SPREAD_SLOTS.length} 張牌</p>
-          <div className="min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-2">
-            <div className="mx-auto flex flex-col items-stretch" style={{ width: "min(100%, 20rem, 42svh)" }}>
+          <p className="shrink-0 text-center text-xs text-gold-light/70">
+            {aimedSlot !== null ? `瞄準第 ${aimedSlot + 1} 張牌，放開選牌` : `全部 ${SPREAD_SLOTS.length} 張牌 · 觸碰或滑動選牌`}
+          </p>
+          <div className="min-h-0 w-full flex-1 overflow-hidden">
+            <div
+              role="group"
+              aria-label="全部塔羅牌"
+              className="mx-auto grid h-full min-h-0 touch-none select-none overflow-hidden"
+              style={{ width: "min(60vw, 100%, 20rem)", gridTemplateRows: `repeat(${SPREAD_SLOTS.length - 1}, minmax(0, 1fr)) minmax(0, 28%)` }}
+              onPointerDown={startAim}
+              onPointerMove={moveAim}
+              onPointerUp={(event) => finishAim(event)}
+              onPointerCancel={(event) => finishAim(event, true)}
+            >
               {SPREAD_SLOTS.map((slotId, i) => {
                 const pickedIndex = pickedSlots.indexOf(slotId);
                 const isPicked = pickedIndex !== -1;
@@ -854,24 +910,31 @@ export default function TarotDivination() {
                 return (
                   <button
                     key={slotId}
+                    data-tarot-slot={slotId}
                     type="button"
-                    onClick={() => handlePickCard(slotId)}
+                    onClick={(event) => {
+                      // Ignore the browser's duplicate synthetic click after touch release;
+                      // keyboard clicks (detail 0) and ordinary pointer clicks still work.
+                      if (event.detail > 0 && Date.now() < suppressTouchClickUntil.current) return;
+                      setAimedSlot(null);
+                      void handlePickCard(slotId);
+                    }}
+                    onFocus={() => setAimedSlot(slotId)}
+                    onBlur={() => setAimedSlot(current => current === slotId ? null : current)}
                     disabled={isPicked || pickedSlots.length >= spreadSize}
                     aria-label={`選擇第 ${slotId + 1} 張牌`}
                     aria-pressed={isPicked}
-                    className={`relative block w-full shrink-0 overflow-hidden rounded-t-lg text-left shadow-[0_-2px_4px_rgba(0,0,0,0.35)] transition-opacity focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-light disabled:cursor-default ${
-                      isLast ? "rounded-b-lg" : "h-12"
-                    }`}
+                    className={`relative block min-h-0 w-full overflow-hidden rounded-t-[3px] text-left shadow-[0_-1px_3px_rgba(0,0,0,0.25)] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-light disabled:cursor-default ${isLast ? "rounded-b-lg" : ""}`}
                   >
-                    {/* Every exposed strip is the original card-back artwork at full card width.
-                        Clipping (rather than shrinking) preserves the printed pattern; the last
-                        card naturally displays its whole image at the original aspect ratio. */}
+                    {/* The entire matching deck fits in one viewport. Each thin layer
+                        displays the upper gold edge of the original back, without stretching. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={asset("/images/tarot/back.webp")} alt="" loading="eager" decoding="async" className={`block h-auto w-full max-w-none ${isPicked ? "opacity-35" : ""}`} />
-                    {isPicked && (
-                      <span className="absolute right-2 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-night-dark text-xs font-bold text-gold-light ring-2 ring-gold-light">
-                        {pickedIndex + 1}
-                      </span>
+                    <img src={asset("/images/tarot/back.webp")} alt="" loading="eager" decoding="async" draggable={false} className={`pointer-events-none absolute left-0 block h-auto w-full max-w-none ${isLast ? "top-0" : "-top-[2px]"} ${isPicked ? "opacity-35" : ""}`} />
+                    {aimedSlot === slotId || isPicked ? (
+                      <span aria-hidden className={`pointer-events-none absolute inset-0 ${isPicked ? "bg-gold-light/30" : "ring-1 ring-inset ring-gold-light"}`} />
+                    ) : null}
+                    {isPicked && isLast && (
+                      <span aria-hidden className="absolute right-2 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-night-dark text-xs font-bold text-gold-light ring-2 ring-gold-light">{pickedIndex + 1}</span>
                     )}
                   </button>
                 );
