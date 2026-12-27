@@ -45,7 +45,7 @@ function NavbarInner() {
   const menuLink = (link: HeaderMenuLink) => link.external ? (
     <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" onClick={chooseLink} className={rowClass(false)}>{link.label}</a>
   ) : (
-    <Link key={link.href} href={link.href} onClick={chooseLink} aria-current={isActive(link) ? "page" : undefined} className={rowClass(isActive(link))}><NewBadge href={link.href} />{link.label}</Link>
+    <Link key={link.href} href={link.href} onClick={chooseLink} aria-current={isActive(link) ? "page" : undefined} className={rowClass(isActive(link))}>{link.label}<NewBadge href={link.href} /></Link>
   );
   const groupTime = (links: HeaderMenuLink[]) => Math.max(0, ...links.map(link => link.external ? 0 : pageTime(link.href) || 0));
   const renderPlayground = (entry: HeaderMenuGroup) => {
@@ -54,7 +54,7 @@ function NavbarInner() {
     return (
       <div key="playground" className="shrink-0">
         <div className="flex items-stretch gap-1">
-          <Link href={playground.href} onClick={chooseLink} aria-current={isActive(playground) ? "page" : undefined} className={`${rowClass(isActive(playground))} min-w-0 flex-1 leading-relaxed`}><NewBadge href={playground.href} />{playground.label}</Link>
+          <Link href={playground.href} onClick={chooseLink} aria-current={isActive(playground) ? "page" : undefined} className={`${rowClass(isActive(playground))} min-w-0 flex-1 leading-relaxed`}>{playground.label}<NewBadge href={playground.href} /></Link>
           <button type="button" aria-label={playgroundOpen ? "收合星光遊樂園遊戲分類" : "展開星光遊樂園遊戲分類"} aria-expanded={playgroundOpen} aria-controls="menu-playground" onClick={() => { setPlaygroundOpen(!playgroundOpen); setGameGroup(null); }} className="shrink-0 rounded-lg px-3 text-paper/80 hover:bg-paper/10">{chevron(playgroundOpen)}</button>
         </div>
         {playgroundOpen && (
@@ -134,7 +134,7 @@ function NavbarInner() {
             return (
               <div key={entry.id} className="shrink-0">
                 <button type="button" aria-expanded={shown} aria-controls={`menu-group-${entry.id}`} onClick={() => { setExpanded(shown ? null : entry.id); setPlaygroundOpen(false); setGameGroup(null); }} className={`${rowClass(active && !shown)} flex w-full items-center justify-between gap-3 text-left`}>
-                  <span>{!shown && <NewBadge time={groupTime(links)} />}{entry.label}</span>{chevron(shown)}
+                  <span>{entry.label}{!shown && <NewBadge time={groupTime(links)} />}</span>{chevron(shown)}
                 </button>
                 {shown && <div id={`menu-group-${entry.id}`} className="ml-3 mt-1 flex flex-col gap-1 border-l border-paper/20 pl-3">{entry.children.map(menuLink)}{renderPlayground(entry)}</div>}
               </div>
