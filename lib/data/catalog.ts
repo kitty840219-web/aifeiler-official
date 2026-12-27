@@ -1,82 +1,293 @@
-export interface CatalogItem { id: string; name: string; category: string; series: string; image: string; price: string | null; shopeeUrl: string | null; description?: string; size?: string; material?: string; }
+export interface CatalogItem { id: string; name: string; category: string; series: string; image: string; price: string | null; shopeeUrl: string | null; description?: string; variantName?: string; gallery?: string[]; intro?: string; features?: string[]; size?: string; material?: string; }
 export const CATALOG: CatalogItem[] = [
   {
     "id": "notebook",
-    "name": "線圈筆記本（大）",
+    "name": "線圈筆記本（大）| 你走得慢也沒關係 X 艾飛樂202612",
     "category": "文具紙品",
     "series": "你走得慢也沒關係",
-    "image": "/images/catalog/notebook.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/notebook-1.webp",
+    "price": "NT$448",
+    "shopeeUrl": "https://s.shopee.tw/8AYkqgsSi8",
+    "description": "線圈筆記本（大）| 你走得慢也沒關係 X 艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/notebook-1.webp",
+      "/images/catalog/dm/notebook-2.webp",
+      "/images/catalog/dm/notebook-3.webp"
+    ],
+    "intro": "你走得慢也沒關係。以小艾的原創插畫為封面，陪伴日常記錄、書寫靈感與計畫。",
+    "features": [
+      "線圈裝訂，翻頁方便",
+      "雙面全彩印刷",
+      "適合日常筆記、讀書與工作紀錄"
+    ],
+    "size": "14.5 × 21 × 0.6 cm",
+    "material": "硬紙封面、米黃色道林紙"
+  },
+  {
+    "id": "notebook-small",
+    "name": "線圈筆記本（小）｜你走得慢也沒關係 X 艾飛樂 202612",
+    "category": "文具紙品",
+    "series": "你走得慢也沒關係",
+    "image": "/images/catalog/dm/notebook-small-1.webp",
+    "price": "NT$381",
+    "shopeeUrl": "https://s.shopee.tw/2Laxtrqpe9",
+    "description": "線圈筆記本（小）｜你走得慢也沒關係 X 艾飛樂 202612",
+    "gallery": [
+      "/images/catalog/dm/notebook-small-1.webp"
+    ],
+    "intro": "你走得慢也沒關係。以小艾走在花間小徑的原創插畫為封面，小尺寸線圈筆記本適合隨身攜帶，記下每天的靈感與心情。",
+    "features": [
+      "線圈裝訂",
+      "原創「你走得慢也沒關係」插畫"
+    ]
+  },
+  {
+    "id": "pencil",
+    "name": "皮紋筆袋｜內在小孩 X 艾飛樂 202612",
+    "category": "文具紙品",
+    "series": "內在小孩",
+    "image": "/images/catalog/dm/pencil-1.webp",
+    "price": "NT$719",
+    "shopeeUrl": "https://s.shopee.tw/8KsB2xTXkG",
+    "description": "皮紋筆袋｜內在小孩 X 艾飛樂 202612",
+    "gallery": [
+      "/images/catalog/dm/pencil-1.webp",
+      "/images/catalog/dm/pencil-2.webp",
+      "/images/catalog/dm/pencil-3.webp",
+      "/images/catalog/dm/pencil-4.webp"
+    ],
+    "intro": "把靈感與溫柔，一起收好。內在小孩系列皮紋筆袋，將小艾的原創圖案帶進書桌與日常收納。",
+    "features": [
+      "單面全彩印刷",
+      "背面為黑色PU皮",
+      "拉鍊開合，便於整理文具小物"
+    ],
+    "size": "21.2 × 12.7 × 0.4 cm",
+    "material": "PU皮"
   },
   {
     "id": "key-leather",
-    "name": "長方形皮鑰匙圈",
+    "name": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
     "category": "隨身配件",
     "series": "內在小孩",
-    "image": "/images/catalog/key-leather.webp",
-    "price": null,
-    "shopeeUrl": null,
+    "image": "/images/catalog/dm/key-6.webp",
+    "price": "NT$257–340",
+    "shopeeUrl": "https://s.shopee.tw/3LTV5xuium",
     "size": "7.7 × 3.6 × 0.1 cm（面）",
-    "material": "布面＋PU 皮革底部"
+    "material": "布面＋PU皮革底部",
+    "variantName": "長方形皮鑰匙圈",
+    "description": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/key-6.webp",
+      "/images/catalog/dm/key-1.webp",
+      "/images/catalog/dm/key-2.webp",
+      "/images/catalog/dm/key-3.webp",
+      "/images/catalog/dm/key-4.webp",
+      "/images/catalog/dm/key-5.webp",
+      "/images/catalog/dm/key-7.webp",
+      "/images/catalog/dm/key-8.webp",
+      "/images/catalog/dm/key-9.webp",
+      "/images/catalog/dm/key-10.webp",
+      "/images/catalog/dm/key-11.webp",
+      "/images/catalog/dm/key-12.webp",
+      "/images/catalog/dm/key-13.webp",
+      "/images/catalog/dm/key-14.webp"
+    ],
+    "intro": "每次出門，都帶著一點溫柔。內在小孩系列長方形皮鑰匙圈，適合裝飾鑰匙、背包或隨身小物。",
+    "features": [
+      "小艾原創插畫",
+      "金屬鑰匙環",
+      "輕巧隨身"
+    ]
   },
   {
     "id": "painting",
-    "name": "24 × 24 吋正方形掛畫",
+    "name": "正方形掛畫24”X24”｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
-    "image": "/images/catalog/painting.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/painting-1.webp",
+    "price": "NT$1,502",
+    "shopeeUrl": "https://s.shopee.tw/8KsB35GLN0",
+    "description": "正方形掛畫24”X24”｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/painting-1.webp",
+      "/images/catalog/dm/painting-2.webp",
+      "/images/catalog/dm/painting-3.webp",
+      "/images/catalog/dm/painting-4.webp"
+    ],
+    "intro": "給心裡的小孩，一個安放的角落。內在小孩系列正方形掛畫，適合佈置居家、書房或工作空間。",
+    "features": [
+      "正方形畫面",
+      "小艾原創插畫",
+      "可搭配居家與書桌旁牆面佈置"
+    ],
+    "size": "60 × 60 cm；厚度 2.5 cm",
+    "material": "油畫布＋木框架"
   },
   {
     "id": "luggage24",
-    "name": "24 吋行李箱保護套",
+    "name": "24吋/28吋行李箱保護套｜內在小孩X艾飛樂202612",
     "category": "旅行小物",
     "series": "內在小孩",
-    "image": "/images/catalog/luggage24.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/luggage-3.webp",
+    "price": "NT$1,662–1,828",
+    "shopeeUrl": "https://s.shopee.tw/7pvuSCVfaT",
+    "variantName": "24 吋行李箱保護套",
+    "description": "24吋/28吋行李箱保護套｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/luggage-3.webp",
+      "/images/catalog/dm/luggage-1.webp",
+      "/images/catalog/dm/luggage-2.webp",
+      "/images/catalog/dm/luggage-4.webp",
+      "/images/catalog/dm/luggage-5.webp",
+      "/images/catalog/dm/luggage-6.webp",
+      "/images/catalog/dm/luggage-7.webp"
+    ],
+    "intro": "兩種尺寸，陪不同的旅程。內在小孩系列24吋行李箱保護套，彈性包覆、底部拉鍊設計，方便穿脫並辨識自己的行李。",
+    "features": [
+      "高彈力面料",
+      "底部拉鍊固定",
+      "雙面彩色印刷",
+      "本商品為保護套，不含行李箱；選購前先確認尺寸"
+    ],
+    "size": "39 × 58 × 23 cm",
+    "material": "氨綸＋滌綸"
   },
   {
     "id": "key-acrylic",
-    "name": "圓形亞加力鑰匙圈",
+    "name": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
     "category": "隨身配件",
     "series": "內在小孩",
-    "image": "/images/catalog/key-acrylic.webp",
-    "price": null,
-    "shopeeUrl": null,
-    "size": "牌面 5 × 5 cm",
-    "material": "單面彩印、透明亞加力"
+    "image": "/images/catalog/dm/key-4.webp",
+    "price": "NT$257–340",
+    "shopeeUrl": "https://s.shopee.tw/3LTV5xuium",
+    "size": "直徑 5 cm",
+    "material": "亞加力",
+    "variantName": "圓形亞加力鑰匙圈",
+    "description": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/key-4.webp",
+      "/images/catalog/dm/key-1.webp",
+      "/images/catalog/dm/key-2.webp",
+      "/images/catalog/dm/key-3.webp",
+      "/images/catalog/dm/key-5.webp",
+      "/images/catalog/dm/key-6.webp",
+      "/images/catalog/dm/key-7.webp",
+      "/images/catalog/dm/key-8.webp",
+      "/images/catalog/dm/key-9.webp",
+      "/images/catalog/dm/key-10.webp",
+      "/images/catalog/dm/key-11.webp",
+      "/images/catalog/dm/key-12.webp",
+      "/images/catalog/dm/key-13.webp",
+      "/images/catalog/dm/key-14.webp"
+    ],
+    "intro": "讓溫柔，透出日常的光。內在小孩系列圓形亞加力鑰匙圈，透明邊緣搭配原創插畫與金屬鏈條。",
+    "features": [
+      "單面彩印",
+      "透明邊緣",
+      "金屬鏈條"
+    ]
   },
   {
     "id": "bag",
-    "name": "防水便當保溫袋",
+    "name": "防水便當保溫袋/午餐包/保溫便當手提包|內在小孩X艾飛樂202612",
     "category": "袋包系列",
     "series": "內在小孩",
-    "image": "/images/catalog/bag.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/bag-9.webp",
+    "price": "NT$592–755",
+    "shopeeUrl": "https://s.shopee.tw/60UGGj4udA",
+    "variantName": "防水便當保溫袋",
+    "description": "防水便當保溫袋/午餐包/保溫便當手提包|內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/bag-9.webp",
+      "/images/catalog/dm/bag-1.webp",
+      "/images/catalog/dm/bag-2.webp",
+      "/images/catalog/dm/bag-3.webp",
+      "/images/catalog/dm/bag-4.webp",
+      "/images/catalog/dm/bag-5.webp",
+      "/images/catalog/dm/bag-6.webp",
+      "/images/catalog/dm/bag-7.webp",
+      "/images/catalog/dm/bag-8.webp",
+      "/images/catalog/dm/bag-10.webp",
+      "/images/catalog/dm/bag-11.webp",
+      "/images/catalog/dm/bag-12.webp"
+    ],
+    "intro": "三種袋型，照顧不同的日常。這款防水便當保溫袋採手提設計，適合攜帶便當與日常餐食。",
+    "features": [
+      "魔術貼開合",
+      "手提設計",
+      "原創插畫外觀"
+    ],
+    "size": "23 × 26 × 14.5 cm",
+    "material": "防水尼龍、鋁箔內裡"
   },
   {
     "id": "key-round-leather",
-    "name": "圓皮鑰匙圈",
+    "name": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
     "category": "隨身配件",
     "series": "內在小孩",
-    "image": "/images/catalog/key-round-leather.webp",
-    "price": null,
-    "shopeeUrl": null,
-    "size": "5 × 5 × 0.1 cm（面）",
-    "material": "布面＋PU 皮革底部"
+    "image": "/images/catalog/dm/key-2.webp",
+    "price": "NT$257–340",
+    "shopeeUrl": "https://s.shopee.tw/3LTV5xuium",
+    "size": "5 × 5 × 0.1 cm",
+    "material": "布面＋PU皮革底部",
+    "variantName": "圓皮鑰匙圈",
+    "description": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/key-2.webp",
+      "/images/catalog/dm/key-1.webp",
+      "/images/catalog/dm/key-3.webp",
+      "/images/catalog/dm/key-4.webp",
+      "/images/catalog/dm/key-5.webp",
+      "/images/catalog/dm/key-6.webp",
+      "/images/catalog/dm/key-7.webp",
+      "/images/catalog/dm/key-8.webp",
+      "/images/catalog/dm/key-9.webp",
+      "/images/catalog/dm/key-10.webp",
+      "/images/catalog/dm/key-11.webp",
+      "/images/catalog/dm/key-12.webp",
+      "/images/catalog/dm/key-13.webp",
+      "/images/catalog/dm/key-14.webp"
+    ],
+    "intro": "小小的陪伴，剛好放進日常。內在小孩系列圓皮鑰匙圈，布面印刷搭配PU皮革底部。",
+    "features": [
+      "正面全彩印刷",
+      "細緻車線",
+      "金屬鑰匙環"
+    ]
   },
   {
     "id": "lunch",
-    "name": "午餐包",
+    "name": "防水便當保溫袋/午餐包/保溫便當手提包|內在小孩X艾飛樂202612",
     "category": "袋包系列",
     "series": "內在小孩",
-    "image": "/images/catalog/lunch.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/bag-8.webp",
+    "price": "NT$592–755",
+    "shopeeUrl": "https://s.shopee.tw/60UGGj4udA",
+    "variantName": "午餐包",
+    "description": "防水便當保溫袋/午餐包/保溫便當手提包|內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/bag-8.webp",
+      "/images/catalog/dm/bag-1.webp",
+      "/images/catalog/dm/bag-2.webp",
+      "/images/catalog/dm/bag-3.webp",
+      "/images/catalog/dm/bag-4.webp",
+      "/images/catalog/dm/bag-5.webp",
+      "/images/catalog/dm/bag-6.webp",
+      "/images/catalog/dm/bag-7.webp",
+      "/images/catalog/dm/bag-9.webp",
+      "/images/catalog/dm/bag-10.webp",
+      "/images/catalog/dm/bag-11.webp",
+      "/images/catalog/dm/bag-12.webp"
+    ],
+    "intro": "內在小孩系列午餐包，將原創插畫和日常餐具收納結合。拉鍊、肩帶與側袋便於出門攜帶。",
+    "features": [
+      "拉鍊開合",
+      "肩帶",
+      "側袋"
+    ],
+    "size": "19 × 25 × 8 cm",
+    "material": "聚酯纖維"
   },
   {
     "id": "pillow",
@@ -89,30 +300,92 @@ export const CATALOG: CatalogItem[] = [
   },
   {
     "id": "tag",
-    "name": "方形行李牌",
+    "name": "方形木質行李牌｜內在小孩X艾飛樂202612",
     "category": "旅行小物",
     "series": "內在小孩",
-    "image": "/images/catalog/tag.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/tag-1.webp",
+    "price": "NT$480",
+    "shopeeUrl": "https://s.shopee.tw/4fysgB3op8",
+    "description": "方形木質行李牌｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/tag-1.webp",
+      "/images/catalog/dm/tag-2.webp",
+      "/images/catalog/dm/tag-3.webp"
+    ],
+    "intro": "讓自己的行李，一眼就認得。內在小孩系列方形木質行李牌，以原創插畫為行李增添辨識度。",
+    "features": [
+      "配備掛繩，方便繫掛",
+      "圖案清晰，適合旅行箱及隨身袋"
+    ],
+    "size": "6 × 9.5 × 0.3 cm",
+    "material": "木"
   },
   {
     "id": "key-wood",
-    "name": "木長方形鑰匙圈",
+    "name": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
     "category": "隨身配件",
     "series": "內在小孩",
-    "image": "/images/catalog/key-wood.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/key-1.webp",
+    "price": "NT$257–340",
+    "shopeeUrl": "https://s.shopee.tw/3LTV5xuium",
+    "variantName": "木長方形鑰匙圈",
+    "description": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/key-1.webp",
+      "/images/catalog/dm/key-2.webp",
+      "/images/catalog/dm/key-3.webp",
+      "/images/catalog/dm/key-4.webp",
+      "/images/catalog/dm/key-5.webp",
+      "/images/catalog/dm/key-6.webp",
+      "/images/catalog/dm/key-7.webp",
+      "/images/catalog/dm/key-8.webp",
+      "/images/catalog/dm/key-9.webp",
+      "/images/catalog/dm/key-10.webp",
+      "/images/catalog/dm/key-11.webp",
+      "/images/catalog/dm/key-12.webp",
+      "/images/catalog/dm/key-13.webp",
+      "/images/catalog/dm/key-14.webp"
+    ],
+    "intro": "留一點溫暖，給每天的自己。內在小孩系列木長方形鑰匙圈，呈現自然木質邊緣與小艾原創插畫。",
+    "features": [
+      "正面全彩印刷",
+      "金屬鑰匙環"
+    ],
+    "size": "7 × 3 × 0.3 cm",
+    "material": "木質"
   },
   {
     "id": "tote",
-    "name": "保溫便當手提包",
+    "name": "防水便當保溫袋/午餐包/保溫便當手提包|內在小孩X艾飛樂202612",
     "category": "袋包系列",
     "series": "內在小孩",
-    "image": "/images/catalog/tote.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/bag-7.webp",
+    "price": "NT$592–755",
+    "shopeeUrl": "https://s.shopee.tw/60UGGj4udA",
+    "variantName": "保溫便當手提包",
+    "description": "防水便當保溫袋/午餐包/保溫便當手提包|內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/bag-7.webp",
+      "/images/catalog/dm/bag-1.webp",
+      "/images/catalog/dm/bag-2.webp",
+      "/images/catalog/dm/bag-3.webp",
+      "/images/catalog/dm/bag-4.webp",
+      "/images/catalog/dm/bag-5.webp",
+      "/images/catalog/dm/bag-6.webp",
+      "/images/catalog/dm/bag-8.webp",
+      "/images/catalog/dm/bag-9.webp",
+      "/images/catalog/dm/bag-10.webp",
+      "/images/catalog/dm/bag-11.webp",
+      "/images/catalog/dm/bag-12.webp"
+    ],
+    "intro": "把午餐的溫暖，帶到喜歡的地方。內在小孩系列保溫便當手提包搭配加寬底部與鋁箔內裡。",
+    "features": [
+      "魔術貼開合",
+      "加寬底部",
+      "手提設計"
+    ],
+    "size": "30.5 × 22.7 × 12.3 cm",
+    "material": "防水尼龍、鋁箔內裡"
   },
   {
     "id": "curtain",
@@ -125,85 +398,193 @@ export const CATALOG: CatalogItem[] = [
   },
   {
     "id": "umbrella",
-    "name": "三摺傘",
+    "name": "摺疊傘/自動開收摺疊傘｜內在小孩X艾飛樂202612",
     "category": "旅行小物",
     "series": "內在小孩",
-    "image": "/images/catalog/umbrella.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/umbrella-4.webp",
+    "price": "NT$1,183–1,441",
+    "shopeeUrl": "https://s.shopee.tw/W9JiTksXX",
+    "variantName": "三摺傘",
+    "description": "摺疊傘/自動開收摺疊傘｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/umbrella-4.webp",
+      "/images/catalog/dm/umbrella-1.webp",
+      "/images/catalog/dm/umbrella-2.webp",
+      "/images/catalog/dm/umbrella-3.webp",
+      "/images/catalog/dm/umbrella-5.webp",
+      "/images/catalog/dm/umbrella-6.webp",
+      "/images/catalog/dm/umbrella-7.webp"
+    ],
+    "intro": "兩種開收方式，同一份溫柔。內在小孩系列摺疊傘，三摺結構便於隨身收納。",
+    "features": [
+      "三摺設計",
+      "8片傘面",
+      "小艾原創插畫"
+    ],
+    "size": "傘面直徑 105 cm；長度 63 cm",
+    "material": "鋼製框架"
   },
   {
     "id": "cards",
-    "name": "撲克牌",
+    "name": "撲克牌｜內在小孩X艾飛樂202612",
     "category": "牌卡桌遊",
     "series": "內在小孩",
-    "image": "/images/catalog/cards.webp",
-    "price": null,
-    "shopeeUrl": null,
-    "size": "牌面 5.7 × 8.6 cm；盒 6.5 × 9 × 2.3 cm"
+    "image": "/images/catalog/dm/cards-1.webp",
+    "price": "NT$908",
+    "shopeeUrl": "https://s.shopee.tw/60UGGmYhl3",
+    "size": "牌卡 5.7 × 8.6 cm；收納盒 6.5 × 9 × 2.3 cm",
+    "description": "撲克牌｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/cards-1.webp",
+      "/images/catalog/dm/cards-2.webp"
+    ],
+    "intro": "把童心，留在每一次相聚。內在小孩系列撲克牌，正背面光滑，印刷鮮亮。搭配插畫收納盒，適合親友多人同樂。",
+    "features": [
+      "正背面光滑",
+      "印刷鮮亮",
+      "適用年齡：14 歲（含）以上"
+    ],
+    "material": "PVC銅版紙"
   },
   {
     "id": "key-rect-acrylic",
-    "name": "長方形亞加力鑰匙圈",
+    "name": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
     "category": "隨身配件",
     "series": "內在小孩",
-    "image": "/images/catalog/key-rect-acrylic.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/key-8.webp",
+    "price": "NT$257–340",
+    "shopeeUrl": "https://s.shopee.tw/3LTV5xuium",
+    "variantName": "長方形亞加力鑰匙圈",
+    "description": "長方形皮/圓形亞加力/圓皮/木長方形/長方形亞加力鑰匙圈｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/key-8.webp",
+      "/images/catalog/dm/key-1.webp",
+      "/images/catalog/dm/key-2.webp",
+      "/images/catalog/dm/key-3.webp",
+      "/images/catalog/dm/key-4.webp",
+      "/images/catalog/dm/key-5.webp",
+      "/images/catalog/dm/key-6.webp",
+      "/images/catalog/dm/key-7.webp",
+      "/images/catalog/dm/key-9.webp",
+      "/images/catalog/dm/key-10.webp",
+      "/images/catalog/dm/key-11.webp",
+      "/images/catalog/dm/key-12.webp",
+      "/images/catalog/dm/key-13.webp",
+      "/images/catalog/dm/key-14.webp"
+    ],
+    "intro": "讓喜歡的故事，閃著日常的光。內在小孩系列長方形亞加力鑰匙圈，透明邊緣讓圖案更具層次。",
+    "features": [
+      "單面彩印",
+      "透明邊緣",
+      "金屬鏈條"
+    ],
+    "size": "7 × 3 × 0.3 cm",
+    "material": "亞加力"
   },
   {
     "id": "duvet",
-    "name": "被套",
+    "name": "被套｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
-    "image": "/images/catalog/duvet.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/duvet-1.webp",
+    "price": "NT$1,902",
+    "shopeeUrl": "https://s.shopee.tw/1D37n37rS",
+    "description": "被套｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/duvet-1.webp",
+      "/images/catalog/dm/duvet-2.webp",
+      "/images/catalog/dm/duvet-3.webp",
+      "/images/catalog/dm/duvet-4.webp"
+    ],
+    "intro": "把安心，輕輕蓋在日常。內在小孩系列被套，以原創插畫裝點休息空間，呈現柔和的居家氛圍。",
+    "features": [
+      "單面彩色印刷",
+      "隱藏式拉鍊設計",
+      "正反面不同設計"
+    ],
+    "size": "150 × 200 cm",
+    "material": "滌綸"
   },
   {
     "id": "luggage28",
-    "name": "28 吋行李箱保護套",
+    "name": "24吋/28吋行李箱保護套｜內在小孩X艾飛樂202612",
     "category": "旅行小物",
     "series": "內在小孩",
-    "image": "/images/catalog/luggage28.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/luggage-4.webp",
+    "price": "NT$1,662–1,828",
+    "shopeeUrl": "https://s.shopee.tw/7pvuSCVfaT",
+    "variantName": "28 吋行李箱保護套",
+    "description": "24吋/28吋行李箱保護套｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/luggage-4.webp",
+      "/images/catalog/dm/luggage-1.webp",
+      "/images/catalog/dm/luggage-2.webp",
+      "/images/catalog/dm/luggage-3.webp",
+      "/images/catalog/dm/luggage-5.webp",
+      "/images/catalog/dm/luggage-6.webp",
+      "/images/catalog/dm/luggage-7.webp"
+    ],
+    "intro": "兩種尺寸，陪不同的旅程。內在小孩系列28吋行李箱保護套，彈性包覆、底部拉鍊設計，讓旅途帶上小艾的陪伴。",
+    "features": [
+      "高彈力面料",
+      "底部拉鍊固定",
+      "雙面彩色印刷",
+      "本商品為保護套，不含行李箱；選購前先確認尺寸"
+    ],
+    "size": "47 × 65 × 26 cm",
+    "material": "氨綸＋滌綸"
   },
   {
     "id": "passport",
     "name": "帶掛繩多功能證件套｜內在小孩X艾飛樂202612",
     "category": "旅行小物",
     "series": "內在小孩",
-    "image": "/images/catalog/passport.webp",
-    "price": null,
-    "shopeeUrl": "https://s.shopee.tw/1W1quHmgxL"
+    "image": "/images/catalog/dm/passport-1.webp",
+    "price": "NT$742",
+    "shopeeUrl": "https://s.shopee.tw/1W1quHmgxL",
+    "description": "帶掛繩多功能證件套｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/passport-1.webp",
+      "/images/catalog/dm/passport-2.webp",
+      "/images/catalog/dm/passport-3.webp",
+      "/images/catalog/dm/passport-4.webp"
+    ],
+    "intro": "每一次出發，都帶著安心。內在小孩系列帶掛繩多功能證件套，適合整理護照、卡片、票據及旅程中的隨身小物。",
+    "features": [
+      "多層收納、卡片票據整理",
+      "雙拉鍊與外部口袋設計",
+      "掛繩方便手拿攜帶"
+    ],
+    "size": "12 × 23 × 2 cm",
+    "material": "滌綸"
   },
   {
     "id": "umbrella-auto",
-    "name": "自動開收摺疊傘",
+    "name": "摺疊傘/自動開收摺疊傘｜內在小孩X艾飛樂202612",
     "category": "旅行小物",
     "series": "內在小孩",
-    "image": "/images/catalog/umbrella-auto.webp",
-    "price": null,
-    "shopeeUrl": null
-  },
-  {
-    "id": "collection-banner",
-    "name": "療癒插畫手機殼系列",
-    "category": "隨身配件",
-    "series": "療癒插畫",
-    "image": "/images/catalog/collection-banner.webp",
-    "price": null,
-    "shopeeUrl": null
-  },
-  {
-    "id": "line-sticker-banner",
-    "name": "相愛相殺日常 LINE 貼圖",
-    "category": "數位貼圖",
-    "series": "療癒插畫",
-    "image": "/images/catalog/line-sticker-banner.webp",
-    "price": null,
-    "shopeeUrl": null
+    "image": "/images/catalog/dm/umbrella-5.webp",
+    "price": "NT$1,183–1,441",
+    "shopeeUrl": "https://s.shopee.tw/W9JiTksXX",
+    "variantName": "自動開收摺疊傘",
+    "description": "摺疊傘/自動開收摺疊傘｜內在小孩X艾飛樂202612",
+    "gallery": [
+      "/images/catalog/dm/umbrella-5.webp",
+      "/images/catalog/dm/umbrella-1.webp",
+      "/images/catalog/dm/umbrella-2.webp",
+      "/images/catalog/dm/umbrella-3.webp",
+      "/images/catalog/dm/umbrella-4.webp",
+      "/images/catalog/dm/umbrella-6.webp",
+      "/images/catalog/dm/umbrella-7.webp"
+    ],
+    "intro": "雨天也帶著自己的故事。內在小孩系列自動開收摺疊傘，按鍵式自動開收，方便日常出門。",
+    "features": [
+      "按鍵式自動開收",
+      "8片傘面",
+      "小艾原創插畫"
+    ],
+    "size": "傘面直徑 105 cm；長度 54.5 cm",
+    "material": "鋼製框架"
   }
 ];
 export const CATALOG_CATEGORIES = ["全部","生活居家","隨身配件","文具紙品","袋包系列","旅行小物","牌卡桌遊","數位貼圖"];
