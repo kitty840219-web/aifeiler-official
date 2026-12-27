@@ -138,7 +138,7 @@ function HomeCarousel() {
 
   return (
     <section
-      className="fixed inset-0 z-50 overflow-hidden bg-[#5d554e] text-white"
+      className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-[#5d554e] text-white"
       style={{ backgroundImage: `url(${asset("/images/home/fireworks.webp")})`, backgroundPosition: "center", backgroundSize: "cover" }}
     >
       {slides.map((slide, index) => {
@@ -162,9 +162,9 @@ function HomeCarousel() {
         );
       })}
       <div className="absolute inset-0 bg-[#17142e]/25" aria-hidden />
-      <div className="absolute inset-y-0 left-1/2 w-[min(81vw,24rem)] -translate-x-1/2 border-x border-white/25 bg-[#27213b]/45 shadow-[0_0_48px_rgba(12,9,27,0.28)] backdrop-blur-[2px]" aria-hidden />
+      <div className="absolute inset-y-0 left-1/2 w-[min(90vw,27rem)] -translate-x-1/2 border-x border-white/25 bg-[#27213b]/45 shadow-[0_0_48px_rgba(12,9,27,0.28)] backdrop-blur-[2px]" aria-hidden />
 
-      <div className="site-entry-hero relative mx-auto flex min-h-[100svh] w-[min(81vw,24rem)] flex-col items-center justify-center px-6 text-center sm:px-9">
+      <div className="site-entry-hero relative mx-auto flex min-h-[100svh] w-[min(90vw,27rem)] flex-col items-center justify-center px-5 pb-20 pt-20 text-center sm:px-9">
         <p className="text-xs font-bold tracking-[0.42em] text-[#f2d49f]">{SITE.brandEn.toUpperCase()}</p>
         <h1 className="mt-4 font-serif text-4xl font-black tracking-[0.16em] text-[#fffaf0] drop-shadow-[0_3px_14px_rgba(21,16,36,0.75)] sm:text-5xl">艾飛樂</h1>
         <p className="mt-3 text-sm font-medium tracking-[0.24em] text-white/85">數位文創個人工作室</p>
@@ -181,6 +181,18 @@ function HomeCarousel() {
         >
           瞭解更多
         </Link>
+        <nav aria-label="探索艾飛樂" className="mt-5 grid w-full grid-cols-2 gap-2 text-center">
+          {[
+            ["/shop#peripheral-shop", "周邊商店"],
+            ["/works", "最新語錄・MV"],
+            ["/story#story-portfolio", "創作作品集"],
+            ["/contact", "合作洽詢"],
+            ["/tarot", "塔羅占卜"],
+            ["/learn", "星光遊樂園"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} prefetch={false} className="flex min-h-11 items-center justify-center rounded-xl border border-white/50 bg-black/40 px-2 py-2 text-sm font-bold text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{label}</Link>
+          ))}
+        </nav>
 
         <nav aria-label="艾飛樂社群連結" className="mt-6 flex w-full items-center justify-center gap-2 sm:gap-3">
           <a

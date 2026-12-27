@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import SocialIcon from "@/components/SocialIcon";
 import { LINKS } from "@/lib/data/site";
@@ -14,12 +15,16 @@ const socials = [
 
 export default function FloatingSocialLinks() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
   if (pathname === "/") return null;
   return (
     <nav
       aria-label="浮動社群連結"
-      className="fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col gap-2 rounded-full border border-[#d8c59e]/20 bg-[#fffaf0]/20 p-1.5 shadow-sm opacity-60 transition-opacity hover:opacity-100 focus-within:opacity-100 sm:right-4"
+      className="floating-social-rail fixed right-2 top-1/2 z-[60] flex -translate-y-1/2 flex-col gap-2 rounded-full border border-[#d8c59e]/20 bg-[#fffaf0]/20 p-1.5 shadow-sm opacity-60 transition-opacity hover:opacity-100 focus-within:opacity-100 sm:right-4"
+      data-open={open}
     >
+      <button type="button" className="floating-social-toggle" aria-expanded={open} aria-controls="floating-social-items" onClick={() => setOpen(value => !value)}>{open ? "關閉" : "社群"}</button>
+      <div id="floating-social-items" className="floating-social-items flex flex-col gap-2">
       {socials.map((social) => (
         <a
           key={social.type}
@@ -39,6 +44,7 @@ export default function FloatingSocialLinks() {
           <span className="font-sans text-[8px] font-bold leading-none">{social.label}</span>
         </a>
       ))}
+      </div>
     </nav>
   );
 }

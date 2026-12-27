@@ -6,7 +6,9 @@ import styles from "@/app/contact/contact.module.css";
 const contactTimes = ["工作日 09:00–12:00", "工作日 12:00–18:00", "假日 09:00–12:00", "假日 12:00–18:00"];
 const serviceTypes = [
   "塔羅個人占卜（單題 NT$400／套餐 NT$1,000）",
-  "影片剪輯（請填寫影片秒數與風格參考）",
+  "影片剪輯（已有素材，請填寫秒數與風格參考）",
+  "AI 影片製作（分鏡、圖像、動態生成另估）",
+  "社群圖文與內容設計",
   "平面設計（請填寫參考風格）",
   "客製化商業／個人貼圖設計（請填寫張數）",
   "網站架設（請填寫參考風格）",
@@ -30,8 +32,8 @@ export default function ContactInquiryForm() {
     const preferredTimes = form.getAll("contactTime").map(String);
     const services = form.getAll("serviceType").map(String);
 
-    if (!preferredTimes.length || !services.length) {
-      setMessage("請至少選擇一個方便聯絡時間與需求類型，再送出表單。 ");
+    if (!services.length) {
+      setMessage("請至少選擇一個需求類型，再送出表單。 ");
       return;
     }
 
@@ -40,8 +42,8 @@ export default function ContactInquiryForm() {
       `姓名：${form.get("name")}`,
       `電子信箱：${form.get("email")}`,
       `LINE ID：${form.get("lineId") || "未提供"}`,
-      `聯絡電話：${form.get("phone")}`,
-      `方便聯絡時間：${preferredTimes.join("、")}`,
+      `聯絡電話：${form.get("phone") || "未提供，請以文字聯絡"}`,
+      `方便聯絡時間：${preferredTimes.join("、") || "以文字聯絡為主"}`,
       `需求類型：${services.join("、")}`,
       `需求說明：${form.get("details") || "未提供"}`,
     ].join("\n");
@@ -55,9 +57,13 @@ export default function ContactInquiryForm() {
       return;
     }
 
-    void navigator.clipboard?.writeText(lineMessage);
     setDesktopMessage(lineMessage);
-    setMessage("內容已複製。請用手機開啟官方 LINE，貼上並傳送給 @153yhemn。 ");
+    setMessage("需求已整理。可手動複製下方內容，再至 LINE 傳送給 @153yhemn。 ");
+    if (navigator.clipboard) {
+      void navigator.clipboard.writeText(lineMessage).then(() => {
+        setMessage("內容已複製。請開啟官方 LINE，貼上並傳送給 @153yhemn。 ");
+      }).catch(() => {});
+    }
   }
 
   return (
@@ -68,13 +74,13 @@ export default function ContactInquiryForm() {
         <div className={styles.fields}>
           <label>姓名 <span>*</span><input required name="name" autoComplete="name" placeholder="你的名字" /></label>
           <label>電子信箱 <span>*</span><input required name="email" type="email" autoComplete="email" placeholder="hello@example.com" /></label>
-          <label>聯絡電話 <span>*</span><input required name="phone" type="tel" autoComplete="tel" placeholder="方便聯絡的電話" /></label>
+          <label>聯絡電話 <small>選填</small><input name="phone" type="tel" autoComplete="tel" placeholder="若需要電話聯繫再填寫" /></label>
           <label>LINE ID <small>選填</small><input name="lineId" placeholder="你的 LINE ID" /></label>
         </div>
       </fieldset>
       <fieldset>
         <legend><span>02</span> 方便聯絡的時間</legend>
-        <p className={styles.hint}>可複選；假日時段將另行確認安排。</p>
+        <p className={styles.hint}>選填，可複選；不選擇時預設以文字聯絡。假日時段另行確認安排。</p>
         <div className={styles.options}>
           {contactTimes.map((item, index) => <CheckOption key={item} id={`time-${index}`} name="contactTime" label={item} />)}
         </div>
@@ -86,7 +92,7 @@ export default function ContactInquiryForm() {
           {serviceTypes.map((item, index) => <CheckOption key={item} id={`service-${index}`} name="serviceType" label={item} />)}
         </div>
         <label className={styles.description}>再多說一點 <small>選填</small>
-          <textarea name="details" rows={5} placeholder="聊聊你的想法、喜歡的風格、預計完成時間，或貼上參考連結…" />
+          <textarea name="details" rows={5} placeholder="請填用途、預計交期、現有素材、預算範圍或參考連結…" />
         </label>
       </fieldset>
       <div className={styles.send}>

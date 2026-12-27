@@ -37,8 +37,10 @@ export const LINKS = {
 
 export const NAV = [
   { href: "/story", label: "品牌故事與作者" },
+  { href: "/story#story-portfolio", label: "創作作品集" },
   { href: "/works", label: "最新文章" },
   { href: "/shop", label: "每日一句" },
+  { href: "/shop#peripheral-shop", label: "周邊商品" },
   { href: "/horoscope", label: "星座運勢" },
   { href: "/tarot", label: "塔羅占卜" },
   { href: "/learn", label: "星光遊樂園" },
