@@ -303,15 +303,17 @@ export const CATALOG: CatalogItem[] = [
     "name": "16 x 24吋長形抱枕｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
-    "image": "/images/catalog/dm/pillow-reference-full.webp",
+    "image": "/images/catalog/dm/pillow-original-1.webp",
     "price": "NT$898",
     "shopeeUrl": null,
     "description": "16 x 24吋長形抱枕｜內在小孩X艾飛樂202612",
     "intro": "讓喜歡的角落，多一份安心。內在小孩系列長形抱枕，以小艾的原創插畫點綴沙發、房間與休息空間。",
     "size": "16 × 24 吋",
     "gallery": [
-      "/images/catalog/dm/pillow-reference-full.webp",
-      "/images/catalog/pillow.webp"
+      "/images/catalog/dm/pillow-original-1.webp",
+      "/images/catalog/dm/pillow-original-2.webp",
+      "/images/catalog/dm/pillow-original-3.webp",
+      "/images/catalog/dm/pillow-original-4.webp"
     ]
   },
   {
@@ -411,15 +413,16 @@ export const CATALOG: CatalogItem[] = [
     "name": "47x31吋門簾｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
-    "image": "/images/catalog/dm/curtain-reference-full.webp",
+    "image": "/images/catalog/dm/curtain-original-1.webp",
     "price": "NT$1,120",
     "shopeeUrl": null,
     "description": "47x31吋門簾｜內在小孩X艾飛樂202612",
     "intro": "讓家的入口，多一份溫柔。內在小孩系列門簾，將原創插畫帶入居家門口與空間區隔。",
     "size": "47 × 31 吋",
     "gallery": [
-      "/images/catalog/dm/curtain-reference-full.webp",
-      "/images/catalog/curtain.webp"
+      "/images/catalog/dm/curtain-original-1.webp",
+      "/images/catalog/dm/curtain-original-2.webp",
+      "/images/catalog/dm/curtain-original-3.webp"
     ]
   },
   {
@@ -664,12 +667,15 @@ export const CATALOG: CatalogItem[] = [
     "name": "iPhone 15 Pro 手機殼｜內在小孩 X 艾飛樂 202612",
     "category": "隨身配件",
     "series": "內在小孩",
-    "image": "/images/catalog/dm/phone15pro-full.webp",
+    "image": "/images/catalog/dm/phone15pro-original-1.webp",
     "price": "NT$585",
     "shopeeUrl": null,
     "description": "iPhone 15 Pro 手機殼｜內在小孩 X 艾飛樂 202612",
     "gallery": [
-      "/images/catalog/dm/phone15pro-full.webp"
+      "/images/catalog/dm/phone15pro-original-1.webp",
+      "/images/catalog/dm/phone15pro-original-2.webp",
+      "/images/catalog/dm/phone15pro-original-3.webp",
+      "/images/catalog/dm/phone15pro-original-4.webp"
     ],
     "intro": "內在小孩原創插畫手機殼，適用 iPhone 15 Pro。"
   }
