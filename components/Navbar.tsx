@@ -22,8 +22,11 @@ function NavbarInner() {
   if (searchParams.get("embed") === "1") return null;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-paper/10 bg-night-dark">
-      <div className="site-navbar-row mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <header
+      className="sticky top-0 z-30 flex shrink-0 flex-col border-b border-paper/10 bg-night-dark"
+      style={open ? { maxHeight: "calc(100dvh - 8rem - env(safe-area-inset-bottom))" } : undefined}
+    >
+      <div className="site-navbar-row mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-4 py-3 sm:px-6">
         <Link href="/" aria-label="回到首頁" className="site-navbar-brand flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold-light bg-night-light shadow-card">
             <Image
@@ -65,7 +68,7 @@ function NavbarInner() {
       </div>
 
       {open && (
-        <nav className="flex flex-col gap-1 border-t border-paper/10 bg-night-dark px-4 py-3">
+        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-t border-paper/10 bg-night-dark px-4 py-3">
           {NAV.map((link) => (
             <Link
               key={link.href}
@@ -74,13 +77,25 @@ function NavbarInner() {
                 playTwinkleSound();
                 setOpen(false);
               }}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+              className={`shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition ${
                 (link.href === "/works/catalog" ? isCatalog : link.href === "/works" ? pathname.startsWith("/works") && !isCatalog : pathname === link.href) ? "bg-gold text-night-dark" : "text-paper/80 hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
               }`}
             >
               <NewBadge href={link.href} />{link.label}
             </Link>
           ))}
+          <a
+            href="https://aifeiler-work-signoff.kitty840219.chatgpt.site/daily"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              playTwinkleSound();
+              setOpen(false);
+            }}
+            className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-paper/80 transition hover:bg-paper/10 active:bg-gold/20 active:text-gold-light"
+          >
+            工作平台
+          </a>
         </nav>
       )}
     </header>
