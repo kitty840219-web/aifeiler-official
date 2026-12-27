@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import Star from "@/components/Star";
 import { CardDraw, FULL_DECK, TarotCard, drawUniqueCards } from "@/lib/tarot/cards";
 import { asset } from "@/lib/basePath";
 import CardArt from "@/components/tarot/CardArt";
@@ -586,16 +587,18 @@ export default function TarotDivination() {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8 px-5 py-16 text-center text-paper">
-      <div className="site-hero-card grid w-full grid-cols-[minmax(0,1fr)_118px] items-center gap-3 rounded-[2rem] bg-paper/[0.04] px-5 py-5 text-left">
-        <div>
-          <p className="text-[10px] font-semibold tracking-[0.3em] text-gold-light/70">TAROT READING</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-[0.18em]">塔羅占卜</h1>
-          <p className="mt-2 text-xs leading-[var(--site-leading-body)] text-gold-light/70">{SPREAD_MODES.find((m) => m.id === spreadSize)?.hint}</p>
+      <section className="site-page-heading relative w-full overflow-hidden text-center">
+        <div className="mb-3 flex items-center justify-center gap-2">
+          <Star className="h-3 w-3 text-gold-light" />
+          <p className="text-xs font-semibold tracking-[0.35em] text-gold-light sm:text-sm">TAROT READING</p>
+          <Star className="h-3 w-3 text-gold-light" delay="1s" />
         </div>
-        <div className="animate-float-slow relative h-36 w-full">
-          <Image src={asset("/images/tarot/tarot-reader-cutout.webp")} alt="小艾進行塔羅占卜" fill className="object-contain" sizes="118px" />
+        <h1 className="font-serif text-3xl font-bold text-paper sm:text-4xl">塔羅占卜</h1>
+        <div className="animate-glow-pulse relative mx-auto mt-4 h-40 w-40">
+          <Image src={asset("/images/tarot/tarot-reader-cutout.webp")} alt="小艾進行塔羅占卜" fill className="object-contain" sizes="160px" />
         </div>
-      </div>
+        <p className="mt-4 font-serif text-base leading-relaxed text-paper sm:text-lg">{SPREAD_MODES.find((m) => m.id === spreadSize)?.hint}</p>
+      </section>
 
       <div className="flex items-center justify-center gap-3">
         <div className="flex flex-wrap justify-center gap-2 rounded-2xl border border-gold-light/20 bg-paper/5 p-1">
