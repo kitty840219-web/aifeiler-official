@@ -450,6 +450,8 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
   box-shadow: 0 1px 5px #a5593655;
 }
 .new-badge span { color: #ffe699; }
+/* Header menu badges follow their labels; all other placements stay unchanged. */
+#site-main-menu .new-badge { margin-inline-start: .5rem; margin-inline-end: 0; }
 .site-article-filters button { position: relative; }
 .site-article-filters .new-badge, .article-case-tag .new-badge, .site-bottom-nav .new-badge {
   position: absolute;
