@@ -144,7 +144,7 @@ export const ARTICLES: Article[] = [
   "title": "在煙火之前",
   "date": "2026-12-21",
   "tag": "最新MV",
-  "youtubeId": "I_2Eqmz0s9o",
+  "youtubeId": "ii1sWDL21n4",
   "excerpt": "在第一聲煙火炸開之前，我選擇先按下一秒暫停。",
   "body": [
     "新作品動畫MV來囉 做了好久XD\n/",
@@ -153,12 +153,8 @@ export const ARTICLES: Article[] = [
   ],
   "links": [
     {
-      "href": "https://youtu.be/ii1sWDL21n4?si=nB4Nf8JIsECWBvkd",
-      "label": "完整版YT⬇️"
-    },
-    {
-      "href": "https://youtube.com/shorts/I_2Eqmz0s9o?si=-hwXXQLZxpUZvmR0",
-      "label": "觀看 YouTube Shorts →"
+      "href": "https://youtu.be/ii1sWDL21n4?si=mHDg1bEdeMTARd5u",
+      "label": "前往 YouTube 觀看完整版 →"
     },
     {
       "href": "https://www.facebook.com/share/v/1JeDpJqgRS/?mibextid=wwXIfr",
