@@ -29,6 +29,19 @@ export default function MemoryGame() {
   const [running, setRunning] = useState(false);
   const [reward, setReward] = useState(0);
   const lock = useRef(false);
+  const memoryFocus=useRef<HTMLDivElement>(null),memoryBoard=useRef<HTMLDivElement>(null),focusFrame=useRef<number|null>(null);
+  function alignMemory(){
+    const area=memoryFocus.current,board=memoryBoard.current;
+    if(!area||!board)return;
+    const header=document.querySelector("body > header"),nav=document.querySelector('body > nav[aria-label="主要導覽"]');
+    const vp=window.visualViewport,top=(vp?.offsetTop||0)+(header?.getBoundingClientRect().height||0)+12;
+    const safe=Math.max(96,(vp?.height||window.innerHeight)-(header?.getBoundingClientRect().height||0)-(nav?.getBoundingClientRect().height||0)-24);
+    const extra=Math.max(0,area.offsetHeight-board.offsetHeight);
+    const ratio=board.offsetWidth/Math.max(1,board.offsetHeight);
+    board.style.maxWidth=`${Math.max(100,(safe-extra-8)*ratio)}px`;
+    const rect=area.getBoundingClientRect();
+    window.scrollTo({top:Math.max(0,window.scrollY+rect.top-top-Math.max(0,(safe-rect.height)/2)),behavior:"instant"});
+  }
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { progress } = useProgress();
   const won = deck.length > 0 && matched.length === deck.length;
@@ -37,10 +50,10 @@ export default function MemoryGame() {
     const id = setInterval(() => setSeconds(s => s + 1), 1000);
     return () => clearInterval(id);
   }, [running]);
-  useEffect(() => () => clearTimeout(timeout.current), []);
+  useEffect(() => () => {clearTimeout(timeout.current);if(focusFrame.current!==null)window.cancelAnimationFrame(focusFrame.current);}, []);
   function start() {
     clearTimeout(timeout.current); lock.current = false;
-    setDeck(deckOf(pairs)); setOpen([]); setMatched([]); setMoves(0); setSeconds(0); setReward(0); setRunning(true);
+    setDeck(deckOf(pairs)); setOpen([]); setMatched([]); setMoves(0); setSeconds(0); setReward(0); setRunning(true);if(focusFrame.current!==null)window.cancelAnimationFrame(focusFrame.current);focusFrame.current=window.requestAnimationFrame(()=>{focusFrame.current=null;alignMemory();});
   }
   useGameRestart("memory",start);
   function flip(id: number) {
@@ -63,13 +76,15 @@ export default function MemoryGame() {
   }
   return <GameShell title="小艾翻翻樂" eyebrow="FIND YOUR LITTLE MATCH" description="把散落的溫柔，一張一張配成對。">
     <GameInstructions game="memory" />
+    <div ref={memoryFocus} className={styles.memoryFocus} data-game-active={running?"true":undefined}>
     <div className={styles.metrics}><div><b>{moves}</b><span>翻牌次數</span></div><div><b>{matched.length / 2} / {pairs}</b><span>已配對</span></div><div><b>{seconds}s</b><span>遊玩時間</span></div></div>
     {deck.length === 0 ? <div className={`${styles.panel} ${styles.startPanel}`}>
       <GameMascot game="memory" size={140} /><h2>今天，和小艾見個面。</h2><p>每次翻開兩張卡片，找到相同的小艾。<br />全部配對，就能收集星光。</p>
       <div className={styles.choices} aria-label="選擇難度">{[4, 6].map(n => <button key={n} className={pairs === n ? styles.chosen : ""} onClick={() => setPairs(n)} aria-pressed={pairs === n}>{n === 4 ? "輕鬆 · 4 對" : "挑戰 · 6 對"}</button>)}</div>
       <button className={styles.primary} onClick={start}>開始翻牌 ✦</button>
     </div> : <>
-      <div className={styles.memoryBoard} aria-label="翻牌配對遊戲">{deck.map((card, index) => {
+      <div data-game-feedback-target="" className={styles.gameFeedbackSlot}/>
+      <div ref={memoryBoard} className={styles.memoryBoard} data-card-count={deck.length} aria-label="翻牌配對遊戲">{deck.map((card, index) => {
         const visible = open.includes(card.id) || matched.includes(card.id);
         const face = faces[card.face]; const done = matched.includes(card.id);
         return <button key={card.id} onClick={() => flip(card.id)} disabled={done || !running} className={`${styles.memoryCard} ${visible ? styles.flipped : ""} ${done ? styles.matched : ""}`} aria-label={visible ? `${face.name}${done ? "，已配對" : ""}` : `翻開第 ${index + 1} 張卡片`}>
@@ -80,6 +95,7 @@ export default function MemoryGame() {
       {won && <div className={styles.result} role="status"><span>✦ +{reward}</span><h2>每一次相遇，都有意義。</h2><p>用 {moves} 次翻牌、{seconds} 秒找齊了所有小艾。</p></div>}
       <button className={styles.secondary} onClick={start}>{won ? "再玩一次" : "重新洗牌"}</button>
     </>}
+    </div>
     <p className={styles.record}>六對挑戰最佳：{progress.memoryBest ? `${progress.memoryBest} 次翻牌` : "等待你的第一個紀錄"}</p>
   </GameShell>;
 }

@@ -192,3 +192,12 @@
 .world .panel{margin-block:var(--site-gap-content);padding:var(--site-card-padding)}
 .world .header>p:last-child,.world .panel>p:not(.eyebrow){line-height:var(--site-leading-body)}
 .world .gameNav{margin-top:var(--site-gap-section);gap:var(--site-gap-title)}
+
+.memoryFocus{display:flow-root}
+.memoryBoard[data-card-count="8"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.memoryBoard[data-card-count="12"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-view-mode="desktop"] .memoryBoard[data-card-count="8"],html[data-view-mode="desktop"] .memoryBoard[data-card-count="12"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:640px){html[data-view-mode="desktop"] .memoryBoard[data-card-count="8"]{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-view-mode="desktop"] .memoryBoard[data-card-count="12"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html[data-view-mode="mobile"] .world[data-game-page="play"]{padding-inline:18px}
+@media(max-width:640px){.world[data-game-page="play"]{padding-inline:18px}}
+.gameFeedbackSlot{height:40px;min-width:0}

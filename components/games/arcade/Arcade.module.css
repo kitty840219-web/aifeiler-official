@@ -85,3 +85,22 @@
 .catalog{gap:var(--site-gap-paragraph)}
 .catalog h3{min-height:3em;line-height:var(--site-leading-heading);margin-block:var(--site-gap-paragraph) var(--site-gap-title)}
 .catalog p{line-height:var(--site-leading-body)}
+
+/* Shared action games: make the score, proportional field and actions fit together. */
+.actionArea{display:contents}
+.actionPlaying{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px 12px}
+.actionPlaying>.scores,.actionPlaying>.canvasStage,.actionPlaying>.status,.actionPlaying>.sliders,.actionPlaying>.dpad,.actionPlaying>.row,.actionPlaying>.editor{grid-column:1/-1}
+.actionPlaying>.scores{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;gap:6px}
+.actionPlaying>.scores b{font-size:18px;margin-left:4px}
+.actionPlaying>.touchHint{display:none}
+.actionPlaying>.canvasStage{margin-block:0 8px}
+.actionPlaying>.primary,.actionPlaying>.secondary{width:100%;min-height:44px;margin:0 auto;padding:8px 12px}
+.actionPlaying>.status{margin:0;min-height:3.6em;order:8}
+.actionPlaying>.scores{order:0}.actionPlaying>.canvasStage{order:1}.actionPlaying>.sliders{order:2}.actionPlaying>.primary{order:3}.actionPlaying>.secondary{order:4}.actionPlaying>.dpad{order:5}.actionPlaying>.row{order:6}.actionPlaying>.editor{order:7}
+.actionPlaying>.dpad{display:flex;justify-content:center;gap:5px;margin:0;align-items:center}.actionPlaying>.dpad>div{display:flex;gap:5px}.actionPlaying>.dpad button{width:44px;height:44px;margin:0}
+.actionPlaying>.sliders{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;padding:6px;margin:0}.actionPlaying>.sliders input[type=range]{height:28px}
+.actionPlaying>.row{margin:0;gap:4px}.actionPlaying>.row button{min-height:44px;padding:6px 12px}
+.actionPlaying>.editor{margin:0;padding:6px}.actionPlaying>.editor .row{margin:4px 0;gap:4px}.actionPlaying>.editor .row button{min-height:36px;padding:5px 8px}.actionPlaying>.editor p{margin:2px 0}
+.actionArea>.canvasStage{max-width:none!important}
+
+.gameFeedbackSlot{height:40px;min-width:0}.actionPlaying>.gameFeedbackSlot{grid-column:1/-1;order:1}.actionPlaying>.canvasStage{order:2}.actionPlaying>.sliders{order:3}.actionPlaying>.primary{order:4}.actionPlaying>.secondary{order:5}.actionPlaying>.dpad{order:6}.actionPlaying>.row{order:7}.actionPlaying>.editor{order:8}.actionPlaying>.status{order:9}

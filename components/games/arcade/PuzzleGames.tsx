@@ -160,8 +160,9 @@ export function SequenceGame(){
  }
  return <ArcadeFrame title="海洋記憶遊戲" description="聽見海洋的節奏，記住每一個閃亮的朋友。" rules={["先看海洋朋友依序亮起，再用相同順序點擊牠們。", "每過一關多一個步驟；答錯就結束，每完成一關得 10 分。", "可關閉音效，只靠亮光遊玩。手機請先開啟鈴聲並點擊開始，音效才會啟動。"]}>
    <div className={styles.row}><button aria-pressed={sound} onClick={()=>{setSound(!sound);soundRef.current=!sound;}}>記憶旋律 {sound?"開":"關"}</button></div>
-   <div ref={focusArea} className={styles.oceanFocus}>
+   <div ref={focusArea} className={styles.oceanFocus} data-game-active={phase!=="ready"&&phase!=="over"?"true":undefined}>
      <p className={styles.status} aria-live="polite">{phase==="countdown"?(countdown?`準備好！${countdown} 秒後開始`:"準備開始…"):phase==="watch"?"看亮光，記住順序…":phase==="input"?`輪到你：${input+1} / ${sequence.length}`:phase==="success"?"記住了！下一關…":phase==="over"?`完成 ${sequence.length-1} 關`:"跟著海洋朋友一起奏樂。"}</p>
+     <div data-game-feedback-target="" className={styles.gameFeedbackSlot}/>
      <div ref={board} className={styles.oceanGrid}>{["🐳","🐙","🐢","🐠"].map((v,i)=><button key={v} onClick={()=>tap(i)} disabled={phase!=="input"} className={lit===i?styles.lit:""} aria-label={`海洋朋友${i+1}${lit===i?"亮起":""}`}>{v}</button>)}</div>
    </div>
    {phase==="ready"||phase==="over"?<button className={styles.primary} onClick={start}>{phase==="ready"?"開始記憶挑戰":"再試一次"}</button>:<button className={styles.secondary} disabled={phase==="countdown"||phase==="success"} onClick={replay}>重新看一次（本關）</button>}

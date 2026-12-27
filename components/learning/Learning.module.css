@@ -52,3 +52,6 @@
 .world .cardBody{gap:var(--site-gap-title);padding:var(--site-gap-paragraph) 12px}
 .world .cardBody h3{line-height:var(--site-leading-heading);min-height:3em}
 .world .cardBody p{line-height:var(--site-leading-body);min-height:3.7em}
+
+.gameFeedbackSlot{height:40px;min-width:0}
+@media(max-width:640px){.wrongPanel,.correctPanel,.reviewPanel{padding:12px 10px;margin:16px 0}.wrongPanel>b,.correctPanel>b,.reviewPanel>b{font-size:20px;margin:4px 0 8px}.wrongPanel p,.correctPanel p,.reviewPanel p{margin:8px 0;font-size:15px}.correctAnswer{font-size:24px!important}.example{font-size:16px!important}}

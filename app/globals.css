@@ -482,3 +482,7 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
 }
 .article-case-tag .new-badge { top: -13px; }
 .article-dialog-meta .new-badge { margin: 0; }
+
+/* The floating social rail must not cover a phone's active game area. Hubs and other site pages remain unchanged. */
+html[data-view-mode="mobile"] body:has([data-game-page="play"]) > nav[aria-label="浮動快捷連結"]{display:none}
+@media(max-width:640px){body:has([data-game-page="play"]) > nav[aria-label="浮動快捷連結"]{display:none}}
