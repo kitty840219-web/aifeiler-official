@@ -1,8 +1,13 @@
 import Image from "next/image";
 import Star from "@/components/Star";
 import ProductCatalog from "@/components/ProductCatalog";
-import { SITE } from "@/lib/data/site";
 import { asset } from "@/lib/basePath";
+
+const catalogAnnouncement = [
+  "2026/12/31–2027/2/28｜期間限定主題商品陸續上架中，歡迎選購。",
+  "也提供客製化印刷服務。",
+  "更多商品及客製資訊，歡迎洽詢官方 LINE：@153yhemn。",
+];
 
 export default function CatalogPageContent() {
   return <div className="min-h-screen bg-night-dark">
@@ -13,10 +18,15 @@ export default function CatalogPageContent() {
         <h1 className="font-serif text-3xl font-bold text-paper sm:text-4xl">商品型錄</h1>
       </div>
       <div className="animate-glow-pulse relative mx-auto mt-4 h-40 w-40"><Image src={asset("/images/home/home-shop.webp")} alt="小艾與艾飛樂周邊商品" fill className="object-contain" sizes="160px" /></div>
-      <div className="relative mt-4 overflow-hidden"><div className="animate-marquee flex w-max whitespace-nowrap">
-        <span className="pr-16 font-serif text-lg text-paper sm:text-xl">「{SITE.tagline}，{SITE.taglineSub}。」</span>
-        <span aria-hidden className="pr-16 font-serif text-lg text-paper sm:text-xl">「{SITE.tagline}，{SITE.taglineSub}。」</span>
-      </div></div>
+      <div className="catalog-announcement relative mt-4 overflow-hidden">
+        <div className="catalog-announcement-track animate-marquee flex w-max whitespace-nowrap">
+          {[0, 1].map(copy => (
+            <div key={copy} aria-hidden={copy === 1 ? true : undefined} className="catalog-announcement-copy flex shrink-0 gap-8 pr-16 font-serif text-lg sm:text-xl">
+              {catalogAnnouncement.map((line, index) => <span key={line} className={`catalog-announcement-segment-${index + 1}`}>{line}</span>)}
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
     <section className="site-section relative overflow-hidden bg-night-dark pb-16 pt-4">
       <div className="bg-stars pointer-events-none absolute inset-0 opacity-50" />

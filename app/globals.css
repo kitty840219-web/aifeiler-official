@@ -366,6 +366,26 @@ main { font-weight: 500; }
   animation: marquee 16s linear infinite;
 }
 
+/* The catalog announcement only: independent, legible brand accents per theme. */
+.catalog-announcement {
+  --catalog-announcement-1: #ffb6a8;
+  --catalog-announcement-2: #ddd2ff;
+  --catalog-announcement-3: #a5e5c6;
+}
+[data-theme="light"] .catalog-announcement {
+  --catalog-announcement-1: #a63f39;
+  --catalog-announcement-2: #343055;
+  --catalog-announcement-3: #21614e;
+}
+.catalog-announcement-segment-1 { color: var(--catalog-announcement-1); }
+.catalog-announcement-segment-2 { color: var(--catalog-announcement-2); }
+.catalog-announcement-segment-3 { color: var(--catalog-announcement-3); }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-announcement-track { width: 100%; white-space: normal; }
+  .catalog-announcement-copy { flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; padding-inline: 1rem; }
+  .catalog-announcement-copy[aria-hidden="true"] { display: none; }
+}
+
 /* Three angle variants so trails feel like they fan out from a shared
    radiant point rather than all falling in one identical direction. */
 @keyframes meteor-fall-25 {
