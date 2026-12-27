@@ -101,12 +101,17 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
                   priority={index < 2}
                 />
               ) : null}
-              <span className="article-case-tag absolute left-5 top-5 rounded-full px-3 py-1.5 text-xs font-bold"><NewBadge time={articleTime(a)} />{a.tag}</span>
             </div>
             <div className="article-case-info">
               <div className="article-case-meta flex items-center gap-3 text-xs text-[#514d70]">
-                <span className="article-case-author">{a.tag === "系統維護" ? "艾飛樂系統更新" : "艾飛樂創作分享"}</span>
-                <time dateTime={a.date}>{a.date}</time>
+                <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+                  <span className="article-case-author">{a.tag === "系統維護" ? "艾飛樂系統更新" : "艾飛樂創作分享"}</span>
+                  <time dateTime={a.date} className="whitespace-nowrap">{a.date}</time>
+                  <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
+                    <NewBadge time={articleTime(a)} />
+                    <span className="article-case-tag rounded-full px-3 py-1.5 text-xs font-bold">{a.tag}</span>
+                  </span>
+                </div>
               </div>
               <h3 className="article-case-title font-serif font-bold text-[#2b2a5c]">{a.title}</h3>
               <p className="article-case-excerpt mt-3 line-clamp-2 text-sm leading-relaxed text-[#403d61]">{a.excerpt}</p>
