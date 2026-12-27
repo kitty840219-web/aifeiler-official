@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import SocialIcon from "@/components/SocialIcon";
@@ -26,6 +26,68 @@ function InstagramIcon() {
       <circle cx="12" cy="12" r="4.1" />
       <circle cx="17.55" cy="6.65" r="1" className="fill-current stroke-none" />
     </svg>
+  );
+}
+
+function IntroVideo({ src, poster }: { src: string; poster: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [audible, setAudible] = useState(false);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    let disposed = false;
+    try { video.muted = sessionStorage.getItem("intro-muted") === "yes"; } catch { video.muted = false; }
+    video.play().catch(() => {
+      if (disposed) return;
+      video.muted = true;
+      void video.play().catch(() => {});
+    });
+    return () => {
+      disposed = true;
+      video.pause();
+    };
+  }, []);
+
+  function syncSound() {
+    const video = ref.current;
+    setAudible(!!video && !video.muted && !video.paused);
+  }
+
+  function toggleSound() {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = audible;
+    if (video.paused) void video.play().catch(syncSound);
+    try { sessionStorage.setItem("intro-muted", video.muted ? "yes" : "no"); } catch { /* Storage disabled */ }
+  }
+
+  return (
+    <>
+      <video
+        ref={ref}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        poster={poster}
+        src={src}
+        playsInline
+        loop
+        onPlaying={syncSound}
+        onPause={syncSound}
+        onVolumeChange={syncSound}
+        aria-hidden="true"
+      />
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={audible ? "關閉影片原聲" : "開啟影片原聲"}
+        className="absolute right-4 top-5 z-10 grid h-11 w-11 place-items-center rounded-full border border-white/50 bg-black/35 text-white backdrop-blur-sm"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 9h4l5-4v14l-5-4H3z" />
+          <path d={audible ? "M16 9q3 3 0 6M19 6q6 6 0 12" : "m16 10 5 5m0-5-5 5"} />
+        </svg>
+      </button>
+    </>
   );
 }
 
@@ -55,19 +117,7 @@ export default function EntryGate() {
         if (index !== activeSlide && index !== nextSlide) return null;
         if (slide.video) {
           if (index !== activeSlide) return null;
-          return (
-            <video
-              key={slide.src}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-              poster={asset(slide.src)}
-              src={asset(slide.video)}
-              autoPlay
-              muted
-              playsInline
-              loop
-              aria-hidden="true"
-            />
-          );
+          return <IntroVideo key={slide.src} poster={asset(slide.src)} src={asset(slide.video)} />;
         }
         return (
           <Image
