@@ -460,3 +460,4 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
   padding-top: 12px;
   text-align: center;
 }
+.article-case-tag .new-badge { top: -13px; }
