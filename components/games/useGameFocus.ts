@@ -1,8 +1,8 @@
 "use client";
-import {useCallback,useEffect,useRef} from "react";
+import {useCallback,useEffect,useRef,type RefObject} from "react";
 /** Position responsive play areas once on start/replay, without stealing scroll during moves. */
-export function useGameFocus(shrink=true){
- const area=useRef<HTMLDivElement>(null),board=useRef<HTMLDivElement>(null),frame=useRef<number|null>(null);
+export function useGameFocus(area:RefObject<HTMLDivElement|null>,board:RefObject<HTMLDivElement|null>,shrink=true){
+ const frame=useRef<number|null>(null);
  const align=useCallback(()=>{
    const root=area.current,grid=board.current;
    if(!root||!grid||root.dataset.gameActive!=="true")return;
@@ -16,7 +16,7 @@ export function useGameFocus(shrink=true){
    }
    const rect=root.getBoundingClientRect();
    window.scrollTo({top:Math.max(0,window.scrollY+rect.top-top-Math.max(0,(available-rect.height)/2)),behavior:"instant"});
- },[shrink]);
+ },[area,board,shrink]);
  const schedule=useCallback(()=>{
    if(frame.current!==null)window.cancelAnimationFrame(frame.current);
    frame.current=window.requestAnimationFrame(()=>{frame.current=null;align();});
@@ -25,9 +25,6 @@ export function useGameFocus(shrink=true){
    const resize=()=>{if(area.current?.dataset.gameActive==="true")schedule();};
    window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",resize);
    return()=>{if(frame.current!==null)window.cancelAnimationFrame(frame.current);window.removeEventListener("resize",resize);window.visualViewport?.removeEventListener("resize",resize);};
- },[schedule]);
- const setArea=useCallback((node:HTMLDivElement|null)=>{area.current=node;},[]);
- const setBoard=useCallback((node:HTMLDivElement|null)=>{board.current=node;},[]);
- const getBoard=useCallback(()=>board.current,[]);
- return {setArea,setBoard,getBoard,schedule};
+ },[area,schedule]);
+ return schedule;
 }

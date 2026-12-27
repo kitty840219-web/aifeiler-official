@@ -18,7 +18,7 @@ const initial: State = { body: [{ x: 5, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 8 }],
 const directions: Record<string, Point> = { ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }, ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 } };
 
 export default function SnakeGame() {
-  const focus=useGameFocus();
+  const focusArea=useRef<HTMLDivElement>(null),focusBoard=useRef<HTMLDivElement>(null);const scheduleFocus=useGameFocus(focusArea,focusBoard);
   const [state, setState] = useState(initial);
   const live = useRef<State>(initial);
   const queued = useRef<Point | null>(null);
@@ -29,7 +29,7 @@ export default function SnakeGame() {
   const { best, save } = useRecord("snake");
   const saveRef = useRef(save);
   useEffect(() => { saveRef.current = save; }, [save]);
-  function mode(next: typeof phase) { phaseRef.current = next; setPhase(next);if(next==="playing")focus.schedule(); }
+  function mode(next: typeof phase) { phaseRef.current = next; setPhase(next);if(next==="playing")scheduleFocus(); }
   function turn(key: string) {
     const d = directions[key]; const current = live.current.direction;
     if (phaseRef.current !== "playing" || !d || queued.current) return;
@@ -70,10 +70,10 @@ export default function SnakeGame() {
     return () => clearInterval(timer);
   }, [phase, speed]);
   return <ArcadeFrame title="小艾貪食蛇" description="陪著小艾收集蘋果，讓身後的綠色小徑一點點長大。" rules={["開始後，點棋盤上想前進的方向即可轉彎，也能滑動、按方向按鈕或鍵盤。", "每吃一顆蘋果加 5 分，身體會變長；不能直接往反方向轉彎。", "碰到邊界或自己的身體就結束。可以暫停；離開視窗也會自動暫停。", "挑戰高分並收集星光，選擇慢速可以更輕鬆地練習。"]}>
-    <div ref={focus.setArea} className={styles.puzzleFocus} data-game-active={phase==="playing"?"true":undefined}>
+    <div ref={focusArea} className={styles.puzzleFocus} data-game-active={phase==="playing"?"true":undefined}>
     <div className={styles.scores}><span>本局 <b>{state.score}</b></span><span>最佳 <b>{best}</b></span></div>
     {phase==="playing"&&<div data-game-feedback-target="" className={styles.gameFeedbackSlot}/>}
-    <div ref={focus.setBoard} className={styles.board3d} onPointerDown={e => { if(phaseRef.current!=="playing")return; pointer.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerUp={e => { if (!pointer.current) return; const dx = e.clientX - pointer.current.x, dy = e.clientY - pointer.current.y; pointer.current = null; if (Math.max(Math.abs(dx), Math.abs(dy)) > 12) turn(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? "ArrowRight" : "ArrowLeft" : dy > 0 ? "ArrowDown" : "ArrowUp"); else { const rect=e.currentTarget.querySelector("svg")!.getBoundingClientRect(); const key=directionTo(live.current.body[0],{x:(e.clientX-rect.left)/rect.width*N-.5,y:(e.clientY-rect.top)/rect.height*N-.5}); if(key)turn(key); } }}>
+    <div ref={focusBoard} className={styles.board3d} onPointerDown={e => { if(phaseRef.current!=="playing")return; pointer.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerUp={e => { if (!pointer.current) return; const dx = e.clientX - pointer.current.x, dy = e.clientY - pointer.current.y; pointer.current = null; if (Math.max(Math.abs(dx), Math.abs(dy)) > 12) turn(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? "ArrowRight" : "ArrowLeft" : dy > 0 ? "ArrowDown" : "ArrowUp"); else { const rect=e.currentTarget.querySelector("svg")!.getBoundingClientRect(); const key=directionTo(live.current.body[0],{x:(e.clientX-rect.left)/rect.width*N-.5,y:(e.clientY-rect.top)/rect.height*N-.5}); if(key)turn(key); } }}>
       <svg className={styles.snakeSvg} viewBox="0 0 320 320" role="img" aria-label={`貪食蛇棋盤，目前 ${state.score} 分`}>
         <defs><radialGradient id="snakeBody" cx="30%" cy="20%"><stop stopColor="#d5f0a6"/><stop offset="1" stopColor="#599b6f"/></radialGradient><radialGradient id="snakeApple" cx="30%" cy="20%"><stop stopColor="#ffbd9d"/><stop offset="1" stopColor="#d55b61"/></radialGradient></defs>
         <image href={asset("/images/games/backgrounds-a.webp")} x={0} y={-320} width={960} height={1280} preserveAspectRatio="none" /><rect width="320" height="320" rx="12" fill="#ecedcf" opacity=".18"/>
