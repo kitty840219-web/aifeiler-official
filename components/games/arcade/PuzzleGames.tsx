@@ -95,13 +95,75 @@ export function PaniGame(){
  return <ArcadeFrame title="印度酥炸球小舖" description="端出一盤盤小確幸，讓每位客人帶著微笑離開。" rules={["上方訂單會指定口味與最少數量。", "點擊相同口味、上下左右相連的小吃群組，數量達標即可出餐，每份 10 分。", "成功出餐 15 次後結算；錯誤選擇不扣次數。圖案和顏色都能辨識口味。"]}>{phase==="ready"?<button className={styles.primary} onClick={start}>小舖開張</button>:<><div className={styles.order}>訂單：{["🥔","🌶️","🌿","🧀"][order.kind]} 至少 {order.count} 份</div><div className={styles.scores}><span>分數 <b>{score}</b></span><span>可出餐 <b>{moves}</b></span></div><div className={styles.tileGrid}>{board.map((v,i)=><button key={i} onClick={()=>serve(i)} disabled={phase!=="playing"} className={styles[`color${v}`]} aria-label={`第${i+1}格，${["馬鈴薯","香辣","香草","起司"][v]}`}>{["🥔","🌶️","🌿","🧀"][v]}</button>)}</div><p className={styles.status} aria-live="polite">{message}</p>{phase==="over"&&<Result text="今日小舖，暖心收攤。" score={score} again={start}/>}</>}</ArcadeFrame>;
 }
 
+// Ocean memory positioning is based on the real fixed/sticky navigation sizes,
+// including narrow phone canvases embedded in the wider desktop preview.
+function oceanFocusLayout(viewportTop:number,viewportHeight:number,headerHeight:number,navHeight:number,extras:number){
+ const top=viewportTop+headerHeight+12;
+ const available=Math.max(96,viewportHeight-headerHeight-navHeight-24);
+ return {top,available,boardMax:Math.max(96,available-extras-8)};
+}
+
+type OceanPhase="ready"|"countdown"|"watch"|"input"|"success"|"over";
 export function SequenceGame(){
- const[sequence,setSequence]=useState<number[]>([]),[input,setInput]=useState(0),[lit,setLit]=useState(-1),[phase,setPhase]=useState("ready"),[sound,setSound]=useState(true);const timers=useRef<ReturnType<typeof setTimeout>[]>([]);const audio=useRef<AudioContext|null>(null);const soundRef=useRef(true);const{save}=useRecord("ocean-memory");
- useEffect(()=>()=>{timers.current.forEach(clearTimeout);void audio.current?.close();},[]);
- function tone(n:number){if(!soundRef.current||!soundEnabled())return;try{if(!audio.current)audio.current=new AudioContext();const ctx=audio.current;void ctx.resume();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=[261.6,329.6,392,523.2][n];gain.gain.setValueAtTime(.12,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.3);}catch{/* Visual sequence remains available. */}}
- function show(seq:number[]){timers.current.forEach(clearTimeout);timers.current=[];setSequence(seq);setInput(0);setPhase("watch");seq.forEach((v,i)=>{timers.current.push(setTimeout(()=>{setLit(v);tone(v);},500+i*650));timers.current.push(setTimeout(()=>setLit(-1),900+i*650));});timers.current.push(setTimeout(()=>setPhase("input"),seq.length*650+500));}
- function start(){show([randomIndex(4)]);}
+ const[sequence,setSequence]=useState<number[]>([]),[input,setInput]=useState(0),[lit,setLit]=useState(-1),[phase,setPhase]=useState<OceanPhase>("ready"),[sound,setSound]=useState(true),[countdown,setCountdown]=useState(0);
+ const timers=useRef<ReturnType<typeof setTimeout>[]>([]);
+ const frame=useRef<number|null>(null),board=useRef<HTMLDivElement>(null),focusArea=useRef<HTMLDivElement>(null);
+ const audio=useRef<AudioContext|null>(null),soundRef=useRef(true),phaseRef=useRef<OceanPhase>("ready"),inputRef=useRef(0);
+ const{save}=useRecord("ocean-memory");
+ useEffect(()=>()=>{timers.current.forEach(clearTimeout);if(frame.current!==null)window.cancelAnimationFrame(frame.current);void audio.current?.close();},[]);
+ function changePhase(next:OceanPhase){phaseRef.current=next;setPhase(next);}
+ function cancelPending(){timers.current.forEach(clearTimeout);timers.current=[];if(frame.current!==null){window.cancelAnimationFrame(frame.current);frame.current=null;}}
+ function later(fn:()=>void,ms:number){timers.current.push(setTimeout(fn,ms));}
+ function readyAudio(){if(!soundRef.current||!soundEnabled())return;try{if(!audio.current)audio.current=new AudioContext();void audio.current.resume().catch(()=>{});}catch{/* Visual sequence remains available. */}}
+ function tone(n:number){if(!soundRef.current||!soundEnabled())return;try{if(!audio.current)audio.current=new AudioContext();const ctx=audio.current;void ctx.resume().catch(()=>{});const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=[261.6,329.6,392,523.2][n];gain.gain.setValueAtTime(.12,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.3);}catch{/* Visual sequence remains available. */}}
+ function centerBoard(){
+   const area=focusArea.current,grid=board.current;
+   if(!area||!grid)return;
+   const viewport=window.visualViewport;
+   const header=document.querySelector("body > header"),nav=document.querySelector('body > nav[aria-label="主要導覽"]');
+   const extras=Math.max(0,area.getBoundingClientRect().height-grid.getBoundingClientRect().height);
+   const safe=oceanFocusLayout(viewport?.offsetTop||0,viewport?.height||window.innerHeight,header?.getBoundingClientRect().height||0,nav?.getBoundingClientRect().height||0,extras);
+   grid.style.maxWidth=`${safe.boardMax}px`;
+   grid.style.setProperty("--ocean-cell-icon",`${Math.min(52,Math.max(20,safe.boardMax*.16))}px`);
+   const rect=area.getBoundingClientRect();
+   const target=window.scrollY+rect.top-safe.top-Math.max(0,(safe.available-rect.height)/2);
+   window.scrollTo({top:Math.max(0,target),behavior:"instant"});
+ }
+ function playSequence(seq:number[]){
+   setCountdown(0);changePhase("watch");
+   seq.forEach((v,i)=>{later(()=>{setLit(v);tone(v);},500+i*650);later(()=>setLit(-1),900+i*650);});
+   later(()=>changePhase("input"),seq.length*650+500);
+ }
+ function show(seq:number[],countIn:boolean){
+   cancelPending();setLit(-1);setSequence(seq);inputRef.current=0;setInput(0);
+   if(!countIn){playSequence(seq);return;}
+   changePhase("countdown");setCountdown(0);
+   frame.current=window.requestAnimationFrame(()=>{
+     frame.current=null;centerBoard();
+     setCountdown(3);
+     later(()=>setCountdown(2),1000);
+     later(()=>setCountdown(1),2000);
+     later(()=>playSequence(seq),3000);
+   });
+ }
+ function start(){if(phaseRef.current==="countdown")return;readyAudio();show([randomIndex(4)],true);}
+ function replay(){if(phaseRef.current==="countdown"||phaseRef.current==="success"||phaseRef.current==="over"||!sequence.length)return;readyAudio();show(sequence,true);}
  useGameRestart("ocean-memory",start);
- function tap(i:number){if(phase!=="input")return;tone(i);setLit(i);timers.current.push(setTimeout(()=>setLit(-1),180));if(sequence[input]!==i){setPhase("over");save((sequence.length-1)*10);gameResult("ocean-memory",{outcome:"over",message:`順序不對，這次完成 ${sequence.length-1} 關！`,score:(sequence.length-1)*10});return;}gameNotice("ocean-memory","success",input+1===sequence.length?"整段都記對了！":"順序正確，繼續！",input+1===sequence.length?10:undefined);if(input+1===sequence.length){setPhase("success");timers.current.push(setTimeout(()=>show([...sequence,randomIndex(4)]),900));}else setInput(input+1);}
- return <ArcadeFrame title="海洋記憶遊戲" description="聽見海洋的節奏，記住每一個閃亮的朋友。" rules={["先看海洋朋友依序亮起，再用相同順序點擊牠們。", "每過一關多一個步驟；答錯就結束，每完成一關得 10 分。", "可關閉音效，只靠亮光遊玩。手機請先開啟鈴聲並點擊開始，音效才會啟動。"]}><div className={styles.row}><button aria-pressed={sound} onClick={()=>{setSound(!sound);soundRef.current=!sound;}}>記憶旋律 {sound?"開":"關"}</button></div><p className={styles.status} aria-live="polite">{phase==="watch"?"看亮光，記住順序…":phase==="input"?`輪到你：${input+1} / ${sequence.length}`:phase==="success"?"記住了！下一關…":phase==="over"?`完成 ${sequence.length-1} 關`:"跟著海洋朋友一起奏樂。"}</p><div className={styles.oceanGrid}>{["🐳","🐙","🐢","🐠"].map((v,i)=><button key={v} onClick={()=>tap(i)} disabled={phase!=="input"} className={lit===i?styles.lit:""} aria-label={`海洋朋友${i+1}${lit===i?"亮起":""}`}>{v}</button>)}</div>{phase==="ready"||phase==="over"?<button className={styles.primary} onClick={start}>{phase==="ready"?"開始記憶挑戰":"再試一次"}</button>:<button className={styles.secondary} onClick={()=>show(sequence)}>重新看一次（本關）</button>}</ArcadeFrame>;
+ function tap(i:number){
+   if(phaseRef.current!=="input")return;
+   tone(i);setLit(i);later(()=>setLit(-1),180);
+   const step=inputRef.current;
+   if(sequence[step]!==i){changePhase("over");save((sequence.length-1)*10);gameResult("ocean-memory",{outcome:"over",message:`順序不對，這次完成 ${sequence.length-1} 關！`,score:(sequence.length-1)*10});return;}
+   gameNotice("ocean-memory","success",step+1===sequence.length?"整段都記對了！":"順序正確，繼續！",step+1===sequence.length?10:undefined);
+   if(step+1===sequence.length){changePhase("success");later(()=>show([...sequence,randomIndex(4)],false),900);}
+   else{inputRef.current=step+1;setInput(step+1);}
+ }
+ return <ArcadeFrame title="海洋記憶遊戲" description="聽見海洋的節奏，記住每一個閃亮的朋友。" rules={["先看海洋朋友依序亮起，再用相同順序點擊牠們。", "每過一關多一個步驟；答錯就結束，每完成一關得 10 分。", "可關閉音效，只靠亮光遊玩。手機請先開啟鈴聲並點擊開始，音效才會啟動。"]}>
+   <div className={styles.row}><button aria-pressed={sound} onClick={()=>{setSound(!sound);soundRef.current=!sound;}}>記憶旋律 {sound?"開":"關"}</button></div>
+   <div ref={focusArea} className={styles.oceanFocus}>
+     <p className={styles.status} aria-live="polite">{phase==="countdown"?(countdown?`準備好！${countdown} 秒後開始`:"準備開始…"):phase==="watch"?"看亮光，記住順序…":phase==="input"?`輪到你：${input+1} / ${sequence.length}`:phase==="success"?"記住了！下一關…":phase==="over"?`完成 ${sequence.length-1} 關`:"跟著海洋朋友一起奏樂。"}</p>
+     <div ref={board} className={styles.oceanGrid}>{["🐳","🐙","🐢","🐠"].map((v,i)=><button key={v} onClick={()=>tap(i)} disabled={phase!=="input"} className={lit===i?styles.lit:""} aria-label={`海洋朋友${i+1}${lit===i?"亮起":""}`}>{v}</button>)}</div>
+   </div>
+   {phase==="ready"||phase==="over"?<button className={styles.primary} onClick={start}>{phase==="ready"?"開始記憶挑戰":"再試一次"}</button>:<button className={styles.secondary} disabled={phase==="countdown"||phase==="success"} onClick={replay}>重新看一次（本關）</button>}
+ </ArcadeFrame>;
 }
