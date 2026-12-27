@@ -20,7 +20,7 @@ export default function StarGame() {
   const [reward, setReward] = useState(0);
   const modeRef = useRef(mode);
   const state = useRef<Frame>({ ...initial });
-  const focusArea=useRef<HTMLDivElement>(null),focusBoard=useRef<HTMLDivElement>(null);const scheduleFocus=useGameFocus(focusArea,focusBoard);
+  const focusBoard=useRef<HTMLDivElement>(null);const scheduleFocus=useGameFocus();
   const field=focusBoard;
   const nextId = useRef(0);
   const tickCount = useRef(0);
@@ -95,10 +95,10 @@ export default function StarGame() {
   }
   return <GameShell title="星光接接樂" eyebrow="CATCH A LITTLE LIGHT" description="接住星光，躲開烏雲。黑夜裡，你也可以發光。">
     <GameInstructions game="stars" />
-    <div ref={focusArea} className={styles.starFocus} data-game-active={mode==="playing"?"true":undefined}>
+    <div data-game-focus-area="" className={styles.starFocus} data-game-active={mode==="playing"?"true":undefined}>
     <div className={styles.metrics}><div><b>{frame.score}</b><span>接到的星星</span></div><div><b>{Math.ceil(frame.remaining)}s</b><span>剩餘時間</span></div><div><b aria-label={`${frame.hearts} 顆愛心`}>{"♥".repeat(frame.hearts)}{"♡".repeat(3 - frame.hearts)}</b><span>溫柔能量</span></div></div>
     {mode==="playing"&&<div data-game-feedback-target="" className={styles.gameFeedbackSlot}/>}
-    <div className={styles.starField} ref={focusBoard} aria-label="接星星遊戲區，拖曳或用左右方向鍵移動小艾"
+    <div className={styles.starField} ref={focusBoard} data-game-focus-board="" aria-label="接星星遊戲區，拖曳或用左右方向鍵移動小艾"
       onPointerDown={e => { if (modeRef.current === "playing") { e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); } }}
       onPointerMove={e => { if (e.pointerType === "mouse" || e.buttons) move(e.clientX); }}>
       <span className={styles.moon} aria-hidden="true">☾</span><div className={styles.nightWords} aria-hidden="true">天空越黑<br />星星越亮</div>
