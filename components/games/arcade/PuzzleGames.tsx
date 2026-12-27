@@ -75,7 +75,7 @@ export function TilesGame() {
   const [tiles, setTiles] = useState<{id:number;kind:number}[]>([]), [tray, setTray] = useState<number[]>([]), [phase,setPhase] = useState("ready");
   const scheduleFocus=useGameFocus();
   const [score,setScore] = useState(0); const {save} = useRecord("tiles");
-  function start() { setTiles(shuffle(Array.from({length:36},(_,i)=>({id:i,kind:i%6}))));setTray([]);setScore(0);setPhase("playing");scheduleFocus(); }
+  function start() { setTiles(shuffle(Array.from({length:36},(_,i)=>({id:i,kind:i%6}))).map((tile,id)=>({...tile,id})));setTray([]);setScore(0);setPhase("playing");scheduleFocus(); }
   useGameRestart("tiles",start);
   function pick(id:number) { if(phase!=="playing")return;const tile=tiles.find(t=>t.id===id)!;let next=[...tray,tile.kind];let points=score;if(next.filter(t=>t===tile.kind).length===3){next=next.filter(t=>t!==tile.kind);points+=30;gameNotice("tiles","success","三個一組，消除了！",30);}else gameNotice("tiles","info",`已收進托盤，還有 ${7-next.length} 格空間。`);const remaining=tiles.filter(t=>t.id!==id);setTiles(remaining);setTray(next);setScore(points);if(!remaining.length){setPhase("won");save(points);gameResult("tiles",{outcome:"win",message:"所有圖案都配對完成了！",score:points});}else if(next.length>=7){setPhase("lost");save(points);gameResult("tiles",{outcome:"over",message:"托盤滿了，下次先湊相同圖案！",score:points});} }
   return <ArcadeFrame title="繽紛方塊樂" description="把星月花瓣收進小托盤，湊成三個，就會閃閃消失。" rules={["點選棋盤上的立體圖案方塊，放入上方托盤。", "三個相同圖案會自動消除並獲得 30 分，托盤最多放 7 個。", "清空全部 36 個方塊即過關；托盤放滿仍無法消除就結束。"]}>
