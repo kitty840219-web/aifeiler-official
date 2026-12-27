@@ -8,7 +8,7 @@ const sections = {
   '/works/catalog': /^(app\/works\/catalog\/|components\/(?:Product(?:Catalog|Detail)|CatalogPageContent)\.|lib\/data\/catalog\.|public\/images\/catalog\/)/,
   '/shop': /^(app\/(shop|daily-quote)\/|lib\/(quotes\/|data\/quotes\.))/,
   '/horoscope': /^(app|lib)\/horoscope\//,
-  '/tarot': /^(app\/(?:\(tarot\)\/)?tarot\/|lib\/data\/tarot|lib\/tarot\/(cards|deck|spreads))/,
+  '/tarot': /^(app\/(?:\(tarot\)\/)?tarot\/|components\/tarot\/|lib\/data\/tarot|lib\/tarot\/(cards|deck|spreads))/,
   '/learn': /^(app\/(learn|games)\/|lib\/(learning|games)\/)/,
   '/contact': /^(app\/contact\/|components\/ContactInquiryForm)/,
   '/videos': /^app\/videos\//,
