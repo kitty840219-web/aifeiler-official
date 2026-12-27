@@ -29,5 +29,5 @@ export const HEADER_MENU: (HeaderMenuLink | HeaderMenuGroup)[] = [
   existing("/videos", "影音作品"),
   { kind: "group", id: "healing", label: "心靈探索館（互動遊戲）", children: [existing("/shop"), existing("/horoscope"), existing("/tarot")], playground },
   { kind: "group", id: "contact", label: "合作與聯絡", children: [{kind: "link", href: "/website-collaboration", label: "品牌與網站合作案例"}, existing("/shop#collaboration"), existing("/contact")] },
-  { kind: "link", label: "工作平台", href: "https://aifeiler-work-signoff.kitty840219.chatgpt.site/daily", external: true },
+  { kind: "link", label: "工作平台（後台）", href: "https://aifeiler-work-signoff.kitty840219.chatgpt.site/daily", external: true },
 ];
