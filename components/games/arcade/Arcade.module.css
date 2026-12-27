@@ -104,3 +104,9 @@
 .actionArea>.canvasStage{max-width:none!important}
 
 .gameFeedbackSlot{height:40px;min-width:0}.actionPlaying>.gameFeedbackSlot{grid-column:1/-1;order:1}.actionPlaying>.canvasStage{order:2}.actionPlaying>.sliders{order:3}.actionPlaying>.primary{order:4}.actionPlaying>.secondary{order:5}.actionPlaying>.dpad{order:6}.actionPlaying>.row{order:7}.actionPlaying>.editor{order:8}.actionPlaying>.status{order:9}
+
+.puzzleFocus{display:flow-root}.puzzleFocus>.scores{padding:4px 4px 6px}.puzzleFocus>.row{margin:4px 0 10px}.puzzleFocus>.row button{min-height:44px}.puzzleFocus>.order{padding:8px;margin:4px 0}.puzzleFocus>.tray{margin:4px auto;max-width:480px}.puzzleFocus>.hand{margin:4px auto;gap:8px}.puzzleFocus>.hand button{padding:6px 10px;min-height:44px}.puzzleFocus>.hand span{font-size:24px}.puzzleFocus>.mineGrid,.puzzleFocus>.tileGrid,.puzzleFocus>.ticGrid,.puzzleFocus>.moonGrid{margin-block:0 10px}.puzzleFocus>.secondary,.puzzleFocus>.status{margin:8px auto}.puzzleFocus>.dpad{display:flex;justify-content:center;gap:5px;margin:8px 0;align-items:center}.puzzleFocus>.dpad>div{display:flex;gap:5px}.puzzleFocus>.dpad button{width:44px;height:44px;margin:0}
+
+.playerLabel{font-size:12px;font-weight:700;align-self:center;color:#5e496e;white-space:nowrap}
+.actionPlaying>.canvasStage,.puzzleFocus>.board3d{container-type:inline-size}
+@container(max-width:240px){.overlay{padding:4px;gap:0}.overlay [data-mascot],.overlay .snakeMascot{width:52px!important;height:52px!important;min-height:52px}.overlay h2{font-size:14px;line-height:1.3;margin:3px 0}.overlay p{font-size:10px;line-height:1.3;margin:0 0 5px}.overlay .primary{padding:5px 9px;font-size:12px}.overlay .row{margin:2px 0 5px}.overlay .row button{padding:3px 6px;font-size:10px}}

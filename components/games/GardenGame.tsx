@@ -19,6 +19,8 @@ export default function GardenGame() {
   const [selectedFlower, setSelectedFlower] = useState<string | null>(null);
   const day = today();
   const planted = progress.lastGardenDay === day;
+  const selectedSeed=seeds.find(s=>s.kind===seed)!;
+  const enough=progress.stars>=selectedSeed.cost;
   const moodInfo = moods.find(m => m.name === mood)!;
   const selected = progress.flowers.find(f => f.id === selectedFlower);
   const decoration = decorations.find(d => d.id === progress.decoration) || decorations[0];
@@ -50,9 +52,10 @@ export default function GardenGame() {
       <div className={styles.moods}>{moods.map(m => <button key={m.name} onClick={() => setMood(m.name)} className={mood === m.name ? styles.chosen : ""} aria-pressed={mood === m.name}><span>{m.icon}</span>{m.name}</button>)}</div>
       <p className={styles.gentle} aria-live="polite">{moodInfo.note}</p>
       <p className={styles.eyebrow}>02 / PICK A LITTLE SEED</p><h2>選一朵花，送給自己。</h2>
+      <p className={styles.gentle} role="status">目前星光：✦ {ready?progress.stars:"—"}{ready&&!enough?"｜星光不足，可先選免費雛菊。":""}</p>
       <div className={styles.seedChoices}>{seeds.map(s => <button key={s.kind} onClick={() => setSeed(s.kind)} aria-pressed={seed === s.kind} className={seed === s.kind ? styles.chosen : ""}><span>{s.icon}</span><b>{s.name}</b><small>{s.cost ? `✦ ${s.cost}` : "免費種下"}</small></button>)}</div>
-      <button className={styles.primary} onClick={plant} disabled={!ready || planted}>{planted ? "今天已種下，明天再見" : "種下今天的心情 +3 ✦"}</button>
-      <p className={styles.status} aria-live="polite">{message || "每天可以種一朵花，以這台裝置的當地日期計算。"}</p>
+      <button className={styles.primary} onClick={plant} disabled={!ready || planted || !enough}>{planted ? "今天已種下，明天再見" : "種下今天的心情 +3 ✦"}</button>
+      <div data-game-feedback-target="" className={styles.gameFeedbackSlot}/><p className={styles.status} aria-live="polite">{message || "每天可以種一朵花，以這台裝置的當地日期計算。"}</p>
     </section>
     <section className={styles.panel}><p className={styles.eyebrow}>LITTLE THINGS, BIG JOY</p><h2>裝飾你的花園</h2><div className={styles.decorations}>{decorations.map(d => <button key={d.id} disabled={!ready || progress.flowers.length < d.required} aria-pressed={progress.decoration === d.id} className={progress.decoration === d.id ? styles.chosen : ""} onClick={() => updateProgress(p => ({ ...p, decoration: d.id }))}><span>{d.icon}</span><b>{d.name}</b><small>{progress.flowers.length >= d.required ? "已解鎖" : `種 ${d.required} 朵花解鎖`}</small></button>)}</div></section>
   </GameShell>;

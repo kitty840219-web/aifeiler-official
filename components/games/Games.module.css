@@ -201,3 +201,5 @@ html[data-view-mode="desktop"] .memoryBoard[data-card-count="8"],html[data-view-
 html[data-view-mode="mobile"] .world[data-game-page="play"]{padding-inline:18px}
 @media(max-width:640px){.world[data-game-page="play"]{padding-inline:18px}}
 .gameFeedbackSlot{height:40px;min-width:0}
+
+.starFocus{display:flow-root}.starFocus>.metrics{padding:4px 0 8px;margin:4px auto 8px}.starFocus>.starField{margin:0 auto}.starFocus>.actionRow{margin:8px auto}.starFocus>.actionRow button{min-height:44px}

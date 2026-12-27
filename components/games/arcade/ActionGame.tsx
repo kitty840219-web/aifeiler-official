@@ -43,7 +43,7 @@ export default function ActionGame({game}:{game:ActionKind}){
    phase.current=next;setMode(next);
    if(focusFrame.current!==null)window.cancelAnimationFrame(focusFrame.current);
    focusFrame.current=null;
-   if(next==="playing"||next==="editing")focusFrame.current=window.requestAnimationFrame(()=>{focusFrame.current=null;centerActionArea(actionArea.current,actionStage.current);});
+   if(next==="playing"||next==="editing"||next==="paused")focusFrame.current=window.requestAnimationFrame(()=>{focusFrame.current=null;centerActionArea(actionArea.current,actionStage.current);});
  }
  function start(){const model=new ActionEngine(game,{dual,custom:custom.current||undefined});model.art=artImage.current;model.background=backgroundImage.current;model.reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;model.aim=aim;model.power=power;model.angle=angle;engine.current=model;setHud(empty);change("playing");}
  useGameRestart(game,start);
@@ -61,7 +61,7 @@ export default function ActionGame({game}:{game:ActionKind}){
   const pause=()=>{engine.current?.keys.clear();if(phase.current==="playing"){phase.current="paused";setMode("paused");}};
   const visibility=()=>{if(document.hidden)pause();};
   const resizeAction=()=>{
-    if(phase.current!=="playing"&&phase.current!=="editing")return;
+    if(phase.current!=="playing"&&phase.current!=="editing"&&phase.current!=="paused")return;
     if(focusFrame.current!==null)window.cancelAnimationFrame(focusFrame.current);
     focusFrame.current=window.requestAnimationFrame(()=>{focusFrame.current=null;centerActionArea(actionArea.current,actionStage.current);});
   };
@@ -89,13 +89,13 @@ export default function ActionGame({game}:{game:ActionKind}){
    {game==="gnomes"?<label>發射角度 {angle}°<input type="range" min="25" max="70" value={angle} onChange={e=>{const v=Number(e.target.value);setAngle(v);if(engine.current)engine.current.angle=v;}}/></label>:<><label>左右瞄準 {aim}<input type="range" min="0" max="100" value={aim} onChange={e=>{const v=Number(e.target.value);setAim(v);if(engine.current)engine.current.aim=v;}}/></label><label>力量 {power}%<input type="range" min="10" max="100" value={power} onChange={e=>{const v=Number(e.target.value);setPower(v);if(engine.current)engine.current.power=v;}}/></label></>}
   </div>}
   {mode==="playing"&&actionLabel&&<button className={styles.primary} onClick={action}>{actionLabel}{game==="popcorn"&&hud.cooldown>0?`（冷卻 ${Math.ceil(hud.cooldown)}s）`:""}</button>}
-  {mode==="playing"&&showDirections&&<div className={styles.dpad}><button aria-label="向上" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction("ArrowUp");}} onPointerUp={()=>engine.current?.command("ArrowUp",false)} onPointerCancel={()=>engine.current?.command("ArrowUp",false)}>↑</button><div>{[["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"]].map(([key,label])=><button key={key} aria-label={key==="ArrowLeft"?"向左":key==="ArrowDown"?"向下":"向右"} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction(key);}} onPointerUp={()=>engine.current?.command(key,false)} onPointerCancel={()=>engine.current?.command(key,false)}>{label}</button>)}</div></div>}
-  {game==="popcorn"&&dual&&mode==="playing"&&<div className={styles.row}><span>1P</span>{[["a","←"],["d","→"]].map(([key,label])=><button key={key} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction(key);}} onPointerUp={()=>engine.current?.command(key,false)} onPointerCancel={()=>engine.current?.command(key,false)}>{label}</button>)}</div>}
+  {mode==="playing"&&showDirections&&<div className={styles.dpad} aria-label={game==="popcorn"&&dual?"2P 方向操作":"方向操作"}>{game==="popcorn"&&dual&&<span className={styles.playerLabel}>2P</span>}<button aria-label="向上" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction("ArrowUp");}} onPointerUp={()=>engine.current?.command("ArrowUp",false)} onPointerCancel={()=>engine.current?.command("ArrowUp",false)}>↑</button><div>{[["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"]].map(([key,label])=><button key={key} aria-label={key==="ArrowLeft"?"向左":key==="ArrowDown"?"向下":"向右"} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction(key);}} onPointerUp={()=>engine.current?.command(key,false)} onPointerCancel={()=>engine.current?.command(key,false)}>{label}</button>)}</div></div>}
+  {game==="popcorn"&&dual&&mode==="playing"&&<div className={styles.row} aria-label="1P 方向操作"><span className={styles.playerLabel}>1P</span>{[["a","←"],["d","→"]].map(([key,label])=><button key={key} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction(key);}} onPointerUp={()=>engine.current?.command(key,false)} onPointerCancel={()=>engine.current?.command(key,false)}>{label}</button>)}</div>}
   {mode==="playing"&&<button className={styles.secondary} onClick={()=>{engine.current?.keys.clear();change("paused");}}>暫停</button>}
   {game==="platform"&&["ready","paused","over","editing"].includes(mode)&&<div className={styles.editor}>{mode!=="editing"?<button className={styles.secondary} onClick={()=>{const m=engine.current;if(m){m.edit=true;change("editing");}}}>編輯關卡</button>:<><div className={styles.row}>{[[0,"橡皮擦"],[1,"方塊"],[2,"星星"],[3,"尖刺"],[4,"旗幟"]].map(([v,n])=><button key={v} aria-pressed={tool===v} onClick={()=>setTool(Number(v))}>{n}</button>)}</div><p>選工具，點格子擺放。放置完成後試玩。</p><div className={styles.row}><button onClick={saveLevel}>儲存並試玩</button><button onClick={()=>{custom.current=null;try{localStorage.removeItem("aifeiler-custom-level");}catch{}engine.current=new ActionEngine(game);engine.current.art=artImage.current;engine.current.background=backgroundImage.current;engine.current.edit=true;}}>還原預設關卡</button></div></>}</div>}
   <p className={styles.status} aria-live="polite">{hud.message||`最佳紀錄 ${best} 分`}</p>
  </>;
  return <ArcadeFrame title={info.title} description={info.description} rules={info.rules}>
-   <div ref={actionArea} data-game-active={mode==="playing"||mode==="editing"?"true":undefined} className={mode==="playing"||mode==="editing"?styles.actionPlaying:styles.actionArea}>{content}</div>
+   <div ref={actionArea} data-game-active={mode==="playing"||mode==="editing"||mode==="paused"?"true":undefined} className={mode==="playing"||mode==="editing"||mode==="paused"?styles.actionPlaying:styles.actionArea}>{content}</div>
  </ArcadeFrame>;
 }

@@ -3,6 +3,7 @@
 import GameMascot from "./GameMascot";
 import {gameNotice,gameResult} from "@/lib/games/feedback";
 import {useGameRestart} from "./useGameRestart";
+import {useGameFocus} from "./useGameFocus";
 import { useEffect, useRef, useState } from "react";
 import { updateProgress, useProgress } from "@/lib/games/progress";
 import GameShell from "./GameShell";
@@ -29,19 +30,7 @@ export default function MemoryGame() {
   const [running, setRunning] = useState(false);
   const [reward, setReward] = useState(0);
   const lock = useRef(false);
-  const memoryFocus=useRef<HTMLDivElement>(null),memoryBoard=useRef<HTMLDivElement>(null),focusFrame=useRef<number|null>(null);
-  function alignMemory(){
-    const area=memoryFocus.current,board=memoryBoard.current;
-    if(!area||!board)return;
-    const header=document.querySelector("body > header"),nav=document.querySelector('body > nav[aria-label="主要導覽"]');
-    const vp=window.visualViewport,top=(vp?.offsetTop||0)+(header?.getBoundingClientRect().height||0)+12;
-    const safe=Math.max(96,(vp?.height||window.innerHeight)-(header?.getBoundingClientRect().height||0)-(nav?.getBoundingClientRect().height||0)-24);
-    const extra=Math.max(0,area.offsetHeight-board.offsetHeight);
-    const ratio=board.offsetWidth/Math.max(1,board.offsetHeight);
-    board.style.maxWidth=`${Math.max(100,(safe-extra-8)*ratio)}px`;
-    const rect=area.getBoundingClientRect();
-    window.scrollTo({top:Math.max(0,window.scrollY+rect.top-top-Math.max(0,(safe-rect.height)/2)),behavior:"instant"});
-  }
+  const focus=useGameFocus();
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { progress } = useProgress();
   const won = deck.length > 0 && matched.length === deck.length;
@@ -50,10 +39,10 @@ export default function MemoryGame() {
     const id = setInterval(() => setSeconds(s => s + 1), 1000);
     return () => clearInterval(id);
   }, [running]);
-  useEffect(() => () => {clearTimeout(timeout.current);if(focusFrame.current!==null)window.cancelAnimationFrame(focusFrame.current);}, []);
+  useEffect(() => () => clearTimeout(timeout.current), []);
   function start() {
     clearTimeout(timeout.current); lock.current = false;
-    setDeck(deckOf(pairs)); setOpen([]); setMatched([]); setMoves(0); setSeconds(0); setReward(0); setRunning(true);if(focusFrame.current!==null)window.cancelAnimationFrame(focusFrame.current);focusFrame.current=window.requestAnimationFrame(()=>{focusFrame.current=null;alignMemory();});
+    setDeck(deckOf(pairs)); setOpen([]); setMatched([]); setMoves(0); setSeconds(0); setReward(0); setRunning(true);focus.schedule();
   }
   useGameRestart("memory",start);
   function flip(id: number) {
@@ -76,7 +65,7 @@ export default function MemoryGame() {
   }
   return <GameShell title="小艾翻翻樂" eyebrow="FIND YOUR LITTLE MATCH" description="把散落的溫柔，一張一張配成對。">
     <GameInstructions game="memory" />
-    <div ref={memoryFocus} className={styles.memoryFocus} data-game-active={running?"true":undefined}>
+    <div ref={focus.area} className={styles.memoryFocus} data-game-active={running?"true":undefined}>
     <div className={styles.metrics}><div><b>{moves}</b><span>翻牌次數</span></div><div><b>{matched.length / 2} / {pairs}</b><span>已配對</span></div><div><b>{seconds}s</b><span>遊玩時間</span></div></div>
     {deck.length === 0 ? <div className={`${styles.panel} ${styles.startPanel}`}>
       <GameMascot game="memory" size={140} /><h2>今天，和小艾見個面。</h2><p>每次翻開兩張卡片，找到相同的小艾。<br />全部配對，就能收集星光。</p>
@@ -84,7 +73,7 @@ export default function MemoryGame() {
       <button className={styles.primary} onClick={start}>開始翻牌 ✦</button>
     </div> : <>
       <div data-game-feedback-target="" className={styles.gameFeedbackSlot}/>
-      <div ref={memoryBoard} className={styles.memoryBoard} data-card-count={deck.length} aria-label="翻牌配對遊戲">{deck.map((card, index) => {
+      <div ref={focus.board} className={styles.memoryBoard} data-card-count={deck.length} aria-label="翻牌配對遊戲">{deck.map((card, index) => {
         const visible = open.includes(card.id) || matched.includes(card.id);
         const face = faces[card.face]; const done = matched.includes(card.id);
         return <button key={card.id} onClick={() => flip(card.id)} disabled={done || !running} className={`${styles.memoryCard} ${visible ? styles.flipped : ""} ${done ? styles.matched : ""}`} aria-label={visible ? `${face.name}${done ? "，已配對" : ""}` : `翻開第 ${index + 1} 張卡片`}>

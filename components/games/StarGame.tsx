@@ -3,6 +3,7 @@
 import GameMascot from "./GameMascot";
 import {gameNotice,gameResult} from "@/lib/games/feedback";
 import {useGameRestart} from "./useGameRestart";
+import {useGameFocus} from "./useGameFocus";
 import { useEffect, useRef, useState } from "react";
 import { updateProgress, useProgress } from "@/lib/games/progress";
 import GameShell from "./GameShell";
@@ -19,12 +20,13 @@ export default function StarGame() {
   const [reward, setReward] = useState(0);
   const modeRef = useRef(mode);
   const state = useRef<Frame>({ ...initial });
-  const field = useRef<HTMLDivElement>(null);
+  const focus=useGameFocus();
+  const field=focus.board;
   const nextId = useRef(0);
   const tickCount = useRef(0);
   const keys = useRef(new Set<string>());
   const { progress } = useProgress();
-  function changeMode(next: typeof mode) { modeRef.current = next; setMode(next); }
+  function changeMode(next: typeof mode) { modeRef.current = next; setMode(next);if(next==="playing")focus.schedule(); }
   function finish() {
     if (modeRef.current !== "playing") return;
     changeMode("over");
@@ -93,7 +95,9 @@ export default function StarGame() {
   }
   return <GameShell title="星光接接樂" eyebrow="CATCH A LITTLE LIGHT" description="接住星光，躲開烏雲。黑夜裡，你也可以發光。">
     <GameInstructions game="stars" />
+    <div ref={focus.area} className={styles.starFocus} data-game-active={mode==="playing"?"true":undefined}>
     <div className={styles.metrics}><div><b>{frame.score}</b><span>接到的星星</span></div><div><b>{Math.ceil(frame.remaining)}s</b><span>剩餘時間</span></div><div><b aria-label={`${frame.hearts} 顆愛心`}>{"♥".repeat(frame.hearts)}{"♡".repeat(3 - frame.hearts)}</b><span>溫柔能量</span></div></div>
+    {mode==="playing"&&<div data-game-feedback-target="" className={styles.gameFeedbackSlot}/>}
     <div className={styles.starField} ref={field} aria-label="接星星遊戲區，拖曳或用左右方向鍵移動小艾"
       onPointerDown={e => { if (modeRef.current === "playing") { e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); } }}
       onPointerMove={e => { if (e.pointerType === "mouse" || e.buttons) move(e.clientX); }}>
@@ -105,6 +109,6 @@ export default function StarGame() {
       </div>}
     </div>
     <div className={styles.actionRow}>{mode === "playing" && <><button className={styles.secondary} onClick={() => changeMode("paused")}>暫停</button><button className={styles.textButton} onClick={finish}>結束這次挑戰</button></>}{mode === "paused" && <button className={styles.secondary} onClick={start}>重新開始</button>}</div>
-    <p className={styles.record}>最佳紀錄 ✦ {progress.catchBest} 顆星星</p>
+    </div><p className={styles.record}>最佳紀錄 ✦ {progress.catchBest} 顆星星</p>
   </GameShell>;
 }
