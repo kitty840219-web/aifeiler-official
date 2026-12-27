@@ -9,6 +9,7 @@ import { LINKS, SITE } from "@/lib/data/site";
 import { asset } from "@/lib/basePath";
 
 const slides = [
+  { src: "/images/home/fireworks.webp", video: "/images/home/fireworks.mp4", alt: "在煙火之前" },
   { src: "/images/home/home-slide-01.webp", alt: "小艾在雨後車站迎接晨光" },
   { src: "/images/home/home-slide-02.webp", alt: "小艾沿著海岸公路欣賞夕陽" },
   { src: "/images/home/home-slide-03.webp", alt: "小艾漫步在抽象紙藝花園" },
@@ -35,31 +36,46 @@ export default function EntryGate() {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setActiveSlide((current) => (current + 1) % slides.length);
-    }, 6200);
-    return () => window.clearInterval(timer);
-  }, [pathname]);
+    }, activeSlide === 0 ? 61000 : 6200);
+    return () => window.clearTimeout(timer);
+  }, [pathname, activeSlide]);
 
   if (pathname !== "/") return null;
 
   return (
     <section
       className="fixed inset-0 z-50 overflow-hidden bg-[#5d554e] text-white"
-      style={{ backgroundImage: `url(${asset("/images/home/home-slide-01-placeholder.webp")})`, backgroundPosition: "center", backgroundSize: "cover" }}
+      style={{ backgroundImage: `url(${asset("/images/home/fireworks.webp")})`, backgroundPosition: "center", backgroundSize: "cover" }}
     >
       {slides.map((slide, index) => {
         // Only keep the current and next background in memory. Loading every
         // full-screen image at once made mobile visitors wait on a 17 MB burst.
         if (index !== activeSlide && index !== nextSlide) return null;
+        if (slide.video) {
+          if (index !== activeSlide) return null;
+          return (
+            <video
+              key={slide.src}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+              poster={asset(slide.src)}
+              src={asset(slide.video)}
+              autoPlay
+              muted
+              playsInline
+              loop
+              aria-hidden="true"
+            />
+          );
+        }
         return (
           <Image
             key={slide.src}
             src={asset(slide.src)}
             alt={slide.alt}
             fill
-            priority={index === 0}
-            loading={index === 0 ? undefined : "lazy"}
+            loading="eager"
             sizes="100vw"
             className={`object-cover object-center transition-opacity duration-700 ${
               index === activeSlide ? "opacity-100" : "opacity-0"

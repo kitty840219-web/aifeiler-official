@@ -57,3 +57,7 @@ npm run build 與 npm run dev 會從 Git 歷史產生 recentContent.json。新�
 2026-12-27〈一起來跳舞〉依作者提供的 Shorts I_2Eqmz0s9o 與 Instagram DhapmJ7k58d 獨立刊登。此 Shorts 僅供〈一起來跳舞〉使用。
 
 全文視窗由上至下置中排列 New ✦、分類框、日期、標題。New 在框外上方，過期不保留空行。
+
+### 首頁輪播
+
+首張使用《在煙火之前》滿版靜音影片，裁除原檔兩側黑邊並保留首幀作為載入與播放受限時的背景。約 61 秒後接續原七張圖片，每張 6.2 秒。
