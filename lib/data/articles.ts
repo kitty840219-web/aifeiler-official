@@ -15,6 +15,22 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "quote-sorrow-seed",
+  "title": "將昨日的悲傷縫進口袋",
+  "date": "2026-12-27",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-sorrow-seed.jpg",
+  "heroImage": "/images/articles/quote-sorrow-seed.jpg",
+  "excerpt": "願那些曾經讓你落淚的日子，終有一天，會在你心裡開出溫柔的花。",
+  "body": [
+    "願那些曾經讓你落淚的日子，\n終有一天，會在你心裡開出溫柔的花。"
+  ],
+  "link": {
+    "href": "https://www.facebook.com/1070211872788119/posts/1069942096148430",
+    "label": "前往 Facebook 原貼文 →"
+  }
+},
+{
   "id": "mv-dance-together",
   "title": "一起來跳舞",
   "date": "2026-12-27",
