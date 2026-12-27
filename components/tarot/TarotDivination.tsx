@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Star from "@/components/Star";
@@ -43,7 +43,7 @@ const TOPIC_OPTIONS = [
 
 const POSITION_LABELS = ["過去", "現在", "未來"];
 const defaultPositionLabels = (size: SpreadSize): readonly string[] => size === 5 ? RELATIONSHIP_POSITION_LABELS : size === 3 ? POSITION_LABELS : ["核心訊息"];
-const SPREAD_COUNT = 40;
+const SPREAD_SLOTS = Array.from({ length: FULL_DECK.length }, (_, slot) => slot);
 
 // deterministic seeded RNG so server-render and client hydration match
 function mulberry32(seed: number) {
@@ -448,19 +448,6 @@ export default function TarotDivination() {
       }
     : undefined;
 
-  const spread = useMemo(() => {
-    const rand = mulberry32(101);
-    return Array.from({ length: SPREAD_COUNT }, (_, i) => {
-      const mid = (SPREAD_COUNT - 1) / 2;
-      const offset = i - mid;
-      return {
-        id: i,
-        rotate: offset * 6 + (rand() - 0.5) * 2,
-        translateY: Math.abs(offset) * 6,
-      };
-    });
-  }, []);
-
   useEffect(() => {
     if (step !== "shuffle") return;
     const ticker = setInterval(() => setShuffleTick((t) => t + 1), 180);
@@ -849,55 +836,40 @@ export default function TarotDivination() {
       )}
 
       {step === "spread" && (
-        <div className="flex min-h-0 flex-1 flex-col items-center gap-1.5">
-          <p className="text-xs text-gold-light/70">
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
+          <p className="text-center text-xs text-gold-light/70">
             {spreadSize === 1
               ? "憑直覺，選一張牌"
               : `憑直覺依序選 ${spreadSize} 張牌 · 目前選第 ${Math.min(pickedSlots.length + 1, spreadSize)} 張：${
                   activePositionLabels[pickedSlots.length] ?? ""
                 }`}
           </p>
-          <p className="text-[10px] text-gold-light/40">↕ 上下滑動查看全部的牌</p>
-          <div className="relative -mx-5 -mb-5 w-[calc(100%+2.5rem)] min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-white/95 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div className="relative flex flex-col gap-[2px]">
-              <div className="pointer-events-none absolute inset-y-0 left-[32%] border-l-2 border-dotted border-gold-dark/80" />
-              <div className="pointer-events-none absolute inset-y-0 left-[68%] border-l-2 border-dotted border-gold-dark/80" />
-              {spread.map((c, i) => {
-                const pickedIndex = pickedSlots.indexOf(c.id);
+          <p className="text-center text-xs text-gold-light/70">↕ 上下滑動查看全部 {SPREAD_SLOTS.length} 張牌</p>
+          <div className="min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-2">
+            <div className="mx-auto flex flex-col items-stretch" style={{ width: "min(100%, 20rem, 42svh)" }}>
+              {SPREAD_SLOTS.map((slotId, i) => {
+                const pickedIndex = pickedSlots.indexOf(slotId);
                 const isPicked = pickedIndex !== -1;
-                const isLast = i === spread.length - 1;
-                if (isLast) {
-                  return (
-                    <button
-                      key={c.id}
-                      onClick={() => handlePickCard(c.id)}
-                      disabled={isPicked || pickedSlots.length >= spreadSize}
-                      aria-label={`選擇第 ${c.id + 1} 張牌`}
-                      className={`relative h-24 w-full shrink-0 overflow-hidden rounded-[2px] transition-opacity disabled:cursor-default ${
-                        isPicked ? "opacity-35" : ""
-                      }`}
-                    >
-                      <CardBack className="h-full w-full rounded-none border-0" />
-                      {isPicked && (
-                        <span className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-night-dark text-xs font-bold text-gold-light ring-2 ring-gold-light">
-                          {pickedIndex + 1}
-                        </span>
-                      )}
-                    </button>
-                  );
-                }
+                const isLast = i === SPREAD_SLOTS.length - 1;
                 return (
                   <button
-                    key={c.id}
-                    onClick={() => handlePickCard(c.id)}
+                    key={slotId}
+                    type="button"
+                    onClick={() => handlePickCard(slotId)}
                     disabled={isPicked || pickedSlots.length >= spreadSize}
-                    aria-label={`選擇第 ${c.id + 1} 張牌`}
-                    className={`relative h-3 w-full shrink-0 rounded-[1px] bg-[#1a35a8] transition-colors enabled:hover:bg-[#2b48c9] disabled:cursor-default ${
-                      isPicked ? "bg-gold-dark" : ""
+                    aria-label={`選擇第 ${slotId + 1} 張牌`}
+                    aria-pressed={isPicked}
+                    className={`relative block w-full shrink-0 overflow-hidden rounded-t-lg text-left shadow-[0_-2px_4px_rgba(0,0,0,0.35)] transition-opacity focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-light disabled:cursor-default ${
+                      isLast ? "rounded-b-lg" : "h-12"
                     }`}
                   >
+                    {/* Every exposed strip is the original card-back artwork at full card width.
+                        Clipping (rather than shrinking) preserves the printed pattern; the last
+                        card naturally displays its whole image at the original aspect ratio. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={asset("/images/tarot/back.webp")} alt="" loading="eager" decoding="async" className={`block h-auto w-full max-w-none ${isPicked ? "opacity-35" : ""}`} />
                     {isPicked && (
-                      <span className="absolute right-1 top-1/2 -translate-y-1/2 text-[8px] font-bold leading-none text-[#0b0f2e]">
+                      <span className="absolute right-2 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-night-dark text-xs font-bold text-gold-light ring-2 ring-gold-light">
                         {pickedIndex + 1}
                       </span>
                     )}
