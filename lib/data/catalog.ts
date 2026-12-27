@@ -1,4 +1,4 @@
-export interface CatalogItem { id: string; name: string; category: string; series: string; image: string; price: string | null; shopeeUrl: string | null; description?: string; variantName?: string; gallery?: string[]; intro?: string; features?: string[]; size?: string; material?: string; }
+export interface CatalogItem { id: string; name: string; category: string; series: string; image: string; price: string | null; shopeeUrl: string | null; description?: string; variantName?: string; variantPrice?: string; groupCover?: string; gallery?: string[]; intro?: string; features?: string[]; size?: string; material?: string; }
 export const CATALOG: CatalogItem[] = [
   {
     "id": "notebook",
@@ -98,7 +98,9 @@ export const CATALOG: CatalogItem[] = [
       "小艾原創插畫",
       "金屬鑰匙環",
       "輕巧隨身"
-    ]
+    ],
+    "groupCover": "/images/catalog/dm/key-1.webp",
+    "variantPrice": "NT$340"
   },
   {
     "id": "painting",
@@ -130,7 +132,7 @@ export const CATALOG: CatalogItem[] = [
     "category": "旅行小物",
     "series": "內在小孩",
     "image": "/images/catalog/dm/luggage-3.webp",
-    "price": "NT$1,662–1,828",
+    "price": "NT$1,612 起",
     "shopeeUrl": "https://s.shopee.tw/7pvuSCVfaT",
     "variantName": "24 吋行李箱保護套",
     "description": "24吋/28吋行李箱保護套｜內在小孩X艾飛樂202612",
@@ -151,7 +153,8 @@ export const CATALOG: CatalogItem[] = [
       "本商品為保護套，不含行李箱；選購前先確認尺寸"
     ],
     "size": "39 × 58 × 23 cm",
-    "material": "氨綸＋滌綸"
+    "material": "氨綸＋滌綸",
+    "groupCover": "/images/catalog/dm/luggage-1.webp"
   },
   {
     "id": "key-acrylic",
@@ -186,7 +189,9 @@ export const CATALOG: CatalogItem[] = [
       "單面彩印",
       "透明邊緣",
       "金屬鏈條"
-    ]
+    ],
+    "groupCover": "/images/catalog/dm/key-1.webp",
+    "variantPrice": "NT$308"
   },
   {
     "id": "bag",
@@ -219,7 +224,8 @@ export const CATALOG: CatalogItem[] = [
       "原創插畫外觀"
     ],
     "size": "23 × 26 × 14.5 cm",
-    "material": "防水尼龍、鋁箔內裡"
+    "material": "防水尼龍、鋁箔內裡",
+    "groupCover": "/images/catalog/dm/bag-1.webp"
   },
   {
     "id": "key-round-leather",
@@ -254,7 +260,9 @@ export const CATALOG: CatalogItem[] = [
       "正面全彩印刷",
       "細緻車線",
       "金屬鑰匙環"
-    ]
+    ],
+    "groupCover": "/images/catalog/dm/key-1.webp",
+    "variantPrice": "NT$340"
   },
   {
     "id": "lunch",
@@ -287,16 +295,20 @@ export const CATALOG: CatalogItem[] = [
       "側袋"
     ],
     "size": "19 × 25 × 8 cm",
-    "material": "聚酯纖維"
+    "material": "聚酯纖維",
+    "groupCover": "/images/catalog/dm/bag-1.webp"
   },
   {
     "id": "pillow",
-    "name": "16 × 24 吋長形抱枕",
+    "name": "16 x 24吋長形抱枕｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
     "image": "/images/catalog/pillow.webp",
-    "price": null,
-    "shopeeUrl": null
+    "price": "NT$898",
+    "shopeeUrl": null,
+    "description": "16 x 24吋長形抱枕｜內在小孩X艾飛樂202612",
+    "intro": "讓喜歡的角落，多一份安心。內在小孩系列長形抱枕，以小艾的原創插畫點綴沙發、房間與休息空間。",
+    "size": "16 × 24 吋"
   },
   {
     "id": "tag",
@@ -352,7 +364,9 @@ export const CATALOG: CatalogItem[] = [
       "金屬鑰匙環"
     ],
     "size": "7 × 3 × 0.3 cm",
-    "material": "木質"
+    "material": "木質",
+    "groupCover": "/images/catalog/dm/key-1.webp",
+    "variantPrice": "NT$257"
   },
   {
     "id": "tote",
@@ -385,16 +399,20 @@ export const CATALOG: CatalogItem[] = [
       "手提設計"
     ],
     "size": "30.5 × 22.7 × 12.3 cm",
-    "material": "防水尼龍、鋁箔內裡"
+    "material": "防水尼龍、鋁箔內裡",
+    "groupCover": "/images/catalog/dm/bag-1.webp"
   },
   {
     "id": "curtain",
-    "name": "47 × 31 吋門簾",
+    "name": "47x31吋門簾｜內在小孩X艾飛樂202612",
     "category": "生活居家",
     "series": "內在小孩",
     "image": "/images/catalog/curtain.webp",
-    "price": null,
-    "shopeeUrl": null
+    "price": "NT$1,120",
+    "shopeeUrl": null,
+    "description": "47x31吋門簾｜內在小孩X艾飛樂202612",
+    "intro": "讓家的入口，多一份溫柔。內在小孩系列門簾，將原創插畫帶入居家門口與空間區隔。",
+    "size": "47 × 31 吋"
   },
   {
     "id": "umbrella",
@@ -402,7 +420,7 @@ export const CATALOG: CatalogItem[] = [
     "category": "旅行小物",
     "series": "內在小孩",
     "image": "/images/catalog/dm/umbrella-4.webp",
-    "price": "NT$1,183–1,441",
+    "price": "NT$1,133 起",
     "shopeeUrl": "https://s.shopee.tw/W9JiTksXX",
     "variantName": "三摺傘",
     "description": "摺疊傘/自動開收摺疊傘｜內在小孩X艾飛樂202612",
@@ -422,7 +440,8 @@ export const CATALOG: CatalogItem[] = [
       "小艾原創插畫"
     ],
     "size": "傘面直徑 105 cm；長度 63 cm",
-    "material": "鋼製框架"
+    "material": "鋼製框架",
+    "groupCover": "/images/catalog/dm/umbrella-1.webp"
   },
   {
     "id": "cards",
@@ -479,7 +498,9 @@ export const CATALOG: CatalogItem[] = [
       "金屬鏈條"
     ],
     "size": "7 × 3 × 0.3 cm",
-    "material": "亞加力"
+    "material": "亞加力",
+    "groupCover": "/images/catalog/dm/key-1.webp",
+    "variantPrice": "NT$340"
   },
   {
     "id": "duvet",
@@ -511,7 +532,7 @@ export const CATALOG: CatalogItem[] = [
     "category": "旅行小物",
     "series": "內在小孩",
     "image": "/images/catalog/dm/luggage-4.webp",
-    "price": "NT$1,662–1,828",
+    "price": "NT$1,612 起",
     "shopeeUrl": "https://s.shopee.tw/7pvuSCVfaT",
     "variantName": "28 吋行李箱保護套",
     "description": "24吋/28吋行李箱保護套｜內在小孩X艾飛樂202612",
@@ -532,7 +553,8 @@ export const CATALOG: CatalogItem[] = [
       "本商品為保護套，不含行李箱；選購前先確認尺寸"
     ],
     "size": "47 × 65 × 26 cm",
-    "material": "氨綸＋滌綸"
+    "material": "氨綸＋滌綸",
+    "groupCover": "/images/catalog/dm/luggage-1.webp"
   },
   {
     "id": "passport",
@@ -564,7 +586,7 @@ export const CATALOG: CatalogItem[] = [
     "category": "旅行小物",
     "series": "內在小孩",
     "image": "/images/catalog/dm/umbrella-5.webp",
-    "price": "NT$1,183–1,441",
+    "price": "NT$1,133 起",
     "shopeeUrl": "https://s.shopee.tw/W9JiTksXX",
     "variantName": "自動開收摺疊傘",
     "description": "摺疊傘/自動開收摺疊傘｜內在小孩X艾飛樂202612",
@@ -584,7 +606,20 @@ export const CATALOG: CatalogItem[] = [
       "小艾原創插畫"
     ],
     "size": "傘面直徑 105 cm；長度 54.5 cm",
-    "material": "鋼製框架"
+    "material": "鋼製框架",
+    "groupCover": "/images/catalog/dm/umbrella-1.webp"
   }
 ];
 export const CATALOG_CATEGORIES = ["全部","生活居家","隨身配件","文具紙品","袋包系列","旅行小物","牌卡桌遊","數位貼圖"];
+
+export function catalogGroupKey(item: CatalogItem) {
+  return item.variantName && item.shopeeUrl ? item.shopeeUrl : item.id;
+}
+export function groupCatalog(items: CatalogItem[]) {
+  const seen = new Set<string>();
+  return items.filter(item => {
+    const group = catalogGroupKey(item);
+    if (seen.has(group)) return false;
+    seen.add(group); return true;
+  });
+}

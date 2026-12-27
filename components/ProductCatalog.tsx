@@ -3,17 +3,19 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { asset } from "@/lib/basePath";
-import { CATALOG, CATALOG_CATEGORIES, type CatalogItem } from "@/lib/data/catalog";
+import { CATALOG, CATALOG_CATEGORIES, catalogGroupKey, groupCatalog, type CatalogItem } from "@/lib/data/catalog";
 export function CatalogCard({item}: {item: CatalogItem}) {
+  const variants=CATALOG.filter(i=>catalogGroupKey(i)===catalogGroupKey(item));
+  const cover=item.groupCover || item.image;
   return <Link href={`/works/catalog/${item.id}/`} className="overflow-hidden rounded-[18px] border border-[#d9c6a1] bg-[#fffdf8] text-left text-[#3a3564] shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#a97c30]">
-    <div className="relative aspect-square overflow-hidden bg-[#eeeae4]"><Image src={item.image.startsWith("https://") ? item.image : asset(item.image)} alt={item.variantName || item.name} fill sizes="(min-width: 900px) 25vw, 50vw" className="object-contain"/><span className="absolute left-2 top-2 rounded-full bg-[#fffaf2]/95 px-2 py-1 text-[10px] font-bold">{item.category}</span></div>
-    <div className="p-3"><p className="text-[11px] font-bold text-[#a97c30]">{item.series}</p>{item.variantName && <p className="mt-1 text-xs font-semibold">{item.variantName}</p>}<h3 className="mt-1 font-serif text-sm font-bold leading-relaxed">{item.name}</h3>{item.price && <p className="mt-2 text-base font-bold text-[#a97c30]">{item.price}</p>}<p className="mt-2 text-xs font-bold text-[#a97c30]">查看商品</p></div>
+    <div className="relative aspect-square overflow-hidden bg-[#eeeae4]"><Image src={cover.startsWith("https://") ? cover : asset(cover)} alt={item.name} fill sizes="(min-width: 900px) 25vw, 50vw" className="object-contain"/><span className="absolute left-2 top-2 rounded-full bg-[#fffaf2]/95 px-2 py-1 text-[10px] font-bold">{item.category}</span></div>
+    <div className="p-3"><p className="text-[11px] font-bold text-[#a97c30]">{item.series}</p>{variants.length>1 && <p className="mt-1 text-xs font-semibold">{variants.length} 種款式可選</p>}<h3 className="mt-1 font-serif text-sm font-bold leading-relaxed">{item.name}</h3>{item.price && <p className="mt-2 text-base font-bold text-[#a97c30]">{item.price}</p>}<p className="mt-2 text-xs font-bold text-[#a97c30]">查看商品</p></div>
   </Link>;
 }
 export default function ProductCatalog() {
  const [category,setCategory] = useState("全部");
  const [query,setQuery] = useState("");
- const items=CATALOG.filter(i=>(category==="全部" || i.category===category) && (!query.trim() || [i.name,i.variantName,i.category,i.series].join(" ").includes(query.trim())));
+ const items=groupCatalog(CATALOG.filter(i=>(category==="全部" || i.category===category) && (!query.trim() || [i.name,i.variantName,i.category,i.series].join(" ").includes(query.trim()))));
  return <section className="mx-auto max-w-5xl text-[#3a3564]">
   <p className="text-xs font-bold tracking-[.23em] text-[#a97c30]">EXPLORE</p><h2 className="mb-3 mt-1 font-serif text-xl font-bold">依商品分類瀏覽</h2>
   <div className="flex items-center gap-2.5">
