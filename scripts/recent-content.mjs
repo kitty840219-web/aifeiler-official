@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { relevant, taipeiDate } from './generate-maintenance-articles.mjs';
 
 const sections = {
+  '/website-collaboration': /^(app\/website-collaboration\/|public\/images\/website-collaboration\/)/,
   '/story': /^(app\/(story|about|portfolio)\/|lib\/data\/(story|book|portfolioManifest)\.|components\/(About|StoryReader))/,
   '/works/catalog': /^(app\/works\/catalog\/|components\/(?:Product(?:Catalog|Detail)|CatalogPageContent)\.|lib\/data\/catalog\.|public\/images\/catalog\/)/,
   '/shop': /^(app\/(shop|daily-quote)\/|lib\/(quotes\/|data\/quotes\.))/,
