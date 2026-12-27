@@ -26,5 +26,8 @@ export function useGameFocus(shrink=true){
    window.addEventListener("resize",resize);window.visualViewport?.addEventListener("resize",resize);
    return()=>{if(frame.current!==null)window.cancelAnimationFrame(frame.current);window.removeEventListener("resize",resize);window.visualViewport?.removeEventListener("resize",resize);};
  },[schedule]);
- return {area,board,schedule};
+ const setArea=useCallback((node:HTMLDivElement|null)=>{area.current=node;},[]);
+ const setBoard=useCallback((node:HTMLDivElement|null)=>{board.current=node;},[]);
+ const getBoard=useCallback(()=>board.current,[]);
+ return {setArea,setBoard,getBoard,schedule};
 }
