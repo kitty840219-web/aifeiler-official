@@ -462,3 +462,18 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
 }
 .article-case-tag .new-badge { top: -13px; }
 .article-dialog-meta .new-badge { margin: 0; }
+
+/* On a narrow/mobile canvas, collapse the social rail so it cannot cover copy. */
+.floating-social-toggle { display: none; }
+html[data-view-mode="mobile"] .floating-social-rail {
+  top: auto; right: max(.5rem, calc((100vw - 430px) / 2 + .5rem));
+  bottom: calc(5.8rem + env(safe-area-inset-bottom)); transform: none;
+  background: rgb(var(--color-night-dark)); border-color: rgb(var(--color-gold) / .45);
+  opacity: 1; padding: .25rem; gap: .25rem;
+}
+html[data-view-mode="mobile"] .floating-social-toggle {
+  display: flex; min-width: 2.75rem; min-height: 2.75rem; align-items: center; justify-content: center;
+  border-radius: 999px; background: rgb(var(--color-gold)); color: rgb(var(--color-night-dark));
+  font-size: .75rem; font-weight: 700;
+}
+html[data-view-mode="mobile"] .floating-social-rail[data-open="false"] .floating-social-items { display: none; }

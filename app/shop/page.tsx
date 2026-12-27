@@ -39,6 +39,24 @@ export default function ShopPage() {
         </div>
       </section>
 
+      <section id="winter-collection" className="site-section scroll-mt-24 px-4 pb-6 pt-2 sm:px-6" aria-labelledby="winter-title">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-[1.75rem] border border-gold/30 bg-night-light/20 shadow-card">
+          <Image src={asset("/images/shop/2026-winter-preorder.webp")} width={2200} height={879} alt="艾飛樂語錄限時限定預購新品，2026 年 12 月 31 日至 2027 年 2 月 28 日" className="h-auto w-full" sizes="(min-width: 1024px) 1024px, 100vw" />
+          <div className="p-5 sm:p-8">
+            <p className="text-xs font-bold tracking-[0.2em] text-gold-light">NEW COLLECTION · 限時預購企劃</p>
+            <h2 id="winter-title" className="mt-2 font-serif text-2xl font-bold text-paper">把插畫帶進生活</h2>
+            <p className="mt-3 text-sm leading-relaxed text-paper/80">預購檔期：2026/12/31 至 2027/02/28。從日常小物到旅遊配件，探索艾飛樂的插畫周邊。實際款式、售價與訂購方式請以官方確認為準。</p>
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="商品系列">
+              {["行李箱", "抱枕", "筆記本", "包包", "鑰匙圈", "畫框"].map(label => <span key={label} className="rounded-full border border-gold/30 bg-night-dark px-3 py-1.5 text-sm font-medium text-paper">{label}</span>)}
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={LINKS.lineOA} target="_blank" rel="noopener noreferrer" className="rounded-full bg-gold px-5 py-3 text-sm font-bold text-night-dark">LINE 詢問新品 ↗</a>
+              <a href={LINKS.kusdom} target="_blank" rel="noopener noreferrer" className="rounded-full border border-gold/50 px-5 py-3 text-sm font-bold text-paper">瀏覽周邊商店 ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Phone cases promo */}
       <section className="site-section relative overflow-hidden bg-night-dark px-4 pb-6 pt-6 sm:px-6">
         <div className="relative mx-auto max-w-3xl">
