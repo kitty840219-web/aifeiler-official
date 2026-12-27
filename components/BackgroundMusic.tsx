@@ -57,7 +57,6 @@ function BackgroundMusicInner() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const playerRef = useRef<YTPlayer | null>(null);
   const mountRef = useRef<HTMLDivElement>(null);
-  const startedRef = useRef(false);
   const volumeRef = useRef(DEFAULT_VOLUME);
 
   useEffect(() => {
@@ -142,25 +141,6 @@ function BackgroundMusicInner() {
       }
     }
 
-    function startOnFirstInteraction() {
-      if (startedRef.current) return;
-      startedRef.current = true;
-      setPlaying(true);
-      playerRef.current?.playVideo();
-      document.removeEventListener("click", startOnFirstInteraction);
-      document.removeEventListener("touchstart", startOnFirstInteraction);
-      document.removeEventListener("keydown", startOnFirstInteraction);
-    }
-
-    document.addEventListener("click", startOnFirstInteraction);
-    document.addEventListener("touchstart", startOnFirstInteraction);
-    document.addEventListener("keydown", startOnFirstInteraction);
-
-    return () => {
-      document.removeEventListener("click", startOnFirstInteraction);
-      document.removeEventListener("touchstart", startOnFirstInteraction);
-      document.removeEventListener("keydown", startOnFirstInteraction);
-    };
   }, [embedded]);
 
   if (embedded) return null;
@@ -182,31 +162,19 @@ function BackgroundMusicInner() {
     player.setShuffle(false);
     player.setLoop(true);
     player.playVideoAt(index);
-    startedRef.current = true;
     setPlaying(true);
     setCurrentIndex(index);
+    setShowMv(false);
     setShowPlaylist(false);
   }
 
   function handleWatchTrack(index: number) {
     const player = playerRef.current;
     player?.pauseVideo();
-    startedRef.current = true;
     setPlaying(false);
     setCurrentIndex(index);
     setShowPlaylist(true);
     setShowMv(true);
-  }
-
-  function handleCloseMv() {
-    setShowMv(false);
-    const player = playerRef.current;
-    if (!player) return;
-    player.setShuffle(false);
-    player.setLoop(true);
-    player.playVideoAt(currentIndex);
-    startedRef.current = true;
-    setPlaying(true);
   }
 
   return (
@@ -219,7 +187,7 @@ function BackgroundMusicInner() {
             <span className="text-xs font-semibold text-gold-light">播放清單</span>
             <button
               type="button"
-              onClick={() => setShowPlaylist(false)}
+              onClick={() => { setShowMv(false); setShowPlaylist(false); }}
               aria-label="關閉播放清單"
               className="flex h-6 w-6 items-center justify-center rounded-full text-paper/60 hover:text-paper"
             >
@@ -259,7 +227,7 @@ function BackgroundMusicInner() {
                       <div className="mt-3 overflow-hidden rounded-xl border border-gold/30 bg-black">
                         <div className="flex items-center justify-between bg-night-light px-3 py-2">
                           <span className="truncate pr-2 text-xs font-semibold text-paper">正在播放 MV</span>
-                          <button type="button" onClick={handleCloseMv} className="shrink-0 rounded-full border border-gold/40 px-2.5 py-1 text-[10px] font-bold text-gold-light" aria-label="收起 MV 並繼續播放音樂">收起 MV ×</button>
+                          <button type="button" onClick={() => setShowMv(false)} className="shrink-0 rounded-full border border-gold/40 px-2.5 py-1 text-[10px] font-bold text-gold-light" aria-label="收起 MV">收起 MV ×</button>
                         </div>
                         <div className="aspect-video w-full">
                           <iframe
@@ -300,6 +268,7 @@ function BackgroundMusicInner() {
       <button
         type="button"
         onClick={() => {
+          setShowMv(false);
           setShowPlaylist((v) => !v);
           setShowVolume(false);
         }}
@@ -323,6 +292,7 @@ function BackgroundMusicInner() {
           type="button"
           onClick={() => {
             setShowVolume((v) => !v);
+            setShowMv(false);
             setShowPlaylist(false);
           }}
           aria-label={showVolume ? "關閉音量調整" : "調整音量"}
@@ -340,13 +310,12 @@ function BackgroundMusicInner() {
         <button
           type="button"
           onClick={() => {
-            startedRef.current = true;
-            setPlaying((p) => {
-              const next = !p;
-              if (next) playerRef.current?.playVideo();
-              else playerRef.current?.pauseVideo();
-              return next;
-            });
+            const player = playerRef.current;
+            if (!player) return;
+            setShowMv(false);
+            if (playing) player.pauseVideo();
+            else player.playVideo();
+            setPlaying(!playing);
           }}
           aria-label={playing ? "關閉背景音樂" : "播放背景音樂"}
           className="flex h-9 w-9 items-center justify-center rounded-r-full transition hover:bg-night-light"
