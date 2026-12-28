@@ -94,12 +94,24 @@ function animateRolePreview(wrapper,id,level){
  return stop
 }
 
+function createShowcaseEffects(panel){
+ const layer=document.createElement('div');layer.className='family-showcase-effects';layer.setAttribute('aria-hidden','true');
+ layer.innerHTML=`<svg class="family-showcase-light" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+ <defs><radialGradient id="fs-light"><stop offset="0" stop-color="#fff6b8" stop-opacity=".92"/><stop offset=".45" stop-color="#fccb5f" stop-opacity=".48"/><stop offset="1" stop-color="#efb75f" stop-opacity="0"/></radialGradient><clipPath id="fs-water"><path d="M 706 309 L 768 307 L 759 318 L 737 330 L 724 349 L 699 353 L 672 357 L 658 350 L 683 333 L 689 321 Z M 667 372 L 734 367 L 715 382 L 698 407 L 659 427 L 623 433 L 612 421 L 638 408 L 649 386 Z"/></clipPath></defs>
+ <g clip-path="url(#fs-water)" fill="none" stroke="#d8f1ec" stroke-width="3.5" stroke-linecap="round" stroke-opacity=".38" stroke-dasharray="8 18" class="fs-water"><path d="M728 298 L708 326 L696 349 L672 362 M755 300 L736 324 L723 347 M691 363 L671 387 L660 404 L630 439 M727 363 L703 395 L673 423"/></g>
+ <g fill="url(#fs-light)"><ellipse class="fs-lantern" cx="70" cy="381" rx="29" ry="17"/><ellipse class="fs-lantern fs-lantern2" cx="394" cy="446" rx="28" ry="17"/></g></svg>`;
+ for(const [i,[id,x,y,w]] of [['leaf_gold',.10,.14,.035],['leaf_red',.85,.16,.031]].entries()){
+  const im=document.createElement('img');im.className='family-showcase-leaf family-showcase-leaf-'+i;im.alt='';im.draggable=false;im.src=new URL('roles/fuji/'+id+'.webp',import.meta.url).href;im.style.left=(x*100)+'%';im.style.top=(y*100)+'%';im.style.width=(w*100)+'%';layer.append(im);
+ }panel.prepend(layer)
+}
+
 export function createRoleSelector({game,level,selected,onConfirm,onBack}){
   let choice=valid(selected)?selected:'xiaoai', timer=0, restart=false, busy=false;
   const root=document.createElement('section');root.className='family-role-overlay';root.dataset.roleMenu='';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','森林冒險角色選擇');root.hidden=true;root.style.backgroundImage='url("'+background+'")';
-  root.innerHTML='<div class="family-welcome" hidden><p class="family-brand">艾飛樂 Aifeiler</p><div class="family-welcome-copy"><h1>歡迎來到艾飛樂的<br><strong>森林冒險</strong></h1><p>和家人一起踏上旅程</p></div><div class="family-welcome-image" aria-hidden="true"></div><button class="family-skip" type="button">跳過開場</button></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>你要選誰呢？</h1><p class="family-sub">點選你的冒險夥伴</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">開始冒險</button></div></div>';
+  root.innerHTML='<div class="family-welcome" hidden><p class="family-brand">艾飛樂 Aifeiler</p><div class="family-welcome-copy"><h1>歡迎來到艾飛樂的<br><strong>森林冒險</strong></h1><p>和家人一起踏上旅程</p></div><div class="family-welcome-image" aria-hidden="true"></div><button class="family-skip" type="button">跳過開場</button></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">開始冒險</button></div></div>';
   createFujiScenery(root);game.append(root);
   const $=s=>root.querySelector(s),welcome=$('.family-welcome'),panel=$('.family-panel'),grid=$('.family-grid'),preview=$('.family-preview'),picked=$('.family-picked'),error=$('.family-error'),start=$('.family-start');
+  createShowcaseEffects(panel);
   const images=(wrapper,id,poses=['front','wave','turn'])=>{for(const pose of poses){const i=new Image();i.className='family-pose family-pose-'+pose;i.alt='';i.decoding='async';i.draggable=false;i.src=asset(id,pose+'.webp');wrapper.append(i)}};
   images($('.family-welcome-image'),'xiaoai');
   const cards=new Map();

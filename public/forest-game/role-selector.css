@@ -70,3 +70,32 @@
 .family-grid{position:absolute;left:4.9%;right:4.9%;top:71.9%;width:auto;gap:1.34cqw;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.family-role-card{height:12.65cqw;min-width:0;border-radius:2.2cqw;padding:.5cqw .45cqw .5cqw;background:#fff5dff2;border:1px solid #d0b584;justify-content:center}.family-thumb{height:8.1cqw}.family-role-name{font-size:2.95cqw;line-height:1.05;font-weight:800}.family-role-card.family-selected{background:#fff4d9;border:2px solid #b48648;box-shadow:none}
 .family-actions{position:absolute;left:30%;right:30%;top:95.3%;width:auto;margin:0;display:block}.family-start{display:block;width:100%;height:7.2cqw;min-height:0;padding:0;background:#43634a;border:0;border-radius:6cqw;color:#fff8de;font-size:3.9cqw;line-height:1.15;box-shadow:none}.family-back{position:absolute;right:110%;top:0;height:7.2cqw;min-height:0;width:19cqw;font-size:2.7cqw;background:#fff2d9ee;border:1px solid #c4a168;border-radius:4.2cqw;padding:0;white-space:nowrap}.family-error{position:absolute;top:63%;left:5%;right:5%;background:#fff0d8;border:1px solid #bc6c5d;padding:1.4cqw;border-radius:2cqw;color:#85372d;z-index:3}
 @media(prefers-reduced-motion:reduce){.family-fuji-part{animation:none!important;will-change:auto}}
+
+/* Approved dimensional showcase (selection only). The earlier animated Fuji welcome remains unchanged. */
+.family-panel{background-image:url("roles/showcase.webp");background-repeat:no-repeat;background-position:center;background-size:100% 100%;isolation:isolate}
+.family-showcase-effects{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.family-showcase-light{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
+.fs-water{animation:showcaseWater 1.7s linear infinite}.fs-lantern{animation:showcaseLamp 3.8s ease-in-out infinite}.fs-lantern2{animation-delay:-1.7s}
+@keyframes showcaseWater{from{stroke-dashoffset:0}to{stroke-dashoffset:-52}}@keyframes showcaseLamp{0%,100%{opacity:.25}35%{opacity:.65}60%{opacity:.4}}
+.family-showcase-leaf{position:absolute;height:auto;opacity:.8;animation:showcaseLeaf 8s ease-in-out infinite;pointer-events:none}
+.family-showcase-leaf-1{animation-delay:-3.2s}
+@keyframes showcaseLeaf{0%{opacity:0;transform:translate(0,0) rotate(-15deg)}16%{opacity:.8}55%{transform:translate(2cqw,8cqw) rotate(20deg)}90%,100%{opacity:0;transform:translate(-3cqw,13cqw) rotate(62deg)}}
+.family-panel header{z-index:2;top:2.4%;left:3%;right:3%;width:auto;padding:0;margin:0;border:0;background:none;color:#fff6dc;box-shadow:none;display:grid;place-items:center;text-shadow:0 2px #97523d,1px 0 #97523d,-1px 0 #97523d}
+.family-panel header h1{font:800 6.05cqw/1.2 "Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;color:#fff6dc;white-space:nowrap;letter-spacing:.015em}
+.family-panel .family-kicker{display:none}
+.family-panel .family-sub{display:block;color:#fff6dc;font-size:2.87cqw;line-height:1.2;font-weight:600;margin:1.3cqw 0 0;text-shadow:0 1px #9a6849}
+.family-preview{position:absolute;z-index:1;width:95.22cqw;height:95.22cqw;left:50%;top:62.44%;transform:translate(-50%,-90.625%);background:none;border:0;margin:0;filter:none;pointer-events:none}
+.family-preview::before{content:"";position:absolute;left:37.2%;right:37.2%;top:89.2%;height:3.7%;border-radius:50%;background:#2a2b1d52;filter:blur(.75cqw)}
+.family-motion-still,.family-motion-canvas{filter:drop-shadow(0 .23cqw .28cqw #382f2926)}
+.family-picked{z-index:2;top:63.22%;left:34.1%;right:34.1%;height:7.86cqw;display:grid;place-items:center;padding:0;margin:0;background:#fff0ce;color:#203e3b;border:2px solid #c3984b;border-radius:4cqw;font-size:4.7cqw;line-height:1.1;font-weight:800}
+.family-grid{z-index:2;left:6.8%;right:6.8%;top:68.96%;gap:.96cqw}
+.family-role-card{height:12.22cqw;padding:.22cqw .35cqw .35cqw;border:1px solid #71937f;border-radius:2cqw;background:#f9efd5;justify-content:center;box-shadow:none}
+.family-role-card.family-selected{background:#f9efd5;border:2px solid #e5b85c;box-shadow:0 0 .4cqw #e5b85c}
+.family-thumb{height:8.3cqw;overflow:hidden;position:relative;width:100%;min-height:0}
+.family-thumb .family-pose{inset:auto;left:50%;top:-2.65cqw;width:21.25cqw;height:21.25cqw;max-width:none;transform:translateX(-50%);object-fit:contain;animation:none!important}
+.family-role-name{font-size:2.88cqw;line-height:1.12;font-weight:800;color:#203e3b;white-space:nowrap}
+.family-actions{z-index:2;left:26.8%;right:26.8%;top:91.99%;margin:0}
+.family-start{height:8.7cqw;min-height:0;width:100%;border:2px solid #e2bd70;border-radius:5cqw;background:#526a37;color:#fff6dc;font-size:4.2cqw;font-weight:800;line-height:1;box-shadow:none;padding:0}
+.family-back{top:.65cqw;left:-22.5cqw;right:auto;width:19.8cqw;height:7.3cqw;font-size:2.75cqw;background:#fff0ce;border:1px solid #c3984b;color:#203e3b}
+.family-error{z-index:4;top:55%;left:10%;right:10%}
+@media(prefers-reduced-motion:reduce){.family-showcase-effects *{animation:none!important}}
