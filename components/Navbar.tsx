@@ -55,7 +55,7 @@ function NavbarInner() {
       <div key="playground" className="shrink-0">
         <div className="flex items-stretch gap-1">
           <Link href={playground.href} onClick={chooseLink} aria-current={isActive(playground) ? "page" : undefined} className={`${rowClass(isActive(playground))} min-w-0 flex-1 leading-relaxed`}>{playground.label}<NewBadge href={playground.href} /></Link>
-          <button type="button" aria-label={playgroundOpen ? "收合星光遊樂園遊戲分類" : "展開星光遊樂園遊戲分類"} aria-expanded={playgroundOpen} aria-controls="menu-playground" onClick={() => { setPlaygroundOpen(!playgroundOpen); setGameGroup(null); }} className="shrink-0 rounded-lg px-3 text-paper/80 hover:bg-paper/10">{chevron(playgroundOpen)}</button>
+          <button type="button" aria-label={playgroundOpen ? "收合森林冒險遊戲分類" : "展開森林冒險遊戲分類"} aria-expanded={playgroundOpen} aria-controls="menu-playground" onClick={() => { setPlaygroundOpen(!playgroundOpen); setGameGroup(null); }} className="shrink-0 rounded-lg px-3 text-paper/80 hover:bg-paper/10">{chevron(playgroundOpen)}</button>
         </div>
         {playgroundOpen && (
           <div id="menu-playground" className="ml-3 mt-1 flex flex-col gap-1 border-l border-paper/20 pl-3">
