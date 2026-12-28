@@ -17,6 +17,7 @@ const VOLUME_KEY = "aifeiler.music.volume.v2";
 type YTPlayer = {
   playVideo: () => void;
   pauseVideo: () => void;
+  destroy?: () => void;
   setVolume: (v: number) => void;
   setShuffle: (shuffle: boolean) => void;
   setLoop: (loop: boolean) => void;
@@ -101,8 +102,9 @@ function BackgroundMusicInner() {
   useEffect(() => {
     if (embedded) return;
 
+    let disposed = false;
     function createPlayer() {
-      if (playerRef.current || !mountRef.current || !window.YT) return;
+      if (disposed || playerRef.current || !mountRef.current || !window.YT) return;
       playerRef.current = new window.YT.Player(mountRef.current, {
         videoId: PLAYLIST_IDS[0],
         playerVars: {
@@ -140,6 +142,11 @@ function BackgroundMusicInner() {
         document.body.appendChild(tag);
       }
     }
+    return () => {
+      disposed = true;
+      try { playerRef.current?.pauseVideo(); playerRef.current?.destroy?.(); } catch { /* player may be unloading */ }
+      playerRef.current = null;
+    };
 
   }, [embedded]);
 

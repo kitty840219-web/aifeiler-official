@@ -1,6 +1,18 @@
-// Quiet original event sound design. The former synthesized background loop is intentionally disabled.
+// Original user-supplied score: single persistent player + quiet event effects, no voiced character sounds.
 export class ForestAudio {
- constructor(){this.ctx=null;this.enabled=true;this.bus=null;this.voices=new Set();this.lastEffect=new Map();}
+ constructor(){this.ctx=null;this.bus=null;this.voices=new Set();this.lastEffect=new Map();this.music=this.musicPlayer();this.enabled=this.music?.dataset.forestEnabled!=='0';}
+ musicPlayer(){
+  let shared=null;try{if(window.parent!==window)shared=window.parent.document.getElementById('forest-adventure-music')}catch{}
+  if(shared)return shared;
+  const existing=document.getElementById('forest-adventure-standalone-music');if(existing)return existing;
+  const track=document.createElement('audio');track.id='forest-adventure-standalone-music';track.src=new URL('roles/music/before-fireworks-soft.m4a',import.meta.url).href;track.loop=true;track.preload='metadata';track.volume=.65;track.setAttribute('aria-hidden','true');document.body.append(track);
+  let resumeAt=0;try{track.dataset.forestEnabled=sessionStorage.getItem('forest.music.enabled')||'1';resumeAt=Number(sessionStorage.getItem('forest.music.time'))||0}catch{}
+  track.addEventListener('loadedmetadata',()=>{if(resumeAt>0&&Number.isFinite(track.duration))track.currentTime=resumeAt%track.duration},{once:true});
+  window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('forest.music.time',String(track.currentTime));sessionStorage.setItem('forest.music.enabled',track.dataset.forestEnabled||'1')}catch{}track.pause()});
+  return track
+ }
+ playMusic(){if(!this.enabled||!this.music)return;this.music.dataset.forestEnabled='1';this.music.loop=true;this.music.volume=.65;if(this.music.paused)this.music.play().catch(()=>{})}
+ pauseMusic(){if(this.music)this.music.pause()}
  unlock(){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.bus=this.ctx.createGain();this.bus.gain.value=this.enabled?.42:0;this.bus.connect(this.ctx.destination);}if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});}catch{}}
  oscillator(from,to,at,duration,volume=.08,type='triangle',formant=0){
   if(!this.ctx||!this.bus||!this.enabled)return;
@@ -9,9 +21,9 @@ export class ForestAudio {
   g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(volume,at+.014);g.gain.exponentialRampToValueAtTime(.001,at+Math.max(.03,duration));this.voices.add(o);o.onended=()=>{this.voices.delete(o);try{o.disconnect();g.disconnect()}catch{}};o.start(at);o.stop(at+duration+.015);
  }
  note(midi,at,duration,volume=.07,type='sine'){const hz=440*Math.pow(2,(midi-69)/12);this.oscillator(hz,hz,at,duration,volume,type)}
- start(){this.unlock();/* Intentionally no background composition or timer. */}
+ start(){this.unlock();this.playMusic();}
  stop(){for(const o of this.voices){try{o.stop();}catch{}}this.voices.clear()}
- toggle(){this.enabled=!this.enabled;if(this.bus)this.bus.gain.value=this.enabled?.42:0;if(!this.enabled)this.stop();return this.enabled}
+ toggle(){this.enabled=!this.enabled;if(this.bus)this.bus.gain.value=this.enabled?.42:0;if(this.music)this.music.dataset.forestEnabled=this.enabled?'1':'0';if(!this.enabled){this.stop();this.pauseMusic()}else this.playMusic();return this.enabled}
  effect(kind){this.unlock();if(!this.ctx||!this.enabled)return;const now=this.ctx.currentTime;if(now-(this.lastEffect.get(kind)??-100)<({jump:.11,land:.13,falling:.5,hurt:.45,bounce:.16}[kind]||.055))return;this.lastEffect.set(kind,now);const t=now+.012;
   // Original short non-verbal chirps: small, soft exclamatory sounds rather than continuous music.
   if(kind==='jump'){this.oscillator(330,415,t,.075,.045,'triangle');return}

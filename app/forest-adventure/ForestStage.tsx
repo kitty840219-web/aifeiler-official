@@ -1,14 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/basePath";
 
 export default function ForestStage({ src }: { src: string }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const musicRef = useRef<HTMLAudioElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const nativeActive = useRef(false);
   const [expanded, setExpanded] = useState(false);
 
+  useEffect(() => {
+    const music = musicRef.current;
+    if (!music) return;
+    music.volume = 0.65;
+    const leave = () => music.pause();
+    window.addEventListener("pagehide", leave);
+    return () => { window.removeEventListener("pagehide", leave); leave(); };
+  }, []);
   const exit = useCallback(async () => {
     if (document.fullscreenElement === stageRef.current) {
       try {
@@ -86,7 +96,8 @@ export default function ForestStage({ src }: { src: string }) {
 
   return (
     <div ref={stageRef} className="forest-stage" data-expanded={expanded}>
-      <iframe ref={iframeRef} title="小艾的森林冒險・兩個關卡" src={src} allowFullScreen />
+      <audio ref={musicRef} id="forest-adventure-music" src={asset("/forest-game/roles/music/before-fireworks-soft.m4a")} preload="metadata" loop aria-hidden="true" />
+      <iframe ref={iframeRef} title="小艾的森林冒險・兩個關卡" src={src} allow="autoplay" allowFullScreen />
       <div className="forest-stage-toolbar">
         <button
           ref={buttonRef}

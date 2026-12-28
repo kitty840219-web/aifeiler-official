@@ -104,7 +104,7 @@ function NavbarInner() {
             <span className="h-5 w-px bg-gold/20" aria-hidden />
             <ThemeToggle />
             <span className="h-5 w-px bg-gold/20" aria-hidden />
-            <BackgroundMusic />
+            {path !== "/forest-adventure" && <BackgroundMusic />}
           </div>
           <button
             aria-label={open ? "關閉選單" : "開啟選單"}

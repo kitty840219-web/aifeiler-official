@@ -305,3 +305,5 @@
 .welcome-cheer,.welcome-cheer:last-child{font-family:AifeilerHandwriting,"Noto Sans TC",sans-serif;font-weight:700;font-size:3.5cqw;-webkit-text-stroke:0;letter-spacing:.015em;line-height:1.12;animation-duration:24s;transform:translate(-50%,0)}
 @keyframes welcomeCheer{0%,100%{opacity:0;translate:0 .2cqw}2%,6%{opacity:1;translate:0 -.25cqw}9%,98%{opacity:0;translate:0 -1.2cqw}}
 @media(prefers-reduced-motion:reduce){.family-welcome-showcase.family-enter,.family-welcome-showcase.family-enter .family-household-title,.family-welcome-showcase.family-enter .family-skip{animation:none!important;opacity:1;scale:1;translate:none}}
+
+.family-household-title h1 strong{line-height:1.04;font-size:7.25cqw;letter-spacing:.02em}
