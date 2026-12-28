@@ -1,0 +1,48 @@
+/* Paper-cut forest menu is separate from the playable canvas. */
+.family-role-overlay{position:absolute;inset:0;z-index:8;overflow:hidden;background-color:#183f49;background-position:center;background-size:cover;display:grid;place-items:center;padding:3.4cqw;touch-action:manipulation;color:#193f40;text-align:center}
+.family-role-overlay[hidden],.family-role-overlay [hidden]{display:none!important}
+.family-role-overlay button{font-family:inherit;touch-action:manipulation}
+.family-welcome{width:100%;height:100%;position:relative;display:grid;grid-template-rows:auto 1fr auto;align-items:start;justify-items:center;padding:4.4cqw 2cqw 6cqw}
+.family-brand{font:bold 5.7cqw/1.25 system-ui;color:#193f40;background:#fff0d7e8;border-radius:30px;padding:3cqw 8cqw;margin:0;letter-spacing:.02em}
+.family-welcome-copy{position:absolute;top:21cqw;left:8cqw;right:8cqw;padding:7cqw 3cqw 6cqw;background:#fff0d9ef;border:1px solid #c2985b;border-radius:5cqw;box-shadow:0 6px 22px #183e4b38;animation:family-copy 3.3s ease both}
+.family-welcome-copy h1{font-size:8.3cqw;line-height:1.47;font-weight:800;letter-spacing:.035em;margin:0}.family-welcome-copy h1 strong{color:#516d45;font-weight:900}
+.family-welcome-copy p{font-size:3.9cqw;margin:3.2cqw 0 0;color:#715e48}
+.family-welcome-image{position:absolute;bottom:13cqw;left:14cqw;right:14cqw;height:64cqw;filter:drop-shadow(0 5px 5px #173e4d6b)}
+.family-skip{position:absolute;bottom:2.3cqw;right:3.2cqw;min-height:36px;padding:1cqw 3cqw;background:#254c4be8;border:1px solid #d8c09a99;border-radius:9px;color:#fff4dc;font-size:3.1cqw}
+@keyframes family-copy{0%{opacity:0;transform:translateY(3cqw)}16%,72%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-2cqw)}}
+.family-panel{width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:3.4cqw 3cqw 3.3cqw;background:#f7ead1f5;border:1.3px solid #c79958;border-radius:5cqw;box-shadow:0 4px 18px #173e4d5c,0 0 0 .5cqw #f1d9b779}
+.family-panel header{width:100%;flex:none;margin:0 0 1.8cqw}.family-kicker{font:600 2.45cqw/1.3 system-ui;letter-spacing:.16em;color:#927347;margin:0 0 .8cqw}
+.family-panel h1{font-size:7.4cqw;line-height:1.2;font-weight:800;margin:0;color:#193f40;letter-spacing:.025em}
+.family-sub{font-size:3.4cqw;color:#74654e;margin:1cqw 0 0}
+.family-grid{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.8cqw;flex:none}
+.family-role-card{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;height:26.1cqw;grid-column:span 2;padding:.5cqw .75cqw 1cqw;border:1px solid #d4b685;border-radius:3cqw;background:#fff6e4;color:#193f40;overflow:hidden;line-height:1.2}
+.family-role-card:nth-child(10){grid-column:2/span 2}.family-role-card:nth-child(11){grid-column:4/span 2}
+.family-role-card.family-selected{border:2px solid #b9863e;background:#fff0d3;box-shadow:inset 0 0 0 .6cqw #f0d8a5}
+.family-thumb{position:relative;display:block;width:100%;height:20.1cqw;min-height:0}
+.family-role-name{font:700 3.55cqw/1.22 system-ui,'PingFang TC','Microsoft JhengHei',sans-serif;white-space:nowrap;margin-top:.1cqw}
+.family-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none;-webkit-user-select:none;user-select:none}
+.family-pose-front{opacity:1}.family-pose-wave,.family-pose-turn{opacity:0}
+.family-selected .family-pose-front,.family-welcome-image .family-pose-front{animation:role-front 4s linear infinite}
+.family-selected .family-pose-wave,.family-welcome-image .family-pose-wave{animation:role-wave 4s linear infinite}
+.family-selected .family-pose-turn,.family-welcome-image .family-pose-turn{animation:role-turn 4s linear infinite}
+@keyframes role-front{0%,25%,70%,100%{opacity:1}26%,69%{opacity:0}}
+@keyframes role-wave{0%,25%,53%,100%{opacity:0}26%,52%{opacity:1}}
+@keyframes role-turn{0%,52%,70%,100%{opacity:0}53%,69%{opacity:1}}
+.family-picked{font:600 3.2cqw/1.3 system-ui;color:#725b37;margin:1.6cqw 0}
+.family-error{font-size:3cqw;color:#85372d;margin:.2cqw 0 1.3cqw;line-height:1.3}
+.family-actions{width:100%;display:grid;gap:1cqw;justify-items:center;flex:none}
+.family-start{width:77%;min-height:40px;padding:2.5cqw 2cqw;background:#4d6d45;color:#fff4db;border:1px solid #344e36;border-radius:6cqw;font-size:4.6cqw;line-height:1.15;font-weight:700;box-shadow:0 2px 0 #314b33}
+.family-start:disabled{opacity:.6}.family-back{font-size:3.15cqw;color:#365a50;border:0;background:none;padding:1.2cqw;min-height:30px}
+.family-enter{animation:family-enter .45s ease both}@keyframes family-enter{from{opacity:0;transform:translateY(1.6cqw)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.family-enter,.family-welcome-copy,.family-pose{animation:none!important}}
+
+.intro-loading{position:absolute;inset:0;z-index:7;background:linear-gradient(180deg,#d9c4a1,#325e64 45%,#1e454a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;color:#fff1d7;text-align:center}.intro-loading[hidden]{display:none}.intro-loading span{font:600 4.5cqw/1.2 system-ui}.intro-loading strong{font-size:8cqw}.intro-loading small{font-size:3.2cqw;opacity:.85}
+
+/* Large center preview uses animation; four-column front-facing choices remain directly tappable. */
+.family-preview{position:relative;width:100%;height:43.8cqw;flex:none;border-radius:3cqw;background:radial-gradient(ellipse at 50% 90%,#d6b98788,transparent 58%),linear-gradient(180deg,#fff3dd7a,#f4daba60);margin:-.5cqw 0 0}
+.family-preview .family-pose{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #76532c26)}
+.family-preview .family-pose-front{animation:role-front 4s linear infinite}.family-preview .family-pose-wave{animation:role-wave 4s linear infinite}.family-preview .family-pose-turn{animation:role-turn 4s linear infinite}
+.family-selected .family-thumb .family-pose{animation:none!important}
+.family-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:1.4cqw}.family-role-card{height:19.7cqw;border-radius:2.4cqw;padding:.4cqw .45cqw .8cqw}.family-thumb{height:14.3cqw}.family-role-name{font-size:3.05cqw}
+.family-role-card:nth-child(9){grid-column:2/span 2}.family-role-card:nth-child(10){grid-column:4/span 2}.family-role-card:nth-child(11){grid-column:6/span 2}
+.family-picked{margin:.8cqw 0 1.4cqw;color:#345744;font-size:3.5cqw}.family-actions{margin-top:2cqw}

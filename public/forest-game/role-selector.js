@@ -1,0 +1,81 @@
+// Approved family character roster and shared forest selector for both playable levels.
+const ROSTER=Object.freeze([
+  {id:'xiaoai',name:'小艾'}, {id:'lama',name:'Lama'}, {id:'caro',name:'卡羅'},
+  {id:'happy-li',name:'快樂李'}, {id:'una',name:'Una'}, {id:'xiao-zheng',name:'小政'},
+  {id:'emma',name:'Emma'}, {id:'a-mei',name:'阿梅'}, {id:'yuan-yuan',name:'媛媛'},
+  {id:'mia',name:'Mia'}, {id:'a-da-zai',name:'阿達仔'}
+]);
+const POSES=['idle','run1','run2','run3','crouch','jump','land','joy'],CELL=256;
+const KEY='aifeiler-forest-role', atlases=new Map();
+const valid=id=>ROSTER.some(r=>r.id===id);
+const asset=(id,file)=>new URL('roles/'+id+'/'+file,import.meta.url).href;
+const background=new URL('assets/forest.jpg',import.meta.url).href;
+export const roleName=id=>ROSTER.find(r=>r.id===id)?.name||ROSTER[0].name;
+export function readRole(){
+  const query=new URLSearchParams(location.search).get('role');if(valid(query))return query;
+  try{const stored=localStorage.getItem(KEY);if(valid(stored))return stored}catch{}
+  return ROSTER[0].id;
+}
+export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
+export function roleURL(url,id){const target=new URL(url,location.href);if(valid(id))target.searchParams.set('role',id);return target.href}
+function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
+export function loadRoleAtlas(id,level){
+  const key=stageId(valid(id)?id:'xiaoai',level);
+  if(!atlases.has(key)){
+    const promise=new Promise((resolve,reject)=>{
+      const image=new Image(); image.onload=()=>{if(image.naturalWidth!==CELL*4||image.naturalHeight!==CELL*2){reject(new Error('角色圖格尺寸不正確'));return;}resolve(image)};
+      image.onerror=()=>reject(new Error('角色素材載入失敗'));image.src=asset(key,'play.webp');
+    });atlases.set(key,promise);promise.catch(()=>atlases.delete(key));
+  }return atlases.get(key)
+}
+export function drawRoleSprite(ctx,sheet,pose,x,feet,visualHeight,facing=1,opacity=1){
+  if(!sheet)return false;
+  const i=Math.max(0,POSES.indexOf(pose));
+  // Approved source PNGs use 512x512, visible idle 400 px, and a shared foot baseline at 464 px.
+  // Downsampled frames use 256x256, visible baseline height 200 px, feet at 232 px.
+  const size=visualHeight*CELL/200;
+  ctx.save();ctx.translate(x,feet-2);ctx.scale(facing<0?-1:1,1);ctx.globalAlpha=opacity;
+  ctx.drawImage(sheet,(i%4)*CELL,Math.floor(i/4)*CELL,CELL,CELL,-size/2,-232*size/CELL,size,size);
+  ctx.restore();return true
+}
+export function rolePoseImage(sheet,pose){
+  if(!sheet)return '';
+  const i=Math.max(0,POSES.indexOf(pose)), canvas=document.createElement('canvas');canvas.width=canvas.height=CELL;
+  canvas.getContext('2d').drawImage(sheet,(i%4)*CELL,Math.floor(i/4)*CELL,CELL,CELL,0,0,CELL,CELL);
+  return canvas.toDataURL('image/png');
+}
+export function createRoleSelector({game,level,selected,onConfirm,onBack}){
+  let choice=valid(selected)?selected:'xiaoai', timer=0, restart=false, busy=false;
+  const root=document.createElement('section');root.className='family-role-overlay';root.dataset.roleMenu='';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','森林冒險角色選擇');root.hidden=true;root.style.backgroundImage='url("'+background+'")';
+  root.innerHTML='<div class="family-welcome" hidden><p class="family-brand">艾飛樂 Aifeiler</p><div class="family-welcome-copy"><h1>歡迎來到<br>艾飛樂的<br><strong>森林冒險</strong></h1><p>和家人一起踏上旅程</p></div><div class="family-welcome-image" aria-hidden="true"></div><button class="family-skip" type="button">跳過開場</button></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>你要選誰呢？</h1><p class="family-sub">點選你的冒險夥伴</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">開始冒險</button></div></div>';
+  game.append(root);
+  const $=s=>root.querySelector(s),welcome=$('.family-welcome'),panel=$('.family-panel'),grid=$('.family-grid'),preview=$('.family-preview'),picked=$('.family-picked'),error=$('.family-error'),start=$('.family-start');
+  const images=(wrapper,id)=>{for(const pose of ['front','wave','turn']){const i=new Image();i.className='family-pose family-pose-'+pose;i.alt='';i.decoding='async';i.draggable=false;i.src=asset(id,pose+'.webp');wrapper.append(i)}};
+  images($('.family-welcome-image'),'xiaoai');
+  const cards=new Map();
+  for(const role of ROSTER){
+    const button=document.createElement('button');button.type='button'; button.className='family-role-card';button.setAttribute('aria-label',role.name);button.dataset.role=role.id;
+    const thumb=document.createElement('span');thumb.className='family-thumb';thumb.setAttribute('aria-hidden','true');images(thumb,stageId(role.id,level));
+    const label=document.createElement('span');label.className='family-role-name';label.textContent=role.name;button.append(thumb,label);grid.append(button);cards.set(role.id,button);
+    button.addEventListener('click',()=>{if(busy)return;choice=role.id;error.hidden=true;refresh()});
+  }
+  if(onBack){const back=document.createElement('button');back.type='button';back.className='family-back';back.textContent='返回第一關・春日森林';$('.family-actions').append(back);back.onclick=()=>{if(!busy)onBack(choice)}}
+  let previewId='';function refresh(){if(previewId!==choice){previewId=choice;preview.replaceChildren();images(preview,stageId(choice,level));}for(const [id,button] of cards){const chosen=id===choice;button.setAttribute('aria-pressed',String(chosen));button.classList.toggle('family-selected',chosen)}picked.textContent='選擇：'+roleName(choice)}
+  function select(){
+    clearTimeout(timer);welcome.hidden=true;panel.hidden=false;panel.classList.remove('family-enter');void panel.offsetWidth;panel.classList.add('family-enter');refresh();
+    const first=cards.get(choice);try{first?.focus({preventScroll:true})}catch{}
+  }
+  $('.family-skip').onclick=select;
+  start.onclick=async()=>{
+    if(busy)return;busy=true;start.disabled=true;start.textContent='正在準備角色…';error.hidden=true;
+    try{await onConfirm(choice,restart);rememberRole(choice);close()}catch(e){error.textContent=e?.message||'角色素材無法載入，請再試一次。';error.hidden=false;}
+    finally{busy=false;start.disabled=false;start.textContent='開始冒險'}
+  };
+  function open({welcome:showWelcome=false,restart:shouldRestart=false,selected:id=choice}={}){
+    clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent='開始冒險';root.hidden=false;refresh();
+    panel.hidden=showWelcome;welcome.hidden=!showWelcome;
+    if(showWelcome){welcome.classList.remove('family-enter');void welcome.offsetWidth;welcome.classList.add('family-enter');timer=setTimeout(select,3300)}else select()
+  }
+  function close(){clearTimeout(timer);root.hidden=true}
+  return {open,close,get active(){return !root.hidden}};
+}
