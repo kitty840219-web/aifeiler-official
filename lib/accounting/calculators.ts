@@ -44,7 +44,9 @@ export function calcBusinessTax(salesTax: number, purchaseTax: number) {
 }
 
 // 簡化參考費率（一般型上班族／負責人適用，實際請以勞保局、健保署最新公告費率為準）。
-const LABOR_INSURANCE_RATE = 0.115; // 勞保（含就業保險）
+// 勞保普通事故與就保須分開計算並四捨五入；116 年起普通事故 12%。
+const LABOR_INSURANCE_RATE = { 2026: 0.115, 2027: 0.12 };
+const EMPLOYMENT_INSURANCE_RATE = 0.01;
 const LABOR_EMPLOYEE_SHARE = 0.2;
 const LABOR_EMPLOYER_SHARE = 0.7;
 const HEALTH_INSURANCE_RATE = 0.0517;
@@ -56,16 +58,18 @@ const PENSION_EMPLOYER_RATE = 0.06; // 勞退雇主提撥（強制最低 6%）
 // 員工負擔則依本人實際眷屬數計算，最多計收至本人＋3 位眷屬。
 const HEALTH_EMPLOYER_AVERAGE_UNITS = 1.56;
 
-export function calcLaborInsurance(insuredSalary: number, dependents = 0) {
-  const laborTotal = Math.round(insuredSalary * LABOR_INSURANCE_RATE);
-  const laborEmployee = Math.round(laborTotal * LABOR_EMPLOYEE_SHARE);
-  const laborEmployer = Math.round(laborTotal * LABOR_EMPLOYER_SHARE);
+export function calcLaborInsurance(insuredSalary: number, dependents = 0, year: 2026 | 2027 = 2026) {
+  const salary = Math.max(0, insuredSalary);
+  const laborRate = LABOR_INSURANCE_RATE[year];
+  const laborTotal = Math.round(salary * laborRate) + Math.round(salary * EMPLOYMENT_INSURANCE_RATE);
+  const laborEmployee = Math.round(salary * laborRate * LABOR_EMPLOYEE_SHARE) + Math.round(salary * EMPLOYMENT_INSURANCE_RATE * LABOR_EMPLOYEE_SHARE);
+  const laborEmployer = Math.round(salary * laborRate * LABOR_EMPLOYER_SHARE) + Math.round(salary * EMPLOYMENT_INSURANCE_RATE * LABOR_EMPLOYER_SHARE);
 
-  const healthEmployeeUnits = Math.min(1 + dependents, 4);
-  const healthEmployee = Math.round(insuredSalary * HEALTH_INSURANCE_RATE * healthEmployeeUnits * HEALTH_EMPLOYEE_SHARE);
-  const healthEmployer = Math.round(insuredSalary * HEALTH_INSURANCE_RATE * HEALTH_EMPLOYER_AVERAGE_UNITS * HEALTH_EMPLOYER_SHARE);
+  const healthEmployeeUnits = Math.min(1 + Math.max(0, Math.floor(dependents)), 4);
+  const healthEmployee = Math.round(salary * HEALTH_INSURANCE_RATE * HEALTH_EMPLOYEE_SHARE) * healthEmployeeUnits;
+  const healthEmployer = Math.round(salary * HEALTH_INSURANCE_RATE * HEALTH_EMPLOYER_AVERAGE_UNITS * HEALTH_EMPLOYER_SHARE);
 
-  const pensionEmployer = Math.round(insuredSalary * PENSION_EMPLOYER_RATE);
+  const pensionEmployer = Math.round(salary * PENSION_EMPLOYER_RATE);
 
   const employeeTotal = laborEmployee + healthEmployee;
   const employerTotal = laborEmployer + healthEmployer + pensionEmployer;
@@ -84,17 +88,20 @@ export function calcPayroll(baseSalary: number, bonus: number, insuranceDeductio
   return { gross, netPay };
 }
 
-// 租金扣繳：公司／行號支付租金給「個人」房東時需扣繳所得稅；月租金達 20,010 元（113 年起）需另計二代健保補充保費。
+// 境內居住個人與境內固定營業場所的一般租賃試算。其他例外需向主管機關確認。
 const RENTAL_WITHHOLDING_RATE = 0.1;
 const RENTAL_SUPPLEMENTARY_PREMIUM_RATE = 0.0211;
-const RENTAL_SUPPLEMENTARY_PREMIUM_THRESHOLD = 20010;
-
-export function calcRentalWithholding(rent: number, landlordType: "individual" | "company") {
+const RENTAL_SUPPLEMENTARY_PREMIUM_THRESHOLD = 20000;
+const RENTAL_SUPPLEMENTARY_PREMIUM_CAP = 10000000;
+export function calcRentalWithholding(rent: number, landlordType: "individual" | "company" | "companyNoInvoice") {
+  const amount = Math.max(0, rent);
   if (landlordType === "company") {
-    return { withholding: 0, supplementaryPremium: 0, netPayment: rent, needsWithholding: false };
+    // 境內營利事業依法開立統一發票。
+    return { withholding: 0, supplementaryPremium: 0, netPayment: amount, needsWithholding: false };
   }
-  const withholding = Math.round(rent * RENTAL_WITHHOLDING_RATE);
-  const supplementaryPremium = rent >= RENTAL_SUPPLEMENTARY_PREMIUM_THRESHOLD ? Math.round(rent * RENTAL_SUPPLEMENTARY_PREMIUM_RATE) : 0;
-  const netPayment = rent - withholding - supplementaryPremium;
-  return { withholding, supplementaryPremium, netPayment, needsWithholding: true };
+  const tentative = Math.round(amount * RENTAL_WITHHOLDING_RATE);
+  const withholding = tentative <= 2000 ? 0 : tentative;
+  const supplementaryPremium = landlordType === "individual" && amount >= RENTAL_SUPPLEMENTARY_PREMIUM_THRESHOLD
+    ? Math.round(Math.min(amount, RENTAL_SUPPLEMENTARY_PREMIUM_CAP) * RENTAL_SUPPLEMENTARY_PREMIUM_RATE) : 0;
+  return { withholding, supplementaryPremium, netPayment: amount - withholding - supplementaryPremium, needsWithholding: true };
 }

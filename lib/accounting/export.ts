@@ -12,7 +12,8 @@ function triggerDownload(blob: Blob, filename: string) {
 }
 
 function csvEscape(value: string) {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
+  if (/^[\s]*[=+\-@]/.test(value) && !/^-?\d+(?:\.\d+)?$/.test(value)) value = "\'" + value;
+  if (/[",\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
   return value;
 }
 
@@ -25,7 +26,7 @@ export function exportRowsAsExcel(filename: string, title: string, rows: ExportR
 
 export async function exportNodeAsJpg(node: HTMLElement, filename: string) {
   const { default: html2canvas } = await import("html2canvas");
-  const canvas = await html2canvas(node, { backgroundColor: "#181542", scale: 2 });
+  const canvas = await html2canvas(node, { backgroundColor: getComputedStyle(node).backgroundColor, scale: 2 });
   const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
   if (!blob) return;
   triggerDownload(blob, `${filename}.jpg`);

@@ -28,7 +28,7 @@ export function saveAccountingRecord(record: Omit<AccountingRecord, "id" | "date
   const entries = loadAccountingHistory();
   const entry: AccountingRecord = {
     ...record,
-    id: `a${Date.now()}`,
+    id: `a${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
     date: new Date().toISOString().slice(0, 10),
   };
   const next = [entry, ...entries].slice(0, HISTORY_LIMIT);

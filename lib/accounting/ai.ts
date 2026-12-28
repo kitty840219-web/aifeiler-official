@@ -23,10 +23,12 @@ async function post(question: string): Promise<AccountingAnswer> {
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.error || "小幫手暫時無法回答，請稍後再試");
+  const answer = typeof data?.answer === "string" ? data.answer.trim() : "";
+  if (!answer) throw new Error("小幫手暫時沒有取得回答，請稍後再試");
   const suggestedLabel = typeof data?.suggestedTool === "string" ? data.suggestedTool : "";
   const suggestedResource = typeof data?.suggestedResource === "string" && RESOURCE_NAMES.has(data.suggestedResource) ? data.suggestedResource : "";
   return {
-    answer: typeof data?.answer === "string" ? data.answer : "",
+    answer,
     suggestedTool: TOOL_LABEL_TO_ID[suggestedLabel] || "",
     suggestedResource,
   };
