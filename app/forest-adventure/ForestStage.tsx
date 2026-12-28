@@ -23,12 +23,20 @@ export default function ForestStage({ src }: { src: string }) {
 
   // Static export: detect the direct game link without remounting the iframe.
   useLayoutEffect(() => {
+    let syncFrame = 0;
     if (new URLSearchParams(window.location.search).get("game") === "1") {
       document.documentElement.dataset.forestShareView = "true";
-      setStandalone(true);
-      setExpanded(true);
+      // The pre-paint marker already supplies fullscreen layout. Sync the
+      // controls in the next frame without a cascading effect render.
+      syncFrame = window.requestAnimationFrame(() => {
+        setStandalone(true);
+        setExpanded(true);
+      });
     }
-    return () => { delete document.documentElement.dataset.forestShareView; };
+    return () => {
+      if (syncFrame) window.cancelAnimationFrame(syncFrame);
+      delete document.documentElement.dataset.forestShareView;
+    };
   }, []);
 
   const closeShare = useCallback(() => {
