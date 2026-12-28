@@ -118,7 +118,7 @@ function createShowcaseEffects(panel){
 }
 
 export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelcomeStart}){
-  let choice=valid(selected)?selected:'xiaoai', timer=0, restart=false, busy=false;
+  let choice=valid(selected)?selected:'xiaoai', timer=0, restart=false, busy=false, sumoWrap=null, sumoListener=null;
   const root=document.createElement('section');root.className='family-role-overlay';root.dataset.roleMenu='';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','森林冒險角色選擇');root.hidden=true;root.style.backgroundImage='url("'+background+'")';
   root.innerHTML='<div class="family-welcome family-welcome-showcase" hidden><button class="family-music-prompt" type="button" hidden>♫ 點一下開啟音樂</button><header class="family-household-title"><h1><span>歡迎來到</span><strong>艾飛樂的家族<br>森林冒險</strong></h1></header><p class="family-welcome-tagline">與家人一起踏上森林旅程</p><button class="family-skip" type="button">開始遊戲</button><p class="family-welcome-credit">AIFEILER · ORIGINAL GAME</p></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">選擇關卡</button></div></div>';
   createFujiScenery(root);game.append(root);
@@ -135,24 +135,45 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
   }
   if(onBack){const back=document.createElement('button');back.type='button';back.className='family-back';back.textContent='← 第一關';back.setAttribute('aria-label','返回第一關・春日森林');$('.family-actions').append(back);back.onclick=()=>{if(!busy)onBack(choice)}}
   let previewId='',stopPreview=()=>{};function refresh(showMotion=true){if(showMotion&&previewId!==choice){stopPreview();previewId=choice;stopPreview=animateRolePreview(preview,choice,level);}for(const [id,button] of cards){const chosen=id===choice;button.setAttribute('aria-pressed',String(chosen));button.classList.toggle('family-selected',chosen)}picked.textContent=roleName(choice);picked.setAttribute('aria-label','已選擇：'+roleName(choice))}
+  function stopSumo(){if(sumoListener){window.removeEventListener('message',sumoListener);sumoListener=null}sumoWrap?.remove();sumoWrap=null}
   function select(){
-    clearTimeout(timer);welcome.hidden=true;panel.hidden=false;panel.classList.remove('family-enter');void panel.offsetWidth;panel.classList.add('family-enter');refresh();
+    stopSumo();clearTimeout(timer);welcome.hidden=true;panel.hidden=false;panel.classList.remove('family-enter');void panel.offsetWidth;panel.classList.add('family-enter');refresh();
     const first=cards.get(choice);try{first?.focus({preventScroll:true})}catch{}
   }
   const musicPrompt=$('.family-music-prompt');let musicRequest=0;
   async function activateWelcomeMusic(){if(!onWelcomeStart)return;const request=++musicRequest;let played=null;try{played=await onWelcomeStart()}catch{played=false}if(request!==musicRequest||welcome.hidden)return;musicPrompt.hidden=played!==false;}
   welcome.addEventListener('click',event=>{if(!event.target.closest('.family-skip'))void activateWelcomeMusic()});
-  $('.family-skip').onclick=()=>{void onWelcomeStart?.();select()};
+  function launchSumo(){
+    if(level!==1){select();return}
+    if(sumoWrap)return;
+    welcome.hidden=true;panel.hidden=true;stopPreview();previewId='';
+    const wrap=document.createElement('div');wrap.className='family-sumo-frame';wrap.setAttribute('aria-label','相撲挑戰');
+    Object.assign(wrap.style,{position:'absolute',inset:'0',overflow:'hidden',zIndex:'30',background:'#6d2422'});
+    const frame=document.createElement('iframe');frame.title='快樂相撲・家人 PK';frame.setAttribute('allow','autoplay');frame.setAttribute('allowfullscreen','');
+    Object.assign(frame.style,{position:'absolute',inset:'0',width:'100%',height:'100%',border:'0',display:'block'});
+    const loading=document.createElement('div');Object.assign(loading.style,{position:'absolute',inset:'0',display:'grid',placeContent:'center',gap:'1em',textAlign:'center',color:'#ffedbd',background:'#6d2422',zIndex:'1',padding:'8%'});
+    const text=document.createElement('p');text.textContent='準備快樂相撲…';
+    const skip=document.createElement('button');skip.type='button';skip.textContent='略過相撲，開始森林冒險';Object.assign(skip.style,{border:'1px solid #dfbb75',borderRadius:'15px',background:'#335449',color:'#fff2cf',fontWeight:'700',padding:'12px',cursor:'pointer'});skip.onclick=()=>select();
+    loading.append(text,skip);wrap.append(frame,loading);sumoWrap=wrap;root.append(wrap);
+    sumoListener=event=>{
+      if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+      if(event.data?.type==='aifeiler-sumo-ready'){loading.remove();return}
+      if(event.data?.type==='aifeiler-sumo-completed'){if(valid(event.data.role))choice=event.data.role;select()}
+    };
+    window.addEventListener('message',sumoListener);
+    const url=new URL('./sumo-prelude-v1.html',import.meta.url);url.searchParams.set('role',choice);frame.src=url.href;
+  }
+  $('.family-skip').onclick=()=>{void onWelcomeStart?.();launchSumo()};
   start.onclick=async()=>{
     if(busy)return;busy=true;start.disabled=true;start.textContent='正在準備角色…';error.hidden=true;
     try{await onConfirm(choice,restart);rememberRole(choice);close()}catch(e){error.textContent=e?.message||'角色素材無法載入，請再試一次。';error.hidden=false;}
     finally{busy=false;start.disabled=false;start.textContent='選擇關卡'}
   };
   function open({welcome:showWelcome=false,restart:shouldRestart=false,selected:id=choice}={}){
-    clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent='選擇關卡';root.hidden=false;stopPreview();previewId='';refresh(!showWelcome);
+    stopSumo();clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent='選擇關卡';root.hidden=false;stopPreview();previewId='';refresh(!showWelcome);
     panel.hidden=showWelcome;welcome.hidden=!showWelcome;
     if(showWelcome){welcome.classList.remove('family-enter');void welcome.offsetWidth;welcome.classList.add('family-enter');welcomeScene?.play();musicPrompt.hidden=true;void activateWelcomeMusic();try{$('.family-skip').focus({preventScroll:true})}catch{}}else select()
   }
-  function close(){clearTimeout(timer);stopPreview();previewId='';root.hidden=true}
+  function close(){stopSumo();clearTimeout(timer);stopPreview();previewId='';root.hidden=true}
   return {open,close,get active(){return !root.hidden}};
 }
