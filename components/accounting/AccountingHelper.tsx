@@ -970,7 +970,7 @@ export default function AccountingHelper() {
                 <input id="accounting-question" value={question} onChange={e => setQuestion(e.target.value)} placeholder="輸入你的會計問題…" maxLength={1000} />
                 <button type="submit" disabled={asking || !question.trim()}>送出</button>
               </form>
-              <p className={styles.privacy}>問題送出才會交給 AI 服務；請勿輸入個資、帳密、實際帳本或交易明細。</p>
+              <p className={styles.privacy}>問題送出才會交給 AI 服務；請勿輸入個資、帳密、實際帳本或交易明細。 <a className={styles.sourceLink} href="/ask/">改用小艾查證問答（附來源）</a></p>
             </section>
             <section className={styles.prompts} aria-label="建議問題">
               <h2>你可以這樣問</h2>
