@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-guide-9';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-art-10';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -33,7 +33,7 @@ const PEOPLE=Object.freeze([
 // same feature automatically only after their NODES entry becomes enabled.
 const GUIDES={
  1:{id:'xiaoai',dx:-.044,dy:-.009,bx:.33,by:.806,lines:['這邊出發囉！','點第一關！','來森林探險吧！']},
- 2:{id:'mia',dx:-.035,dy:.006,bx:.83,by:.603,lines:['紅包在這裡！','下一站來囉！','快點我旁邊！']},
+ 2:{id:'mia',dx:-.035,dy:.006,bx:.58,by:.675,lines:['紅包在這裡！','下一站來囉！','快點我旁邊！']},
  3:{id:'una',dx:-.025,dy:.004,bx:.83,by:.53,lines:['跟我一起走！','新旅程在這裡！','快來找我！']},
  4:{id:'happy-li',dx:-.027,dy:0,bx:.44,by:.49,lines:['這邊有驚喜！','一起往前走！','輪到這一關囉！']},
  5:{id:'xiao-zheng',dx:.027,dy:.004,bx:.20,by:.35,lines:['準備好了嗎？','快來探險！','出發，向前走！']},

@@ -1,16 +1,16 @@
-import {createWinCelebration} from './win-celebration.js?v=forest-guide-9';
-import {hazardFontReady,drawHazardBubbles,planHazardBubbles} from './hazard-dialog.js?v=forest-talking-6';
+import {createWinCelebration} from './win-celebration.js?v=forest-art-10';
+import {hazardFontReady,drawHazardBubbles,planHazardBubbles} from './hazard-dialog.js?v=forest-art-10';
 import {Adventure,VIEW,PLATFORMS,SEEDS} from './engine.js?v=forest-talking-6';
 import { ForestAudio } from './sound.js?v=forest-talking-6';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-guide-9';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-guide-9';
-import {PlayerTalk,drawPlayerTalk} from './player-talk.js?v=forest-talking-6';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-art-10';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-art-10';
+import {PlayerTalk,drawPlayerTalk} from './player-talk.js?v=forest-art-10';
 const playerTalk=new PlayerTalk(PLATFORMS,1);const playerFontReady=document.fonts?.load('700 16px AifeilerHandwriting','衝啊！糟了，要掉下去啦！二十枚集齊啦！二十份福氣到齊！').catch(()=>{})||Promise.resolve();
 const audio=new ForestAudio(); let countdown=0, countMark=0;
 const g=new Adventure(),c=document.querySelector('#scene'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 const winCelebration=createWinCelebration($('overlay'));
 if(!audio.enabled){$('sound').textContent='♪×';$('sound').setAttribute('aria-label','開啟音效')}
-const names=['idle','run1','run2','run3','crouch','jump','land','joy','seed','snail','lamp','cloud','mushroom','flowers','leaves','bigflower','platform','island','waterfall','river','forest'];
+const names=['idle','run1','run2','run3','crouch','jump','land','joy','seed','snail','lamp','cloud','mushroom','flowers','leaves','bigflower','platform','island','waterfall','river','forest','decor-spring-branch','decor-spring-flowers','decor-spring-rocks','decor-grass-ridge','decor-flower-no-cloud'];
 const art={};const baseArtReady=Promise.all(names.map(key=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>{art[key]=i;ok()};i.onerror=fail;i.src='assets/'+key+(key==='forest'?'.jpg':'.webp')})));
 const fearArtReady=Promise.all(['snail'].map(key=>new Promise(resolve=>{const image=new Image;image.onload=()=>{art[key+'-fear']=image;resolve()};image.onerror=()=>resolve();image.src='assets/'+key+'-fear.webp'})));const artReady=Promise.all([baseArtReady,fearArtReady,hazardFontReady(),playerFontReady]);
 let role=readRole(),roleAtlas=null,roleReactions=null;
@@ -41,8 +41,11 @@ function bg(t,camera){ctx.fillStyle='#254c59';ctx.fillRect(0,0,393,698);let shif
 function drawPlatform(p,cam,t){let x=p.x-cam;if(x+p.w<-50||x>443)return;const key=p.w<165?'island':'platform',h=key==='island'?101:75;const tw=p.w;draw(key,x+tw/2,p.y+h/2-5,tw,h);if(p.i%3===0)fit('mushroom',x+26,p.y-25,45,49,Math.sin(t*1.9+p.i)*.07);if(p.i%2===0)fit('flowers',x+tw-25,p.y-27,60,56,Math.sin(t*1.75+p.i)*.09);}
 function drawScene(t){const cam=g.camera;bg(t,cam);
  // large independently swaying decorative pieces in parallax
- fit('leaves',30+Math.sin(t*.6)*3,232,145,125,Math.sin(t*1.25)*.06,false,.72);fit('bigflower',361,234,147,132,Math.sin(t*.9)*.08,false,.75);
- let wx=155-cam*.24%300;fit('waterfall',wx,550,80,100,0,false,.67);ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#d9efed';for(let j=0;j<8;j++){let x=wx-17+(j%4)*9,y=508+(j*13+t*38)%75;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2,y+16);ctx.stroke()}ctx.restore();
+ // Front-facing decorative cutouts overlap the distant sky, not the playable platforms.
+ fit('decor-spring-branch',37+Math.sin(t*.6)*1.8,167,190,188,Math.sin(t*1.1)*.025,false,1);
+ fit('decor-flower-no-cloud',352,165,187,176,Math.sin(t*.75)*.035,false,1);
+ fit('leaves',383,286,91,91,Math.sin(t*1.1)*.035,true,.96);
+ let wx=130-cam*.14%285;fit('waterfall',wx,544,115,118,0,false,.86);ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#d9efed';for(let j=0;j<8;j++){let x=wx-17+(j%4)*9,y=508+(j*13+t*38)%75;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2,y+16);ctx.stroke()}ctx.restore();
  for(const p of PLATFORMS)drawPlatform(p,cam,t);
  for(const s of SEEDS){if(g.seeds.has(s.id))continue;let dx=s.x-cam;if(dx<-35||dx>430)continue;let y=s.y+Math.sin(t*3+s.id*.8)*3;ctx.save();ctx.shadowColor='#fbd57d';ctx.shadowBlur=12+Math.sin(t*4+s.id)*4;fit('seed',dx,y,19,23,Math.sin(t*2+s.id)*.12);ctx.restore()}
  for(const sn of g.snails){let x=sn.x-cam;if(x<-60||x>450)continue;const scared=g.state==='playing'&&sn.stun<=0&&Math.abs(sn.x-g.x)<165&&!!art['snail-fear'],scale=scared?.97+.025*Math.sin(t*18):1;fit(scared?'snail-fear':'snail',x,sn.y-15+(1-scale)*16,43*scale,32*scale,Math.sin(t*(scared?21:3))*.025,sn.dir<0,sn.stun>0?.45:1)}
@@ -51,10 +54,13 @@ function drawScene(t){const cam=g.camera;bg(t,cam);
  if(g.bloom>0){fit('flowers',g.x-cam,g.y+12,65,65,Math.sin(t*5)*.1,false,.8);}
  // Character animation changes independently of position; each pose is an isolated transparent PNG.
  const opacity=(g.pose==='hurt'||g.pose==='fall')?1:(g.invulnerable>0&&Math.floor(t*13)%2===0?.45:1);
- if(!drawRoleReaction(ctx,roleReactions,g.pose,g.x-cam,g.y,74.824,g.facing)&&!drawRoleSprite(ctx,roleAtlas,g.pose,g.x-cam,g.y,74.824,g.facing,opacity)){const a=art[g.pose]||art.idle,scale=.188,hh=a.height*scale,ww=a.width*scale;draw(g.pose,g.x-cam,g.y-hh/2-2,ww,hh,0,g.facing<0,opacity);}
+ if(!drawRoleReaction(ctx,roleReactions,g.pose,g.x-cam,g.y,96,g.facing)&&!drawRoleSprite(ctx,roleAtlas,g.pose,g.x-cam,g.y,96,g.facing,opacity)){const a=art[g.pose]||art.idle,scale=.241,hh=a.height*scale,ww=a.width*scale;draw(g.pose,g.x-cam,g.y-hh/2-2,ww,hh,0,g.facing<0,opacity);}
  ctx.save();ctx.font='700 15px AifeilerHandwriting, "Noto Sans TC", sans-serif';const hazardRects=planHazardBubbles(g,t,pickups,s=>ctx.measureText(s).width).map(b=>b.rect);ctx.restore();drawPlayerTalk(ctx,g,playerTalk,pickups,hazardRects);
  // foreground framing, not collision
- fit('leaves',20,620,125,105,Math.sin(t*1.2)*.06,false,.82);fit('flowers',366,624,125,106,Math.sin(t*1.4+.8)*.08,false,.88);
+ fit('decor-spring-rocks',321,592,138,91,0,false,1);
+ fit('decor-spring-flowers',38,582,167,173,Math.sin(t*1.2)*.035,false,1);
+ fit('leaves',377,595,145,130,Math.sin(t*1.4+.8)*.04,true,1);
+ draw('decor-grass-ridge',196.5,681,410,90,0,false,1);
 }
 function updateHud(){let hearts='♥'.repeat(g.hearts)+'<span class="empty">'+'♥'.repeat(3-g.hearts)+'</span>';$('hearts').innerHTML=hearts;$('hearts').setAttribute('aria-label','剩餘愛心'+g.hearts);$('count').textContent=String(g.count).padStart(2,'0')+' / 20';$('progress').style.width=(g.progress*100)+'%';$('seed').style.opacity=g.count>0&&g.cooldown<=0?'1':'.6';}
 function tick(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.05);last=now;if(countdown>0){countdown=Math.max(0,countdown-dt);const mark=Math.ceil(countdown-.05);if(mark!==countMark&&mark>0){countMark=mark;$('countdown').textContent=mark;audio.effect('count');}if(countdown<=0){$('countdown').textContent='開始！';audio.effect('go');g.start();audio.start();clearHeld();setTimeout(()=>{$('countdown').hidden=true},520);}}if(g.state==='playing'||g.state==='ready')clock+=dt;if(g.state==='playing'){if(edge.seed&&g.count===0)setToast('先收集一顆金種子，再使用花躍。',1.8);else if(edge.seed&&g.cooldown>0)setToast('花躍正在恢復，稍等片刻。',1);let remain=dt;let first=true;while(remain>0){let step=Math.min(remain,1/120);g.step(step,{...input,jump:first&&edge.jump,seed:first&&edge.seed});remain-=step;first=false;}edge.jump=edge.seed=false;for(const e of g.events.splice(0)){playerTalk.event(e,g);if(e.type==='seed'){audio.effect('seed');setToast('拾起金種子！ '+g.count+' / 20',1.1);$('access').textContent='收集一顆金種子，總數'+g.count;}else if(['jump','land','bounce'].includes(e.type))audio.effect(e.type);else if(e.type==='checkpoint')setToast('點亮了中途的燈。',2);else if(e.type==='falling'){audio.effect('falling');setToast('啊——！',.65);}else if(e.type==='hurt'){audio.effect(e.kind==='fall'?'fall-impact':'hurt');setToast('小心，還有 '+g.hearts+' 顆愛心。',1.5);clearHeld();}else if(e.type==='bloom'){audio.effect('bloom');setToast('花躍！',.8);}else if(e.type==='respawn'){clearHeld();setToast('從安全地點重新出發',1.5);}}}playerTalk.step(dt,g);if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').textContent='';}if(g.state!==previousState){if(g.state==='won'||g.state==='lost'){audio.stop();audio.effect(g.state==='won'?'win':'lost');clearHeld();modal(g.state)}previousState=g.state;}drawScene(clock);updateHud();requestAnimationFrame(tick);}

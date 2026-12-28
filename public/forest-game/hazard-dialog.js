@@ -8,7 +8,7 @@ export function hazardFontReady(){
 }
 export function planHazardBubbles(g,t,pickups,measure){
  if(g.state!=='playing'||g.reaction)return [];
- const player={x:g.x-g.camera-25,y:g.y-90,w:50,h:88};
+ const player={x:g.x-g.camera-35,y:g.y-109,w:70,h:109};
  const candidates=g.snails.map((h,i)=>({h,i,dx:Math.abs(h.x-g.x),x:h.x-g.camera})).filter(({h,dx,x})=>h.stun<=0&&dx<183&&x>=12&&x<=381).sort((a,b)=>a.dx-b.dx);
  const output=[];
  for(const {h,i,dx,x} of candidates){

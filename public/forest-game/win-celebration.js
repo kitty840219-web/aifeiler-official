@@ -1,6 +1,6 @@
 // Celebrate only when a real win state is reached. Reuse the chosen role's
 // approved atlas, full directional cutouts and front family gestures.
-import {rolePoseImage} from './role-selector.js?v=forest-guide-9';
+import {rolePoseImage} from './role-selector.js?v=forest-art-10';
 const SPEECH={
  1:['好開心喔！！','YA！過關了！！','森林冒險成功！','金色種子閃閃亮！','我們做到了！','太棒了！♡','下一站出發囉！','勇敢冒險真快樂！'],
  2:['好開心喔！！','YA！過關了！！','心願團圓！','新年快樂！','恭喜發財！','紅包拿來～','福氣滿滿！♡','一家人團圓囉！']

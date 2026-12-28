@@ -1,17 +1,17 @@
-import {createWinCelebration} from '../win-celebration.js?v=forest-guide-9';
-import {hazardFontReady,drawHazardBubbles,planHazardBubbles} from '../hazard-dialog.js?v=forest-talking-6';
+import {createWinCelebration} from '../win-celebration.js?v=forest-art-10';
+import {hazardFontReady,drawHazardBubbles,planHazardBubbles} from '../hazard-dialog.js?v=forest-art-10';
 import {Adventure,VIEW,PLATFORMS,SEEDS,INGOTS} from './engine.js?v=forest-talking-6';
 import { ForestAudio } from './sound.js?v=forest-talking-6';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-guide-9';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-guide-9';
-import {PlayerTalk,drawPlayerTalk} from '../player-talk.js?v=forest-talking-6';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-art-10';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-art-10';
+import {PlayerTalk,drawPlayerTalk} from '../player-talk.js?v=forest-art-10';
 const playerTalk=new PlayerTalk(PLATFORMS,2);const playerFontReady=document.fonts?.load('700 16px AifeilerHandwriting','衝啊！糟了，要掉下去啦！二十枚集齊啦！二十份福氣到齊！').catch(()=>{})||Promise.resolve();
 const audio=new ForestAudio(); let countdown=0, countMark=0;
 const g=new Adventure(),c=document.querySelector('#scene'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 const winCelebration=createWinCelebration($('overlay'));
 if(!audio.enabled){$('sound').textContent='♪×';$('sound').setAttribute('aria-label','開啟音效')}
-const names=['idle','run1','run2','run3','crouch','jump','land','joy','cloud','leaves','platform','island','waterfall','river','village','lantern','sun','plum','sakura','blossom','petals','house','envelope','ingot','orange','firecracker','beam'];
-const art={};const baseArtReady=Promise.all(names.map(key=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>{art[key]=i;ok()};i.onerror=fail;i.src='assets/'+key+(key==='village'?'.jpg':'.png')})));
+const names=['idle','run1','run2','run3','crouch','jump','land','joy','cloud','leaves','platform','island','waterfall','river','village','lantern','sun','plum','sakura','blossom','petals','house','envelope','ingot','orange','firecracker','beam','decor-winter-branch','decor-winter-flowers','decor-winter-twig','decor-winter-rocks','decor-grass-ridge'];
+const art={};const baseArtReady=Promise.all(names.map(key=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>{art[key]=i;ok()};i.onerror=fail;i.src='assets/'+key+(key==='village'?'.jpg':key.startsWith('decor-')?'.webp':'.png')})));
 const fearArtReady=Promise.all(['orange','firecracker'].map(key=>new Promise(resolve=>{const image=new Image;image.onload=()=>{art[key+'-fear']=image;resolve()};image.onerror=()=>resolve();image.src='assets/'+key+'-fear.webp'})));const artReady=Promise.all([baseArtReady,fearArtReady,hazardFontReady(),playerFontReady]);
 let role=readRole(),roleAtlas=null,roleReactions=null;
 const input={left:false,right:false,jump:false,seed:false};let edge={jump:false,seed:false},toastTime=0,last=0,clock=0,dragPointer=new Map(),previousState='ready';
@@ -56,17 +56,17 @@ function drawPlatform(p,cam,t){let x=p.x-cam;if(x+p.w<-50||x>443)return;const ke
 }
 function drawScene(t){const cam=g.camera;bg(t,cam);
  // Left plum branch pivots at its trunk; foreground blossoms and later cherry trees move separately.
- anchor('plum',-17,184,205,121,Math.sin(t*1.12)*.06,0,.25);
+ anchor('decor-winter-branch',-24,256,216,196,Math.sin(t*1.12)*.025,0,1);
  // Background decorations share fixed screen-space anchors. Lower trunks sit on the
  // background hill; rotating about root is only a gentle branch sway.
  for(const [x,y,sz,i] of [[62,440,103,0],[285,455,92,1],[378,440,114,2]]){
   anchor('sakura',x,y,sz,sz*1.19,Math.sin(t*.94+i*.8)*.035,.5,1,.95);
  }
  // Fixed foreground lantern arch; all lanterns have distinct top-pivot pendulum phases.
- {const x=195,y=268;draw('beam',x,355,380,218);for(let j=0;j<5;j++){let lx=x-116+j*58,a=Math.sin(t*1.38+j*.78)*.105;glow(lx+Math.sin(a)*15,y+30,31,'#ffb95e',.23+.1*Math.sin(t*2+j));anchor('lantern',lx,y,45,64,a,.5,0);}}
+ {const x=164,y=210;draw('beam',x,316,369,264);for(let j=0;j<4;j++){let lx=56+j*73,a=Math.sin(t*1.38+j*.78)*.08;glow(lx+Math.sin(a)*15,y+35,42,'#ffb95e',.29+.08*Math.sin(t*2+j));anchor('lantern',lx,y,62,81,a,.5,0);}}
  // Stable house footprint on the background hillside, never follows the camera independently.
- {const x=335,y=447,w=117,h=124;anchor('house',x,y,w,h,0,.5,1);
- let lx=x,ly=y-h*.31;glow(lx,ly,22,'#ffcf70',.36+.18*Math.sin(t*1.45));ctx.save();ctx.fillStyle='#ffce75';ctx.globalAlpha=.28+.17*Math.sin(t*1.2);ctx.fillRect(lx-10,ly-14,20,26);ctx.restore();}
+ {const x=396,y=447,w=213,h=221;anchor('house',x,y,w,h,0,.5,1);
+ let lx=x-16,ly=y-58;glow(lx,ly,32,'#ffcf70',.44+.14*Math.sin(t*1.45));ctx.save();ctx.fillStyle='#ffce75';ctx.globalAlpha=.22+.14*Math.sin(t*1.2);ctx.fillRect(lx-11,ly-17,22,30);ctx.restore();}
  let wx=146;ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle='#e5e9db';for(let j=0;j<9;j++){let x=wx-14+(j%5)*6,y=479+(j*11+t*42)%42;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+1,Math.min(529,y+12));ctx.stroke()}ctx.restore();
  const goal=PLATFORMS.at(-1),gx=3050-cam;if(gx>-100&&gx<500){anchor('house',gx,goal.y+2,125,124,0,.5,1);glow(gx,goal.y-39,23,'#ffd875',.32+.18*Math.sin(t*1.4));}
  for(const p of PLATFORMS)drawPlatform(p,cam,t);
@@ -76,11 +76,14 @@ function drawScene(t){const cam=g.camera;bg(t,cam);
  const pickups=[...SEEDS.filter(s=>!g.seeds.has(s.id)),...INGOTS.filter(i=>!g.ingots.has(i.id))];drawHazardBubbles(ctx,g,t,pickups);
  if(g.boost>0){for(let i=0;i<4;i++){let x=g.x-cam-g.facing*(15+i*9),y=g.y-18+Math.sin(t*15+i)*5;glow(x,y,12,'#ffdd85',.7-i*.12)}}
  const opacity=(g.pose==='hurt'||g.pose==='fall')?1:(g.invulnerable>0&&Math.floor(t*13)%2===0?.45:1);
- if(!drawRoleReaction(ctx,roleReactions,g.pose,g.x-cam,g.y,87.125,g.facing)&&!drawRoleSprite(ctx,roleAtlas,g.pose,g.x-cam,g.y,87.125,g.facing,opacity)){const a=art[g.pose]||art.idle,scale=.205,hh=a.height*scale,ww=a.width*scale;draw(g.pose,g.x-cam,g.y-hh/2-2,ww,hh,0,g.facing<0,opacity);}
+ if(!drawRoleReaction(ctx,roleReactions,g.pose,g.x-cam,g.y,96,g.facing)&&!drawRoleSprite(ctx,roleAtlas,g.pose,g.x-cam,g.y,96,g.facing,opacity)){const a=art[g.pose]||art.idle,scale=.226,hh=a.height*scale,ww=a.width*scale;draw(g.pose,g.x-cam,g.y-hh/2-2,ww,hh,0,g.facing<0,opacity);}
  ctx.save();ctx.font='700 15px AifeilerHandwriting, "Noto Sans TC", sans-serif';const hazardRects=planHazardBubbles(g,t,pickups,s=>ctx.measureText(s).width).map(b=>b.rect);ctx.restore();drawPlayerTalk(ctx,g,playerTalk,pickups,hazardRects);
  // Individual falling petals generated from separate cut-paper sprite, drifting in multiple layers.
  for(let i=0;i<24;i++){let dur=9+(i%6)*1.4,phase=((t+i*2.77)%dur)/dur;let x=((i*47+t*(5+i%3)*1.1+Math.sin(t*.8+i)*18)%480+480)%480-45;let y=120+phase*530;fit('petals',x,y,6+(i%4)*2,8+(i%4)*2,t*(.4+i%3*.1)+i,false,.3+.5*Math.sin(Math.PI*phase));}
- anchor('blossom',4,648,117,123,Math.sin(t*1.3)*.09,.35,1,.94);anchor('blossom',390,646,123,129,Math.sin(t*1.2+.8)*.09,.64,1,.92);anchor('leaves',34,695,130,105,Math.sin(t*1.2)*.07,.4,1,.84);
+ anchor('decor-winter-rocks',327,642,145,100,0,.5,1,1);
+ anchor('decor-winter-flowers',12,672,177,178,Math.sin(t*1.3)*.028,.35,1,1);
+ anchor('decor-winter-twig',397,666,154,157,Math.sin(t*1.2+.8)*.033,.65,1,1);
+ draw('decor-grass-ridge',196.5,683,410,91,0,false,1);
 }
 function updateHud(){let hearts='♥'.repeat(g.hearts)+'<span class="empty">'+'♥'.repeat(3-g.hearts)+'</span>';$('hearts').innerHTML=hearts;$('hearts').setAttribute('aria-label','剩餘愛心'+g.hearts);$('count').textContent=String(g.count).padStart(2,'0')+' / 20';$('progress').style.width=(g.progress*100)+'%';$('seed').style.opacity=g.power>0&&g.boost<=0?'1':'.6';$('seed').setAttribute('aria-label','元寶加速技能，剩餘 '+g.power+' 個');}
 function tick(now){if(!last)last=now;let dt=Math.min((now-last)/1000,.05);last=now;if(countdown>0){countdown=Math.max(0,countdown-dt);const mark=Math.ceil(countdown-.05);if(mark!==countMark&&mark>0){countMark=mark;$('countdown').textContent=mark;audio.effect('count');}if(countdown<=0){$('countdown').textContent='開始！';audio.effect('go');g.start();audio.start();clearHeld();setTimeout(()=>{$('countdown').hidden=true},520);}}if(g.state==='playing'||g.state==='ready')clock+=dt;if(g.state==='playing'){if(edge.seed&&g.power===0)setToast('先收集一個金元寶，再使用加速。',1.8);else if(edge.seed&&g.boost>0)setToast('元寶加速中！',1);let remain=dt;let first=true;while(remain>0){let step=Math.min(remain,1/120);g.step(step,{...input,jump:first&&edge.jump,seed:first&&edge.seed});remain-=step;first=false;}edge.jump=edge.seed=false;for(const e of g.events.splice(0)){playerTalk.event(e,g);if(e.type==='seed'){audio.effect('seed');setToast('收集紅包！ '+g.count+' / 20',1.1);$('access').textContent='收集一個紅包，總數'+g.count;}else if(e.type==='ingot'){audio.effect('bloom');setToast('金元寶 +1！按元寶可加速',1.6)}else if(['jump','land','bounce'].includes(e.type))audio.effect(e.type);else if(e.type==='checkpoint')setToast('新年平安，繼續冒險！',2);else if(e.type==='falling'){audio.effect('falling');setToast('啊——！',.65);}else if(e.type==='hurt'){audio.effect(e.kind==='fall'?'fall-impact':'hurt');setToast('小心，還有 '+g.hearts+' 顆愛心。',1.5);clearHeld();}else if(e.type==='bloom'){audio.effect('bloom');setToast('元寶加速！',.8);}else if(e.type==='respawn'){clearHeld();setToast('從安全地點重新出發',1.5);}}}playerTalk.step(dt,g);if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').textContent='';}if(g.state!==previousState){if(g.state==='won'||g.state==='lost'){audio.stop();audio.effect(g.state==='won'?'win':'lost');clearHeld();modal(g.state)}previousState=g.state;}drawScene(clock);updateHud();requestAnimationFrame(tick);}

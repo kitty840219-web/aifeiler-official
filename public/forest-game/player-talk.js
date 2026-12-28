@@ -73,7 +73,7 @@ export function drawPlayerTalk(ctx,g,talk,pickups,hazardRects=[]){
  const a=talk.active;if(!a||(g.reaction&&!(g.reaction.kind==='fall'&&a.key==='falling'))||g.state!=='playing'||a.until<=talk.now)return;
  ctx.save();ctx.font='700 15px AifeilerHandwriting, "Noto Sans TC", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
  const heart=a.phrase==='♥';const raw=Array.from(a.phrase);const lines=!heart&&ctx.measureText(a.phrase).width>134?[raw.slice(0,Math.ceil(raw.length/2)).join(''),raw.slice(Math.ceil(raw.length/2)).join('')]:[a.phrase];
- const anchorX=g.x-g.camera,anchorY=g.y-70,body={x:anchorX-23,y:g.y-90,w:46,h:90},width=Math.min(165,Math.max(heart?36:66,...lines.map(line=>ctx.measureText(line).width+18))),height=heart?34:lines.length*17+11;
+ const anchorX=g.x-g.camera,anchorY=g.y-96,body={x:anchorX-35,y:g.y-109,w:70,h:109},width=Math.min(165,Math.max(heart?36:66,...lines.map(line=>ctx.measureText(line).width+18))),height=heart?34:lines.length*17+11;
  const candidates=[[-1,-8],[1,-8],[-1,-40],[1,-40],[0,-43]].sort((p,q)=>((p[0]===-g.facing)?-1:0)-((q[0]===-g.facing)?-1:0));
  let rect=null;for(const [side,dy] of candidates){const x=clamp(anchorX+(side<0?-28-width:side>0?28:-width/2),5,393-width-5),y=anchorY+dy-height;const r={x,y,w:width,h:height};if(y<160||overlap(r,body)||hazardRects.some(h=>overlap(r,h))||pickups.some(p=>overlap(r,{x:p.x-g.camera-13,y:p.y-15,w:26,h:30})))continue;rect=r;break}
  if(!rect){ctx.restore();return}
