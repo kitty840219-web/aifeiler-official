@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL} from './role-selector.js?v=map-36f1410';
+import {roleName,roleURL} from './role-selector.js?v=welcome-family12';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -62,7 +62,7 @@ export function mapPlayURL(url,role){const target=new URL(roleURL(url,role));tar
 export function createLevelMap({game,onChoose,onBack}){
  let role='xiaoai',restart=false,busy=false;
  const root=document.createElement('section');root.className='forest-level-map';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','選擇森林冒險關卡');root.style.backgroundImage='url("'+imgURL('world.webp')+'")';
- root.append(createMapScenery());
+ const backgroundPreload=new Image();backgroundPreload.src=imgURL('world.webp');root.append(createMapScenery());
  const scenery=document.createElement('div');scenery.className='forest-map-family';scenery.setAttribute('aria-hidden','true');
  for(const [i,[id,x,y,w]] of PEOPLE.entries()){
   const figure=document.createElement('div');figure.className='forest-map-person';figure.style.setProperty('--x',(x*100)+'%');figure.style.setProperty('--y',(y*100)+'%');figure.style.setProperty('--w',(w*100)+'%');figure.style.setProperty('--wave-delay',(-i*.68)+'s');

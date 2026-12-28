@@ -1,3 +1,4 @@
+import {createFamilyWelcome} from './welcome-scene.js?v=welcome-family12';
 // Approved family character roster and shared forest selector for both playable levels.
 const ROSTER=Object.freeze([
   {id:'xiaoai',name:'小艾'}, {id:'a-mei',name:'阿梅'}, {id:'lama',name:'Lama'},
@@ -24,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','map-36f1410');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','welcome-family12');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
@@ -108,12 +109,12 @@ function createShowcaseEffects(panel){
 export function createRoleSelector({game,level,selected,onConfirm,onBack}){
   let choice=valid(selected)?selected:'xiaoai', timer=0, restart=false, busy=false;
   const root=document.createElement('section');root.className='family-role-overlay';root.dataset.roleMenu='';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','森林冒險角色選擇');root.hidden=true;root.style.backgroundImage='url("'+background+'")';
-  root.innerHTML='<div class="family-welcome" hidden><p class="family-brand">艾飛樂 Aifeiler</p><div class="family-welcome-copy"><h1>歡迎來到艾飛樂的<br><strong>森林冒險</strong></h1><p>和家人一起踏上旅程</p></div><div class="family-welcome-image" aria-hidden="true"></div><button class="family-skip" type="button">跳過開場</button></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">選擇關卡</button></div></div>';
+  root.innerHTML='<div class="family-welcome family-welcome-showcase" hidden><header class="family-household-title"><h1><span>歡迎來到</span><strong>艾飛樂的家族森林冒險</strong></h1></header><p class="family-welcome-tagline">與家人一起踏上森林旅程</p><button class="family-skip" type="button">開始遊戲</button><p class="family-welcome-credit">AIFEILER · ORIGINAL GAME</p></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">選擇關卡</button></div></div>';
   createFujiScenery(root);game.append(root);
   const $=s=>root.querySelector(s),welcome=$('.family-welcome'),panel=$('.family-panel'),grid=$('.family-grid'),preview=$('.family-preview'),picked=$('.family-picked'),error=$('.family-error'),start=$('.family-start');
   createShowcaseEffects(panel);
   const images=(wrapper,id,poses=['front','wave','turn'])=>{for(const pose of poses){const i=new Image();i.className='family-pose family-pose-'+pose;i.alt='';i.decoding='async';i.draggable=false;i.src=asset(id,pose+'.webp');wrapper.append(i)}};
-  images($('.family-welcome-image'),'xiaoai');
+  const welcomeScene=level===1?createFamilyWelcome(welcome):null;
   const cards=new Map();
   for(const role of ROSTER){
     const button=document.createElement('button');button.type='button'; button.className='family-role-card';button.setAttribute('aria-label',role.name);button.dataset.role=role.id;
@@ -136,7 +137,7 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack}){
   function open({welcome:showWelcome=false,restart:shouldRestart=false,selected:id=choice}={}){
     clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent='選擇關卡';root.hidden=false;stopPreview();previewId='';refresh(!showWelcome);
     panel.hidden=showWelcome;welcome.hidden=!showWelcome;
-    if(showWelcome){welcome.classList.remove('family-enter');void welcome.offsetWidth;welcome.classList.add('family-enter');timer=setTimeout(select,3300)}else select()
+    if(showWelcome){welcome.classList.remove('family-enter');void welcome.offsetWidth;welcome.classList.add('family-enter');welcomeScene?.play();try{$('.family-skip').focus({preventScroll:true})}catch{}}else select()
   }
   function close(){clearTimeout(timer);stopPreview();previewId='';root.hidden=true}
   return {open,close,get active(){return !root.hidden}};

@@ -166,3 +166,91 @@
 /* Owner's marked family positions and readable paper-cut outline. */
 .forest-map-pose{filter:drop-shadow(0 .2cqw 0 #fff0cfb8) drop-shadow(0 -.2cqw 0 #fff0cfb8) drop-shadow(.2cqw 0 0 #fff0cfb8) drop-shadow(-.2cqw 0 0 #fff0cfb8)}
 .forest-map-node[data-level="1"] .forest-map-label{left:43%;top:calc(100% + 6.4cqw);transform:translateX(-50%);padding:.44cqw 1.3cqw}
+
+/* Original twelve-person welcome scene with independent terrain, sky and actor layers. */
+.family-welcome-showcase{isolation:isolate;display:block;background:#244340;overflow:hidden}
+.welcome-world-background,.welcome-world-weather,.welcome-world-terrain,.welcome-world-approach,.welcome-family-cast{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.welcome-world-background{object-fit:fill;z-index:0;animation:welcomeWorldLight 44s linear infinite}
+.welcome-world-weather{z-index:1;overflow:hidden}
+.welcome-world-sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.welcome-night-shade{opacity:0;animation:welcomeNight 44s linear infinite;mix-blend-mode:multiply}
+.welcome-stars{opacity:0;filter:drop-shadow(0 0 .5cqw #fff5c5);animation:welcomeStars 44s linear infinite}
+.welcome-stars circle:nth-child(3n){animation:welcomeTwinkle 2.5s ease-in-out infinite alternate;animation-delay:-.7s}.welcome-stars circle:nth-child(3n+1){animation:welcomeTwinkle 3.2s ease-in-out infinite alternate;animation-delay:-1.2s}
+.welcome-peakshine{animation:welcomePeak 44s linear infinite;mix-blend-mode:screen}
+.welcome-current{animation:welcomeCurrent 1.8s linear infinite;mix-blend-mode:screen}
+@keyframes welcomeCurrent{from{stroke-dashoffset:0}to{stroke-dashoffset:-45}}
+@keyframes welcomeTwinkle{0%{opacity:.5}100%{opacity:1}}
+@keyframes welcomeNight{0%,100%{opacity:0}8%,44%,60%{opacity:0}71%,94%{opacity:.31}}
+@keyframes welcomeStars{0%,60%,100%{opacity:0}68%,94%{opacity:.92}}
+@keyframes welcomePeak{0%,100%{opacity:.45}12%,32%{opacity:.88}52%{opacity:.63}70%,94%{opacity:.13}}
+/* The background's pixels remain anchored; only the localized objects and light change. */
+@keyframes welcomeWorldLight{0%,100%{filter:brightness(.91) saturate(1.08) sepia(.07)}15%,32%{filter:brightness(1.12) saturate(1.02) sepia(0)}51%{filter:brightness(.93) saturate(1.2) sepia(.11)}71%,94%{filter:brightness(.61) saturate(.78) sepia(.08) hue-rotate(10deg)}}
+@keyframes welcomeForegroundLight{0%,100%{filter:brightness(.96) saturate(1.06) sepia(.04)}15%,32%{filter:brightness(1.07) saturate(1.02) sepia(0)}51%{filter:brightness(.97) saturate(1.13) sepia(.09)}71%,94%{filter:brightness(.8) saturate(.84) hue-rotate(8deg)}}
+.welcome-weather-piece{position:absolute;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 .18cqw .12cqw #3e362824)}
+.welcome-weather-leaf{animation:welcomeFallingLeaf 8.5s ease-in-out infinite;animation-delay:var(--delay);transform-origin:center;opacity:0}
+.welcome-weather-plant,.welcome-weather-branch{transform-origin:50% 95%;animation:welcomePlants 4.9s ease-in-out infinite;animation-delay:var(--delay)}
+.welcome-weather-branch{transform-origin:2% 8%}
+@keyframes welcomeFallingLeaf{0%{opacity:0;transform:translate(0,0) rotate(-14deg)}14%{opacity:.78}58%{transform:translate(-2cqw,9cqw) rotate(23deg)}90%,100%{opacity:0;transform:translate(6cqw,17cqw) rotate(63deg)}}
+@keyframes welcomePlants{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(2.5deg)}}
+.welcome-world-terrain{z-index:2;overflow:hidden}
+.welcome-world-part{position:absolute;display:block;pointer-events:none;transform-origin:center center}
+.welcome-world-layer-image{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;animation:welcomeForegroundLight 44s linear infinite}
+.welcome-world-bus{animation:welcomeBus 6.4s ease-in-out infinite;transform-origin:50% 90%}
+.welcome-world-temple,.welcome-world-sign{animation:welcomeTemple 5.7s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes welcomeBus{0%,100%{transform:translateX(-.7cqw)}50%{transform:translateX(1.1cqw)}}
+@keyframes welcomeTemple{0%,100%{transform:translateY(0)}50%{transform:translateY(-.75cqw)}}
+.welcome-world-sun{animation:welcomeSunPath 44s linear infinite;z-index:-1}
+.welcome-world-sun .welcome-world-layer-image{filter:drop-shadow(0 0 4cqw #ffdc78b0);animation:none}
+@keyframes welcomeSunPath{0%{transform:translate(0,5cqw);opacity:.1}10%{transform:translate(5cqw,-1.5cqw);opacity:1}28%{transform:translate(24cqw,-15cqw);opacity:1}48%{transform:translate(49cqw,-2cqw);opacity:.92}59%{transform:translate(56cqw,4cqw);opacity:0}60%,98%{transform:translate(0,5cqw);opacity:0}100%{transform:translate(0,5cqw);opacity:.1}}
+.welcome-world-cloud,.welcome-world-cloud1,.welcome-world-cloud2,.welcome-world-cloud3{animation:welcomeCloud 12s ease-in-out infinite;z-index:-1}
+.welcome-world-cloud2{animation-delay:-4.5s}.welcome-world-cloud3{animation-delay:-8s}
+.welcome-world-cloud .welcome-world-layer-image,.welcome-world-cloud1 .welcome-world-layer-image,.welcome-world-cloud2 .welcome-world-layer-image,.welcome-world-cloud3 .welcome-world-layer-image{animation:welcomeForegroundLight 44s linear infinite}
+@keyframes welcomeCloud{0%,100%{transform:translateX(-1.4cqw)}50%{transform:translateX(2cqw)}}
+.welcome-world-lights{position:absolute;inset:0;pointer-events:none;opacity:0;animation:welcomeLights 44s linear infinite;mix-blend-mode:screen}
+.welcome-world-bus .welcome-world-lights{background:radial-gradient(ellipse at 26% 39%,#ffd8738c,transparent 13%),radial-gradient(ellipse at 44% 39%,#ffd8738c,transparent 13%),radial-gradient(ellipse at 63% 39%,#ffc75f82,transparent 13%),radial-gradient(ellipse at 82% 40%,#ffd8738c,transparent 13%)}
+.welcome-world-temple .welcome-world-lights{background:radial-gradient(ellipse at 23% 73%,#ffd87399,transparent 15%),radial-gradient(ellipse at 47% 74%,#ffd87399,transparent 16%),radial-gradient(ellipse at 70% 73%,#ffc75f82,transparent 15%)}
+@keyframes welcomeLights{0%,56%,100%{opacity:0}70%,94%{opacity:1}}
+.welcome-world-approach{z-index:3;overflow:visible;transform-origin:50% 59%;pointer-events:none}
+.welcome-world-approach.welcome-world-moving{animation:welcomeApproach 5.5s ease-out both}
+@keyframes welcomeApproach{0%{transform:translateY(-.25%) scale(.96)}100%{transform:translateY(1.5%) scale(1.045)}}
+.welcome-world-platform{z-index:0;overflow:visible}
+.welcome-family-cast{z-index:1;overflow:visible;animation:welcomeForegroundLight 44s linear infinite}
+.welcome-family-actor{position:absolute;width:0;height:0;overflow:visible;pointer-events:none}
+.welcome-family-actor::before{content:"";position:absolute;left:calc(var(--actor-h) * -.25);top:calc(var(--actor-h) * -.023);width:calc(var(--actor-h) * .5);height:calc(var(--actor-h) * .047);border-radius:50%;background:#242c2090;filter:blur(.5cqw);animation:welcomeShadows 44s linear infinite}
+@keyframes welcomeShadows{0%,100%{transform:translateX(.65cqw) scaleX(1.22);opacity:.75}20%,37%{transform:translateX(0) scaleX(.82);opacity:.9}51%{transform:translateX(-.7cqw) scaleX(1.25);opacity:.7}71%,94%{transform:translateX(0) scaleX(.9);opacity:.43}}
+.welcome-family-pose{display:block;position:absolute;left:0;top:0;transform:translate(-50%,-90.625%);object-fit:contain;max-width:none;pointer-events:none;filter:drop-shadow(0 .12cqw .17cqw #382f2928)}
+.welcome-family-action{opacity:0}
+.welcome-family-stand{animation:familyStill 5.3s step-end infinite;animation-delay:var(--delay)}
+.welcome-family-action{animation:familyAction 5.3s step-end infinite;animation-delay:var(--delay)}
+.welcome-family-rear .welcome-family-action{animation:familyAction 5.3s step-end infinite,familyHop 5.3s ease-in-out infinite;animation-delay:var(--delay),var(--delay)}
+@keyframes familyStill{0%,20%,51%,100%{opacity:1}30%,44%{opacity:0}}
+@keyframes familyAction{0%,20%,51%,100%{opacity:0}30%,44%{opacity:1}}
+@keyframes familyHop{0%,20%,51%,100%{translate:0 0}30%{translate:0 -2.05cqw}38%{translate:0 -3.4cqw}44%{translate:0 -2.2cqw}}
+.family-household-title{position:absolute;top:2.1%;left:2%;right:2%;z-index:4;text-align:center;color:#fff3d2;text-shadow:0 2px #925444,1px 0 #925444,-1px 0 #925444}
+.family-household-title h1{margin:0;font:800 4.57cqw/1.17 "Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;color:#fff3d2;letter-spacing:.02em}
+.family-household-title h1 span,.family-household-title h1 strong{display:block;white-space:nowrap}
+.family-household-title h1 strong{margin:1.6cqw 0 0;font-size:6.48cqw;color:#fff3d2;text-shadow:0 2px #98583f,1px 0 #98583f,-1px 0 #98583f}
+.family-welcome-tagline{position:absolute;z-index:4;top:73.15%;left:3%;right:3%;margin:0;color:#fff3d2;font:800 4.57cqw/1.25 "Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;white-space:nowrap;text-shadow:0 2px #2b4039,1px 0 #2b4039,-1px 0 #2b4039}
+.family-welcome-showcase .family-skip{position:absolute;z-index:4;top:81.34%;left:25.1%;right:25.1%;width:auto;min-height:0;height:12.75cqw;display:grid;place-items:center;border:2px solid #e7bd69;border-radius:6.2cqw;background:#49663c;color:#fff3d2;font-size:5.53cqw;line-height:1;font-weight:800;box-shadow:none;padding:0}
+.family-welcome-credit{position:absolute;z-index:4;top:91.9%;left:4%;right:4%;margin:0;color:#efca82;font:600 2.87cqw/1.1 system-ui;letter-spacing:.04em;white-space:nowrap;text-shadow:0 1px #29463d}
+@media(prefers-reduced-motion:reduce){.family-welcome-showcase .welcome-world-background,.family-welcome-showcase .welcome-world-weather *,.family-welcome-showcase .welcome-world-terrain *,.family-welcome-showcase .welcome-world-approach,.family-welcome-showcase .welcome-family-cast,.family-welcome-showcase .welcome-family-actor::before,.family-welcome-showcase .welcome-family-pose{animation:none!important}.welcome-family-stand{opacity:1!important}.welcome-family-action,.welcome-night-shade,.welcome-stars{opacity:0!important}.welcome-world-approach{transform:none!important}}
+
+/* Different characters keep their own tempo and subtle on-ground dance gestures. */
+.welcome-family-pose{transform-origin:50% 90.625%}
+.welcome-family-stand{animation:familyStill var(--dur,5.3s) step-end infinite,familyFootDance var(--dur,5.3s) ease-in-out infinite;animation-delay:var(--delay),var(--delay)}
+.welcome-family-action{animation:familyAction var(--dur,5.3s) step-end infinite,familyFootDance var(--dur,5.3s) ease-in-out infinite;animation-delay:var(--delay),var(--delay)}
+.welcome-family-rear .welcome-family-action{animation:familyAction var(--dur,5.3s) step-end infinite,familyHop var(--dur,5.3s) ease-in-out infinite;animation-delay:var(--delay),var(--delay)}
+@keyframes familyFootDance{0%,100%{translate:0 0;rotate:0deg}17%{translate:calc(var(--dance-x) * -1) 0;rotate:calc(var(--dance-angle) * -1)}37%{translate:var(--dance-x) 0;rotate:var(--dance-angle)}64%{translate:calc(var(--dance-x) * -.45) 0;rotate:calc(var(--dance-angle) * -.55)}82%{translate:calc(var(--dance-x) * .5) 0;rotate:calc(var(--dance-angle) * .5)}}
+.welcome-family-actor[data-role="xiaoai"]::after,.welcome-family-actor[data-role="mia"]::after{content:"♡";position:absolute;left:calc(var(--actor-h) * .25);top:calc(var(--actor-h) * -.72);font-size:2.4cqw;font-weight:800;color:#ffd7cc;text-shadow:0 1px #7a5143;opacity:0;animation:welcomeHeart var(--dur,5.3s) ease-in-out infinite;animation-delay:var(--delay);pointer-events:none}
+@keyframes welcomeHeart{0%,48%,100%{opacity:0;translate:0 .5cqw}55%{opacity:.8}70%{opacity:.85;translate:.45cqw -1.4cqw}82%{opacity:0;translate:.5cqw -1.9cqw}}
+@media(prefers-reduced-motion:reduce){.welcome-family-stand,.welcome-family-action,.welcome-family-actor::after{animation:none!important;translate:none!important;rotate:none!important}.welcome-family-actor::after{opacity:0}}
+
+.welcome-cheers{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.welcome-cheer{position:absolute;display:inline-block;transform:translate(-50%,0);padding:.45cqw .9cqw;background:#fff0d7ee;border:1px solid #a4774d;border-radius:3cqw;box-shadow:0 .25cqw .4cqw #794b3e38;color:#664b36;font-size:2.9cqw;font-weight:900;line-height:1.1;white-space:nowrap;opacity:0;animation:welcomeCheer 12s ease-in-out infinite;animation-delay:var(--cheer-delay)}
+.welcome-cheer:after{content:"";position:absolute;left:45%;bottom:-.7cqw;width:.9cqw;height:.9cqw;background:#fff0d7;border-right:1px solid #a4774d;border-bottom:1px solid #a4774d;transform:rotate(45deg)}
+@keyframes welcomeCheer{0%,100%{opacity:0;translate:0 .5cqw}3%,10%{opacity:1;translate:0 -.4cqw}17%,97%{opacity:0;translate:0 -2.4cqw}}
+@media(prefers-reduced-motion:reduce){.welcome-cheer{animation:none!important;opacity:0}}
+
+.welcome-world-cloud4{animation:welcomeCloud 14s ease-in-out infinite;animation-delay:-6.5s;z-index:-1}.welcome-world-cloud4 .welcome-world-layer-image{animation:welcomeForegroundLight 44s linear infinite}.welcome-cheer{font-family:'Klee One','BiauKai','DFKai-SB','KaiTi','Noto Serif TC',cursive;font-weight:900;font-size:3.2cqw;-webkit-text-stroke:.22px currentColor;letter-spacing:.01em;rotate:-3deg}.welcome-cheer:nth-child(even){rotate:3.5deg}.welcome-cheer:last-child{font-family:system-ui;font-size:3.7cqw;rotate:7deg}.welcome-world-bus .welcome-world-lights{background:radial-gradient(ellipse at 28% 33%,#ffd87381,transparent 13%),radial-gradient(ellipse at 43% 30%,#ffd87381,transparent 12%),radial-gradient(ellipse at 58% 35%,#ffc75f81,transparent 12%),radial-gradient(ellipse at 74% 38%,#ffd87381,transparent 11%),radial-gradient(ellipse at 87% 40%,#ffc75f81,transparent 10%)}
+
+.welcome-world-bus{animation-duration:8.8s}.welcome-world-bus:after{content:"";position:absolute;z-index:-1;left:6%;right:3%;bottom:1%;height:5%;background:#1c30294d;filter:blur(.6cqw);border-radius:50%;pointer-events:none}.welcome-world-bus:before{content:"";position:absolute;z-index:1;pointer-events:none;inset:0;background:conic-gradient(from 15deg at 41% 82%,transparent 0deg,#fff2cd14 14deg,transparent 34deg);opacity:.2;mask-image:radial-gradient(ellipse 4.8% 9.5% at 41% 82%,#000 0%,transparent 85%);animation:welcomeWheelGlint 1.4s linear infinite}@keyframes welcomeWheelGlint{0%,100%{opacity:.05}50%{opacity:.4}}@media(prefers-reduced-motion:reduce){.welcome-world-bus:before{animation:none!important}}

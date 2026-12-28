@@ -1,7 +1,7 @@
 import {Adventure,VIEW,PLATFORMS,SEEDS} from './engine.js';
 import { ForestAudio } from './sound.js';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage} from './role-selector.js?v=map-36f1410';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=map-36f1410';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage} from './role-selector.js?v=welcome-family12';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=welcome-family12';
 const audio=new ForestAudio(); let countdown=0, countMark=0;
 const g=new Adventure(),c=document.querySelector('#scene'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 const names=['idle','run1','run2','run3','crouch','jump','land','joy','seed','snail','lamp','cloud','mushroom','flowers','leaves','bigflower','platform','island','waterfall','river','forest'];
