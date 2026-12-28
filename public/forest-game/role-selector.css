@@ -262,3 +262,15 @@
 .welcome-family-rear .welcome-family-action{animation:familyAction var(--dur,5.3s) step-end infinite,familyHopSmall var(--dur,5.3s) ease-in-out infinite;animation-delay:var(--delay),var(--delay);rotate:none}
 @keyframes familyHopSmall{0%,20%,51%,100%{translate:0 0}30%{translate:0 -1.05cqw}38%{translate:0 -1.8cqw}44%{translate:0 -1cqw}}
 @media(prefers-reduced-motion:reduce){.welcome-family-front .welcome-family-pose,.welcome-family-rear .welcome-family-pose{animation:none!important;translate:none!important;rotate:none!important}}
+
+/* Latest direction: one warm sunrise into a stationary bright noon, with no sunset/night replay. */
+.welcome-world-background{animation:welcomeWorldMorning 18s ease-out both}.welcome-world-layer-image,.welcome-family-cast,.welcome-world-cloud4 .welcome-world-layer-image{animation:welcomeForegroundMorning 18s ease-out both}
+.welcome-world-sun{animation:welcomeSunRise 18s cubic-bezier(.2,.55,.3,1) both}.welcome-world-sun .welcome-world-layer-image{animation:none}
+.welcome-peakshine{animation:welcomePeakMorning 18s ease-out both}.welcome-night-shade,.welcome-stars,.welcome-world-lights{animation:none!important;opacity:0!important}
+.welcome-family-actor::before{animation:welcomeShadowsMorning 18s ease-out both}
+@keyframes welcomeWorldMorning{0%{filter:brightness(.93) saturate(1.11) sepia(.11)}45%{filter:brightness(1.04) saturate(1.07) sepia(.05)}100%{filter:brightness(1.12) saturate(1.02) sepia(0)}}
+@keyframes welcomeForegroundMorning{0%{filter:brightness(.96) saturate(1.08) sepia(.08)}100%{filter:brightness(1.07) saturate(1.02) sepia(0)}}
+@keyframes welcomeSunRise{0%{transform:translate(0,4.5cqw);opacity:.15}18%{opacity:1}100%{transform:translate(25cqw,-14cqw);opacity:1}}
+@keyframes welcomePeakMorning{0%{opacity:.35}100%{opacity:.82}}
+@keyframes welcomeShadowsMorning{0%{transform:translateX(.65cqw) scaleX(1.2);opacity:.72}100%{transform:translateX(0) scaleX(.82);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.welcome-world-background,.welcome-world-layer-image,.welcome-family-cast,.welcome-world-sun,.welcome-peakshine,.welcome-family-actor::before{animation:none!important}.welcome-world-sun{transform:translate(25cqw,-14cqw);opacity:1}}
