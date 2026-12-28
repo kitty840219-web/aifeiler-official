@@ -41,7 +41,7 @@ export default function VisitorQuestion(){
     if(lock.current||!consent||question.trim().length<2)return;
     lock.current=true;setBusy(true);const id=crypto.randomUUID(),q=question.trim();setQuestion("");
     setMessages(prev=>[...prev,{id,question:q,reply:{message:"小艾正在找答案…"}}]);
-    try{const reply=await request("ask",{question:q,consent:true});setMessages(prev=>prev.map(m=>m.id===id?{...m,reply,ticket:reply.ticket&&validTicket(reply.ticket)?reply.ticket:undefined,code:reply.code}:m))}
+    try{const reply=await request("ask",{question:q,consent:true,geminiConsent:true});setMessages(prev=>prev.map(m=>m.id===id?{...m,reply,ticket:reply.ticket&&validTicket(reply.ticket)?reply.ticket:undefined,code:reply.code}:m))}
     catch{setMessages(prev=>prev.map(m=>m.id===id?{...m,reply:{error:"目前未確認送出，請稍後重試。"}}:m))}
     finally{lock.current=false;setBusy(false)}
   }
@@ -61,7 +61,7 @@ export default function VisitorQuestion(){
       <label htmlFor="visitor-question" className="mb-2 block text-sm font-bold">傳訊息給小艾</label>
       <div className="flex items-end gap-2"><textarea id="visitor-question" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={500} required rows={2} className="min-w-0 flex-1 resize-y rounded-xl border border-[#bac6bb] bg-white p-3 text-base text-[#263e36]" placeholder="例如：商品型錄在哪裡？"/>
         <button type="submit" disabled={busy||!consent||question.trim().length<2} className="shrink-0 rounded-xl bg-[#45614c] px-4 py-3 font-bold text-white disabled:opacity-50">送出</button></div>
-      <label className="mt-3 flex items-start gap-2 text-sm leading-relaxed"><input type="checkbox" className="mt-1" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>同意匿名問題供查證及知識庫改善；請勿提供個人資料。</span></label>
+      <label className="mt-3 flex items-start gap-2 text-sm leading-relaxed"><input type="checkbox" className="mt-1" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>同意匿名問題供查證及知識庫改善，必要時交由 Google Gemini 比對（免費方案可能用於改善服務）；請勿提供個人資料。</span></label>
       <p className="mt-3 text-sm leading-relaxed text-[#525d54]">未查證問題會在本對話更新；可能需較久。急件請使用官網聯絡方式。案件資訊保留7天。</p>
       <p className="mt-2 text-sm"><a href={GATEWAY} className="underline" target="_blank" rel="noopener noreferrer">獨立問答入口</a></p>
     </form>
