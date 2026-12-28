@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-art-10';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-sumo-2';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -84,7 +84,7 @@ export function createLevelMap({game,onChoose,onBack}){
   scenery.append(figure);figures.set(id,{figure,x,y,w});
  }
  root.append(scenery);
- const header=document.createElement('header');header.className='forest-map-header';header.innerHTML='<h1>小艾的森林冒險</h1><p class="forest-map-subtitle">選擇關卡｜旅行地圖</p><p class="forest-map-role" aria-live="polite">第 1、2 關已開放</p>';root.append(header);
+ const header=document.createElement('header');header.className='forest-map-header';header.innerHTML='<h1>小艾的森林冒險</h1><p class="forest-map-subtitle">選擇關卡｜旅行地圖</p><p class="forest-map-role" aria-live="polite">第 0、1、2 關已開放</p>';root.append(header);
  const buttons=document.createElement('div');buttons.className='forest-map-nodes';buttons.setAttribute('aria-label','十個冒險關卡');root.append(buttons);
  const activeButtons=[],activeNodes=[];
  for(const node of NODES){
@@ -101,7 +101,11 @@ export function createLevelMap({game,onChoose,onBack}){
   }}
  }
  const error=document.createElement('p');error.className='forest-map-error';error.setAttribute('aria-live','assertive');error.hidden=true;root.append(error);
- const back=document.createElement('button');back.type='button';back.className='forest-map-back';back.textContent='返回選角';back.setAttribute('aria-label','返回角色選擇');back.onclick=()=>{if(busy)return;close();onBack(role,restart)};root.append(back);
+ const footer=document.createElement('div');footer.className='forest-map-footer';
+ const back=document.createElement('button');back.type='button';back.className='forest-map-back';back.textContent='返回選角';back.setAttribute('aria-label','返回角色選擇');back.onclick=()=>{if(busy)return;close();onBack(role,restart)};
+ const zero=document.createElement('button');zero.type='button';zero.className='forest-map-zero';zero.dataset.level='0';zero.setAttribute('aria-label','第0關・相撲對決');zero.innerHTML='<span class="forest-map-zero-badge">0</span><span>相撲對決</span>';activeButtons.push(zero);
+ zero.onclick=async()=>{if(busy)return;busy=true;stopGuides();activeButtons.forEach(b=>b.disabled=true);back.disabled=true;error.hidden=true;try{await onChoose(0,role,restart)}catch(e){error.textContent=e?.message||'相撲挑戰載入失敗，請再試一次。';error.hidden=false}finally{busy=false;activeButtons.forEach(b=>b.disabled=false);back.disabled=false;if(!root.hidden)startGuides()}};
+ footer.append(zero,back);root.append(footer);
  const guideBubble=document.createElement('div');guideBubble.className='forest-guide-bubble';guideBubble.hidden=true;guideBubble.setAttribute('aria-hidden','true');root.append(guideBubble);
  let guideTimer=0,walkTimer=0,currentGuide=null,guideIndex=0,guideRound=0;
  function prepareWalk(id){
@@ -133,7 +137,7 @@ export function createLevelMap({game,onChoose,onBack}){
  }
  function startGuides(){stopGuides();guideIndex=0;guideRound=0;for(const {node} of activeNodes){const guide=GUIDES[node.level];if(guide)prepareWalk(guide.id)}showGuide()}
  game.append(root);
- function open({selected,again=false}={}){role=selected||role;restart=again;busy=false;error.hidden=true;back.disabled=false;activeButtons.forEach(b=>b.disabled=false);root.querySelector('.forest-map-role').setAttribute('aria-label','第 1、2 關已開放。冒險夥伴：'+roleName(role));root.hidden=false;startGuides();try{activeButtons[0].focus({preventScroll:true})}catch{}}
+ function open({selected,again=false}={}){role=selected||role;restart=again;busy=false;error.hidden=true;back.disabled=false;activeButtons.forEach(b=>b.disabled=false);root.querySelector('.forest-map-role').setAttribute('aria-label','第 0、1、2 關已開放。冒險夥伴：'+roleName(role));root.hidden=false;startGuides();try{activeButtons[0].focus({preventScroll:true})}catch{}}
  function close(){stopGuides();root.hidden=true}
  return {open,close,get active(){return !root.hidden}};
 }

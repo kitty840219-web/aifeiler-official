@@ -383,3 +383,12 @@
 .forest-map-node.map-node-open:active img{animation:none;transform:translateX(-50%) scale(.96)}
 @keyframes mapIconBreathe{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.085)}}
 @media(prefers-reduced-motion:reduce){.forest-map-node.map-node-open img{animation:none!important}}
+
+/* Owner-marked map footer: add replayable level zero next to return selection. */
+.forest-map-footer{position:absolute;z-index:7;bottom:1.65%;left:5%;right:5%;display:flex;justify-content:center;align-items:center;gap:2.4cqw;pointer-events:auto}
+.forest-map-footer .forest-map-back{position:static;left:auto;bottom:auto;transform:none;min-width:32%;padding:1.65cqw 3.5cqw;font-size:3.15cqw!important}
+.forest-map-zero{display:flex;align-items:center;gap:1.4cqw;border:1px solid #f9dfa2;border-radius:6cqw;background:#9d4a33;color:#fff5d6;padding:1.1cqw 3.4cqw;font:800 3.3cqw system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 .85cqw #eebc68a8;animation:mapSumoGlow 2.2s ease-in-out infinite}
+.forest-map-zero-badge{display:grid;place-items:center;width:5.3cqw;height:5.3cqw;border:1px solid #f5d98a;background:#f5d892;color:#7d3826;border-radius:50%;font:900 3.4cqw/1 system-ui}
+.forest-map-zero:disabled{opacity:.65;animation:none}
+@keyframes mapSumoGlow{0%,100%{box-shadow:0 0 .4cqw #f8da83a0}50%{box-shadow:0 0 1.5cqw #fff1a5ed}}
+@media(prefers-reduced-motion:reduce){.forest-map-zero{animation:none}}

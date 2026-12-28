@@ -100,7 +100,7 @@ export default function Page() {
       {/* Static HTML pre-paint marker: direct links hide site chrome before React hydrates. */}
       <script dangerouslySetInnerHTML={{ __html: 'if(new URLSearchParams(location.search).get("game")==="1")document.documentElement.dataset.forestShareView="true";' }} />
       <DevelopmentNotice />
-      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-sumo-1`} />
+      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-sumo-2`} />
     </div>
   );
 }

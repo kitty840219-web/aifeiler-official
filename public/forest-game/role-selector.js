@@ -25,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-art-10');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-sumo-2');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
@@ -143,8 +143,8 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
   const musicPrompt=$('.family-music-prompt');let musicRequest=0;
   async function activateWelcomeMusic(){if(!onWelcomeStart)return;const request=++musicRequest;let played=null;try{played=await onWelcomeStart()}catch{played=false}if(request!==musicRequest||welcome.hidden)return;musicPrompt.hidden=played!==false;}
   welcome.addEventListener('click',event=>{if(!event.target.closest('.family-skip'))void activateWelcomeMusic()});
-  function launchSumo(){
-    if(level!==1){select();return}
+  function launchSumo(onReplayDone){
+    if(level!==1&&!onReplayDone){select();return}
     if(sumoWrap)return;
     welcome.hidden=true;panel.hidden=true;stopPreview();previewId='';
     const wrap=document.createElement('div');wrap.className='family-sumo-frame';wrap.setAttribute('aria-label','相撲挑戰');
@@ -153,15 +153,16 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
     Object.assign(frame.style,{position:'absolute',inset:'0',width:'100%',height:'100%',border:'0',display:'block'});
     const loading=document.createElement('div');Object.assign(loading.style,{position:'absolute',inset:'0',display:'grid',placeContent:'center',gap:'1em',textAlign:'center',color:'#ffedbd',background:'#6d2422',zIndex:'1',padding:'8%'});
     const text=document.createElement('p');text.textContent='準備快樂相撲…';
-    const skip=document.createElement('button');skip.type='button';skip.textContent='略過相撲，開始森林冒險';Object.assign(skip.style,{border:'1px solid #dfbb75',borderRadius:'15px',background:'#335449',color:'#fff2cf',fontWeight:'700',padding:'12px',cursor:'pointer'});skip.onclick=()=>select();
+    const complete=winner=>{if(typeof onReplayDone==='function'){close();onReplayDone();return}if(valid(winner))choice=winner;select()};
+    const skip=document.createElement('button');skip.type='button';skip.textContent='略過相撲，開始森林冒險';Object.assign(skip.style,{border:'1px solid #dfbb75',borderRadius:'15px',background:'#335449',color:'#fff2cf',fontWeight:'700',padding:'12px',cursor:'pointer'});skip.onclick=()=>complete(choice);
     loading.append(text,skip);wrap.append(frame,loading);sumoWrap=wrap;root.append(wrap);
     sumoListener=event=>{
       if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
       if(event.data?.type==='aifeiler-sumo-ready'){loading.remove();return}
-      if(event.data?.type==='aifeiler-sumo-completed'){if(valid(event.data.role))choice=event.data.role;select()}
+      if(event.data?.type==='aifeiler-sumo-completed'){complete(event.data.role)}
     };
     window.addEventListener('message',sumoListener);
-    const url=new URL('./sumo-prelude-v1.html',import.meta.url);url.searchParams.set('role',choice);frame.src=url.href;
+    const url=new URL('./sumo-prelude-v2.html',import.meta.url);url.searchParams.set('role',choice);frame.src=url.href;
   }
   $('.family-skip').onclick=()=>{void onWelcomeStart?.();launchSumo()};
   start.onclick=async()=>{
@@ -175,5 +176,6 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
     if(showWelcome){welcome.classList.remove('family-enter');void welcome.offsetWidth;welcome.classList.add('family-enter');welcomeScene?.play();musicPrompt.hidden=true;void activateWelcomeMusic();try{$('.family-skip').focus({preventScroll:true})}catch{}}else select()
   }
   function close(){stopSumo();clearTimeout(timer);stopPreview();previewId='';root.hidden=true}
-  return {open,close,get active(){return !root.hidden}};
+  function openSumo({selected:id=choice,onDone}={}){stopSumo();if(valid(id))choice=id;root.hidden=false;welcome.hidden=true;panel.hidden=true;launchSumo(onDone)}
+  return {open,openSumo,close,get active(){return !root.hidden}};
 }
