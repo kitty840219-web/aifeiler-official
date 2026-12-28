@@ -1,0 +1,52 @@
+export const VIEW={w:393,h:698};
+export const PLATFORMS=[
+ [0,485,265],[333,455,145],[542,412,125],[735,465,205],[1005,422,145],[1210,468,190],
+ [1460,430,140],[1670,480,270],[2008,441,145],[2215,403,145],[2425,460,220],[2710,418,125],[2896,480,235]
+].map(([x,y,w],i)=>({x,y,w,i}));
+export const SEEDS=[
+ [125,440],[215,438],[295,380],[365,415],[459,410],[507,343],[585,368],[640,365],[705,391],[807,416],
+ [920,420],[967,350],[1055,376],[1130,380],[1245,422],[1370,417],[1510,384],[1635,383],[1750,431],[2980,428]
+].map(([x,y],id)=>({x,y,id}));
+export const SNAILS=[{a:770,b:900,y:465,speed:29},{a:1700,b:1900,y:480,speed:34},{a:2450,b:2610,y:460,speed:36}];
+const W=3131,GRAVITY=1120,RUN=180,JUMP=520;
+export class Adventure{
+ constructor(){this.reset();}
+ reset(){this.x=55;this.y=485;this.vx=0;this.vy=0;this.facing=1;this.grounded=true;this.hearts=3;this.seeds=new Set();this.elapsed=0;this.state='ready';this.invulnerable=0;this.cooldown=0;this.bloom=0;this.pose='idle';this.landTime=0;this.celebrate=0;this.jumpBuffer=0;this.coyote=0;this.checkpoint={x:55,y:485};this.camera=0;this.events=[];this.snails=SNAILS.map(s=>({...s,x:s.a,dir:1,stun:0}));}
+ start(){if(this.state==='ready')this.state='playing'}
+ pause(){if(this.state==='playing')this.state='paused';else if(this.state==='paused')this.state='playing'}
+ restart(){this.reset();this.start()}
+ get progress(){return Math.max(0,Math.min(1,(this.x-55)/2945))}
+ get count(){return this.seeds.size}
+ hurt(){if(this.invulnerable>0||this.state!=='playing')return;this.hearts--;this.events.push({type:'hurt'});this.invulnerable=1.3;if(this.hearts<=0)this.state='lost'}
+ fall(){if(this.state!=='playing')return;this.invulnerable=0;this.hurt();if(this.state==='lost')return;Object.assign(this,{x:this.checkpoint.x,y:this.checkpoint.y,vx:0,vy:0,grounded:true});this.events.push({type:'respawn'})}
+ collect(id){if(this.seeds.has(id))return false;this.seeds.add(id);this.celebrate=.18;this.events.push({type:'seed',id});return true}
+ step(dt,input={}){
+  if(this.state!=='playing')return;
+  dt=Math.max(0,Math.min(dt,1/30));this.elapsed+=dt;
+  this.invulnerable=Math.max(0,this.invulnerable-dt);this.cooldown=Math.max(0,this.cooldown-dt);this.bloom=Math.max(0,this.bloom-dt);this.landTime=Math.max(0,this.landTime-dt);this.celebrate=Math.max(0,this.celebrate-dt);
+  this.jumpBuffer=input.jump?.14:Math.max(0,this.jumpBuffer-dt);this.coyote=this.grounded?.09:Math.max(0,this.coyote-dt);
+  let dir=(input.right?1:0)-(input.left?1:0);if(dir)this.facing=dir;
+  let target=dir*RUN;let accel=this.grounded?1400:850;
+  this.vx+=(Math.sign(target-this.vx)*Math.min(Math.abs(target-this.vx),accel*dt));if(Math.abs(this.vx)<1)this.vx=0;
+  if(input.seed&&this.cooldown<=0&&this.count>0&&this.grounded){this.bloom=.55;this.cooldown=2;this.vy=-650;this.grounded=false;this.coyote=0;this.jumpBuffer=0;this.events.push({type:'bloom'})}
+  else if(this.jumpBuffer>0&&this.coyote>0){this.vy=-JUMP;this.grounded=false;this.jumpBuffer=0;this.coyote=0;this.events.push({type:'jump'})}
+  const oldY=this.y;this.x=Math.max(14,Math.min(W-12,this.x+this.vx*dt));this.vy+=GRAVITY*dt;this.y+=this.vy*dt;
+  let landed=false;
+  if(this.vy>=0){const p=PLATFORMS.filter(p=>this.x+12>p.x&&this.x-12<p.x+p.w&&oldY<=p.y+2&&this.y>=p.y).sort((a,b)=>a.y-b.y)[0];if(p){this.y=p.y; if(!this.grounded&&this.vy>160){this.landTime=.11;this.events.push({type:'land'})}this.vy=0;landed=true;}}
+  this.grounded=landed;
+  if(this.y>590){this.fall();return}
+  if(this.grounded&&this.x>=1730&&this.x<1930&&this.checkpoint.x<1700){this.checkpoint={x:1760,y:480};this.events.push({type:'checkpoint'})}
+  for(const s of SEEDS){if(!this.seeds.has(s.id)&&Math.abs(this.x-s.x)<28&&Math.abs(this.y-34-s.y)<37)this.collect(s.id)}
+  for(const s of this.snails){
+   if(s.stun>0){s.stun-=dt;continue}
+   s.x+=s.dir*s.speed*dt;if(s.x>s.b){s.x=s.b;s.dir=-1}else if(s.x<s.a){s.x=s.a;s.dir=1}
+   if(Math.abs(this.x-s.x)<28&&this.y>s.y-28&&this.y-54<s.y){
+     if(this.vy>0&&oldY<s.y-23){this.y=s.y-28;this.vy=-320;this.grounded=false;s.stun=2;this.events.push({type:'bounce'})}
+     else if(this.invulnerable<=0){this.hurt();if(this.state==='playing'){Object.assign(this,{x:55,y:485,vx:0,vy:0,grounded:true,checkpoint:{x:55,y:485}});this.events.push({type:'respawn'});}}
+   }
+  }
+  if(this.grounded&&this.x>=3030){this.state='won';this.events.push({type:'win'});}
+  if(this.state==='won')this.pose='joy';else if(this.landTime>0)this.pose='land';else if(!this.grounded)this.pose=this.vy<-60?'jump':'land';else if(Math.abs(this.vx)>14){this.pose=['run1','run2','run3','run2'][Math.floor(this.elapsed*9)%4]}else this.pose=this.celebrate>0?'joy':'idle';
+  this.camera=Math.max(0,Math.min(W-VIEW.w,this.x-135));
+ }
+}

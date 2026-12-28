@@ -42,7 +42,7 @@ export const NAV = [
   { href: "/shop", label: "每日一句" },
   { href: "/horoscope", label: "星座運勢" },
   { href: "/tarot", label: "塔羅占卜" },
-  { href: "/learn", label: "星光遊樂園" },
+  { href: "/forest-adventure", label: "森林冒險" },
   { href: "/videos", label: "影音創作" },
   { href: "/phone-cases", label: "手機殼系列" },
   { href: "/pricing", label: "服務報價" },
