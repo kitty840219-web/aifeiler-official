@@ -951,7 +951,7 @@ export default function AccountingHelper() {
   const suggested = answer?.suggested ? ACCOUNTING_TOOLS.find(t => t.id === answer.suggested) : undefined;
 
   return (
-    <div className={styles.root} ref={rootRef} data-accounting-root>
+    <div className={styles.root} ref={rootRef} data-accounting-root data-accounting-view={view}>
       <div className={styles.container}>
         {view === "home" ? (
           <>
