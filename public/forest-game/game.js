@@ -1,12 +1,14 @@
-import {Adventure,VIEW,PLATFORMS,SEEDS} from './engine.js?v=forest-fade-4';
-import { ForestAudio } from './sound.js?v=forest-fade-4';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-fade-4';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-fade-4';
+import {hazardFontReady,drawHazardBubbles} from './hazard-dialog.js?v=forest-hazards-5';
+import {Adventure,VIEW,PLATFORMS,SEEDS} from './engine.js?v=forest-hazards-5';
+import { ForestAudio } from './sound.js?v=forest-hazards-5';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-hazards-5';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-hazards-5';
 const audio=new ForestAudio(); let countdown=0, countMark=0;
 const g=new Adventure(),c=document.querySelector('#scene'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 if(!audio.enabled){$('sound').textContent='♪×';$('sound').setAttribute('aria-label','開啟音效')}
 const names=['idle','run1','run2','run3','crouch','jump','land','joy','seed','snail','lamp','cloud','mushroom','flowers','leaves','bigflower','platform','island','waterfall','river','forest'];
-const art={};const artReady=Promise.all(names.map(key=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>{art[key]=i;ok()};i.onerror=fail;i.src='assets/'+key+(key==='forest'?'.jpg':'.webp')})));
+const art={};const baseArtReady=Promise.all(names.map(key=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>{art[key]=i;ok()};i.onerror=fail;i.src='assets/'+key+(key==='forest'?'.jpg':'.webp')})));
+const fearArtReady=Promise.all(['snail'].map(key=>new Promise(resolve=>{const image=new Image;image.onload=()=>{art[key+'-fear']=image;resolve()};image.onerror=()=>resolve();image.src='assets/'+key+'-fear.webp'})));const artReady=Promise.all([baseArtReady,fearArtReady,hazardFontReady()]);
 let role=readRole(),roleAtlas=null,roleReactions=null;
 const input={left:false,right:false,jump:false,seed:false};let edge={jump:false,seed:false},toastTime=0,last=0,clock=0,dragPointer=new Map(),previousState='ready';
 const setToast=(message,duration=2)=>{$('toast').textContent=message;toastTime=duration;};
@@ -39,7 +41,8 @@ function drawScene(t){const cam=g.camera;bg(t,cam);
  let wx=155-cam*.24%300;fit('waterfall',wx,550,80,100,0,false,.67);ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#d9efed';for(let j=0;j<8;j++){let x=wx-17+(j%4)*9,y=508+(j*13+t*38)%75;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2,y+16);ctx.stroke()}ctx.restore();
  for(const p of PLATFORMS)drawPlatform(p,cam,t);
  for(const s of SEEDS){if(g.seeds.has(s.id))continue;let dx=s.x-cam;if(dx<-35||dx>430)continue;let y=s.y+Math.sin(t*3+s.id*.8)*3;ctx.save();ctx.shadowColor='#fbd57d';ctx.shadowBlur=12+Math.sin(t*4+s.id)*4;fit('seed',dx,y,19,23,Math.sin(t*2+s.id)*.12);ctx.restore()}
- for(const sn of g.snails){let x=sn.x-cam;if(x<-60||x>450)continue;fit('snail',x,sn.y-15,43,32,Math.sin(t*3)*.025,sn.dir<0,sn.stun>0?.45:1)}
+ for(const sn of g.snails){let x=sn.x-cam;if(x<-60||x>450)continue;const scared=g.state==='playing'&&sn.stun<=0&&Math.abs(sn.x-g.x)<165&&!!art['snail-fear'],scale=scared?.97+.025*Math.sin(t*18):1;fit(scared?'snail-fear':'snail',x,sn.y-15+(1-scale)*16,43*scale,32*scale,Math.sin(t*(scared?21:3))*.025,sn.dir<0,sn.stun>0?.45:1)}
+ drawHazardBubbles(ctx,g,t,SEEDS.filter(s=>!g.seeds.has(s.id)));
  for(const [x,y] of [[1760,480],[3050,480]]){const dx=x-cam;ctx.save();ctx.shadowColor='#f8ca62';ctx.shadowBlur=12+10*Math.sin(t*4);fit('lamp',dx,y-42,65,92,Math.sin(t*1.1)*.021,false,.8+.2*Math.sin(t*3));ctx.restore()}
  if(g.bloom>0){fit('flowers',g.x-cam,g.y+12,65,65,Math.sin(t*5)*.1,false,.8);}
  // Character animation changes independently of position; each pose is an isolated transparent PNG.

@@ -294,7 +294,7 @@
 @media(prefers-reduced-motion:reduce){.welcome-world-approach{transform:translateY(8.9%) scale(1.022)!important}}
 
 /* Local licensed handwritten typography; welcome only. */
-@font-face{font-family:AifeilerHandwriting;src:url('roles/welcome/type/family-handwritten.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:AifeilerHandwriting;src:url('roles/welcome/type/family-handwritten-hazard.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
 .family-household-title{top:16.5%;left:3%;right:3%;color:#fff2cc;text-shadow:none}
 .family-household-title h1{font-family:AifeilerHandwriting,"Noto Sans TC",sans-serif;font-weight:700;font-size:5.6cqw;line-height:1.1;letter-spacing:.03em;text-shadow:0 .45cqw .55cqw #244333bf,0 .15cqw #674d35}
 .family-household-title h1 strong{margin:.62cqw 0 0;font-size:6.8cqw;line-height:1.12;font-weight:700;text-shadow:0 .45cqw .55cqw #244333bf,0 .15cqw #674d35;-webkit-text-stroke:.16cqw #604a31;paint-order:stroke fill}

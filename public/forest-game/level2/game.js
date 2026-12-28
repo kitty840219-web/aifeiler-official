@@ -1,12 +1,14 @@
-import {Adventure,VIEW,PLATFORMS,SEEDS,INGOTS} from './engine.js?v=forest-fade-4';
-import { ForestAudio } from './sound.js?v=forest-fade-4';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-fade-4';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-fade-4';
+import {hazardFontReady,drawHazardBubbles} from '../hazard-dialog.js?v=forest-hazards-5';
+import {Adventure,VIEW,PLATFORMS,SEEDS,INGOTS} from './engine.js?v=forest-hazards-5';
+import { ForestAudio } from './sound.js?v=forest-hazards-5';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-hazards-5';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-hazards-5';
 const audio=new ForestAudio(); let countdown=0, countMark=0;
 const g=new Adventure(),c=document.querySelector('#scene'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 if(!audio.enabled){$('sound').textContent='♪×';$('sound').setAttribute('aria-label','開啟音效')}
 const names=['idle','run1','run2','run3','crouch','jump','land','joy','cloud','leaves','platform','island','waterfall','river','village','lantern','sun','plum','sakura','blossom','petals','house','envelope','ingot','orange','firecracker','beam'];
-const art={};const artReady=Promise.all(names.map(key=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>{art[key]=i;ok()};i.onerror=fail;i.src='assets/'+key+(key==='village'?'.jpg':'.png')})));
+const art={};const baseArtReady=Promise.all(names.map(key=>new Promise((ok,fail)=>{let i=new Image;i.onload=()=>{art[key]=i;ok()};i.onerror=fail;i.src='assets/'+key+(key==='village'?'.jpg':'.png')})));
+const fearArtReady=Promise.all(['orange','firecracker'].map(key=>new Promise(resolve=>{const image=new Image;image.onload=()=>{art[key+'-fear']=image;resolve()};image.onerror=()=>resolve();image.src='assets/'+key+'-fear.webp'})));const artReady=Promise.all([baseArtReady,fearArtReady,hazardFontReady()]);
 let role=readRole(),roleAtlas=null,roleReactions=null;
 const input={left:false,right:false,jump:false,seed:false};let edge={jump:false,seed:false},toastTime=0,last=0,clock=0,dragPointer=new Map(),previousState='ready';
 const setToast=(message,duration=2)=>{$('toast').textContent=message;toastTime=duration;};
@@ -66,7 +68,8 @@ function drawScene(t){const cam=g.camera;bg(t,cam);
  for(const p of PLATFORMS)drawPlatform(p,cam,t);
  for(const s of SEEDS){if(g.seeds.has(s.id))continue;let dx=s.x-cam;if(dx<-35||dx>430)continue;let y=s.y+Math.sin(t*3+s.id*.8)*3;glow(dx,y,24,'#fbd17c',.24+.08*Math.sin(t*4+s.id));fit('envelope',dx,y,24,31,Math.sin(t*1.6+s.id)*.15)}
  for(const i of INGOTS){if(g.ingots.has(i.id))continue;let dx=i.x-cam;if(dx<-35||dx>430)continue;glow(dx,i.y,31,'#ffd764',.35+.1*Math.sin(t*2.8));fit('ingot',dx,i.y+Math.sin(t*2.2)*4,31,32)}
- for(const ob of g.snails){let x=ob.x-cam;if(x<-60||x>450)continue;const isOrange=ob.kind==='orange';fit(ob.kind,x,ob.y-(isOrange?16:23),isOrange?42:29,isOrange?38:47,isOrange?t*ob.dir*1.8:Math.sin(t*2)*.045,false,ob.stun>0?.45:1)}
+ for(const ob of g.snails){let x=ob.x-cam;if(x<-60||x>450)continue;const isOrange=ob.kind==='orange',scared=g.state==='playing'&&ob.stun<=0&&Math.abs(ob.x-g.x)<165&&!!art[ob.kind+'-fear'];const scale=scared?.97+.025*Math.sin(t*18):1;const ww=isOrange?42:29,hh=isOrange?38:47;fit(scared?ob.kind+'-fear':ob.kind,x,ob.y-(isOrange?16:23)+(1-scale)*hh/2,ww*scale,hh*scale,scared?Math.sin(t*21)*.027:(isOrange?t*ob.dir*1.8:Math.sin(t*2)*.045),false,ob.stun>0?.45:1)}
+ drawHazardBubbles(ctx,g,t,[...SEEDS.filter(s=>!g.seeds.has(s.id)),...INGOTS.filter(i=>!g.ingots.has(i.id))]);
  if(g.boost>0){for(let i=0;i<4;i++){let x=g.x-cam-g.facing*(15+i*9),y=g.y-18+Math.sin(t*15+i)*5;glow(x,y,12,'#ffdd85',.7-i*.12)}}
  const opacity=(g.pose==='hurt'||g.pose==='fall')?1:(g.invulnerable>0&&Math.floor(t*13)%2===0?.45:1);
  if(!drawRoleReaction(ctx,roleReactions,g.pose,g.x-cam,g.y,87.125,g.facing)&&!drawRoleSprite(ctx,roleAtlas,g.pose,g.x-cam,g.y,87.125,g.facing,opacity)){const a=art[g.pose]||art.idle,scale=.205,hh=a.height*scale,ww=a.width*scale;draw(g.pose,g.x-cam,g.y-hh/2-2,ww,hh,0,g.facing<0,opacity);}
