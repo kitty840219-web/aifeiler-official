@@ -286,3 +286,9 @@
 /* All four independent clouds share the one-shot morning lighting; their drift alone continues. */
 .welcome-world-cloud1 .welcome-world-layer-image,.welcome-world-cloud2 .welcome-world-layer-image,.welcome-world-cloud3 .welcome-world-layer-image,.welcome-world-cloud4 .welcome-world-layer-image{animation:welcomeForegroundMorning 18s ease-out both}
 @media(prefers-reduced-motion:reduce){.welcome-world-cloud1 .welcome-world-layer-image,.welcome-world-cloud2 .welcome-world-layer-image,.welcome-world-cloud3 .welcome-world-layer-image,.welcome-world-cloud4 .welcome-world-layer-image{animation:none!important}}
+
+/* Match the owner's iPhone red-arrow reference: the platform lower edge sits just above Start. */
+@keyframes welcomeApproach{0%{transform:translateY(8%) scale(.985)}100%{transform:translateY(8.9%) scale(1.022)}}
+.family-welcome-tagline{top:88.95%;font-size:3.2cqw;line-height:1.1}
+.family-welcome-credit{top:92.25%}
+@media(prefers-reduced-motion:reduce){.welcome-world-approach{transform:translateY(8.9%) scale(1.022)!important}}
