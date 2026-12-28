@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL} from './role-selector.js?v=forest-win-8';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-guide-9';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -29,6 +29,20 @@ const PEOPLE=Object.freeze([
  ["emma",0.643,0.377,0.15104],
  ["yuan-yuan",0.31,0.325,0.14336]
 ]);
+// The guides remain tied to their grounded map coordinates. Later levels use the
+// same feature automatically only after their NODES entry becomes enabled.
+const GUIDES={
+ 1:{id:'xiaoai',dx:-.044,dy:-.009,bx:.33,by:.806,lines:['這邊出發囉！','點第一關！','來森林探險吧！']},
+ 2:{id:'mia',dx:-.035,dy:.006,bx:.83,by:.603,lines:['紅包在這裡！','下一站來囉！','快點我旁邊！']},
+ 3:{id:'una',dx:-.025,dy:.004,bx:.83,by:.53,lines:['跟我一起走！','新旅程在這裡！','快來找我！']},
+ 4:{id:'happy-li',dx:-.027,dy:0,bx:.44,by:.49,lines:['這邊有驚喜！','一起往前走！','輪到這一關囉！']},
+ 5:{id:'xiao-zheng',dx:.027,dy:.004,bx:.20,by:.35,lines:['準備好了嗎？','快來探險！','出發，向前走！']},
+ 6:{id:'lama',dx:.025,dy:-.003,bx:.42,by:.39,lines:['來我這邊！','點點亮起的關卡！','加油，我們走！']},
+ 7:{id:'emma',dx:-.022,dy:.002,bx:.64,by:.275,lines:['新的挑戰來啦！','這條路好有趣！','下一關一起玩！']},
+ 8:{id:'yuan-yuan',dx:.018,dy:-.003,bx:.29,by:.23,lines:['找到我了嗎？','這裡可以進去！','點一下就出發！']},
+ 9:{id:'a-mei',dx:-.02,dy:0,bx:.85,by:.49,lines:['我們一起加油！','快來集合！','就差一點啦！']},
+ 10:{id:'a-da-zai',dx:.016,dy:-.002,bx:.73,by:.13,lines:['最後一站囉！','終點就在這裡！','衝向最後的冒險！']}
+};
 function createMapScenery(){
  const layer=document.createElement('div');layer.className='forest-map-weather';layer.setAttribute('aria-hidden','true');
  // Normalized coordinates are taped to the actual illustration. Stream highlights are clipped to painted river/waterfall beds.
@@ -63,33 +77,63 @@ export function createLevelMap({game,onChoose,onBack}){
  let role='xiaoai',restart=false,busy=false;
  const root=document.createElement('section');root.className='forest-level-map';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','選擇森林冒險關卡');root.style.backgroundImage='url("'+imgURL('world.webp')+'")';
  const backgroundPreload=new Image();backgroundPreload.src=imgURL('world.webp');root.append(createMapScenery());
- const scenery=document.createElement('div');scenery.className='forest-map-family';scenery.setAttribute('aria-hidden','true');
+ const figures=new Map(),walkLoads=new Map();const scenery=document.createElement('div');scenery.className='forest-map-family';scenery.setAttribute('aria-hidden','true');
  for(const [i,[id,x,y,w]] of PEOPLE.entries()){
-  const figure=document.createElement('div');figure.className='forest-map-person';figure.style.setProperty('--x',(x*100)+'%');figure.style.setProperty('--y',(y*100)+'%');figure.style.setProperty('--w',(w*100)+'%');figure.style.setProperty('--wave-delay',(-i*.68)+'s');
+  const figure=document.createElement('div');figure.className='forest-map-person';figure.dataset.person=id;figure.style.setProperty('--x',(x*100)+'%');figure.style.setProperty('--y',(y*100)+'%');figure.style.setProperty('--w',(w*100)+'%');figure.style.setProperty('--wave-delay',(-i*.68)+'s');
   for(const pose of ['front','wave']){const img=document.createElement('img');img.className='forest-map-pose forest-map-'+pose;img.alt='';img.draggable=false;img.decoding='async';img.src=roleArt(id,pose);figure.append(img)}
-  scenery.append(figure)
+  scenery.append(figure);figures.set(id,{figure,x,y,w});
  }
  root.append(scenery);
  const header=document.createElement('header');header.className='forest-map-header';header.innerHTML='<h1>小艾的森林冒險</h1><p class="forest-map-subtitle">選擇關卡｜旅行地圖</p><p class="forest-map-role" aria-live="polite">第 1、2 關已開放</p>';root.append(header);
  const buttons=document.createElement('div');buttons.className='forest-map-nodes';buttons.setAttribute('aria-label','十個冒險關卡');root.append(buttons);
- const activeButtons=[];
+ const activeButtons=[],activeNodes=[];
  for(const node of NODES){
   const button=document.createElement('button');button.type='button';button.className='forest-map-node '+(node.enabled?'map-node-open':'map-node-locked');button.dataset.level=String(node.level);button.style.setProperty('--x',(node.x*100)+'%');button.style.setProperty('--y',(node.y*100)+'%');button.style.setProperty('--w',(node.w*100)+'%');button.disabled=!node.enabled;button.setAttribute('aria-label','第'+node.level+'關・'+(node.enabled?node.title:'未開放'));
   const icon=document.createElement('img');icon.alt='';icon.draggable=false;icon.src=imgURL(node.icon||'locked.webp');button.append(icon);
   const number=document.createElement('span');number.className='forest-map-number';number.textContent=String(node.level);button.append(number);
-  if(node.enabled){const label=document.createElement('span');label.className='forest-map-label';label.textContent=node.title;button.append(label);}
+  if(node.enabled){const label=document.createElement('span');label.className='forest-map-label';label.textContent=node.title;button.append(label);const arrow=document.createElement('span');arrow.className='forest-map-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='▼';button.append(arrow);}
   buttons.append(button);
-  if(node.enabled){activeButtons.push(button);button.onclick=async()=>{
-   if(busy)return;busy=true;activeButtons.forEach(b=>b.disabled=true);back.disabled=true;error.hidden=true;
+  if(node.enabled){activeButtons.push(button);activeNodes.push({node,button});button.onclick=async()=>{
+   if(busy)return;busy=true;stopGuides();activeButtons.forEach(b=>b.disabled=true);back.disabled=true;error.hidden=true;
    try{await onChoose(node.level,role,restart)}
    catch(e){error.textContent=e?.message||'關卡載入失敗，請再試一次。';error.hidden=false}
-   finally{busy=false;activeButtons.forEach(b=>b.disabled=false);back.disabled=false}
+   finally{busy=false;activeButtons.forEach(b=>b.disabled=false);back.disabled=false;if(!root.hidden)startGuides()}
   }}
  }
  const error=document.createElement('p');error.className='forest-map-error';error.setAttribute('aria-live','assertive');error.hidden=true;root.append(error);
  const back=document.createElement('button');back.type='button';back.className='forest-map-back';back.textContent='返回選角';back.setAttribute('aria-label','返回角色選擇');back.onclick=()=>{if(busy)return;close();onBack(role,restart)};root.append(back);
+ const guideBubble=document.createElement('div');guideBubble.className='forest-guide-bubble';guideBubble.hidden=true;guideBubble.setAttribute('aria-hidden','true');root.append(guideBubble);
+ let guideTimer=0,walkTimer=0,currentGuide=null,guideIndex=0,guideRound=0;
+ function prepareWalk(id){
+  if(walkLoads.has(id))return;
+  const actor=figures.get(id);if(!actor)return;
+  walkLoads.set(id,loadRoleAtlas(id,1).then(atlas=>{
+   for(let i=0;i<3;i++){const image=document.createElement('img');image.className='forest-map-pose forest-map-walk walk-'+i;image.alt='';image.draggable=false;image.src=rolePoseImage(atlas,'run'+(i+1));actor.figure.append(image)}
+   actor.figure.classList.add('walk-ready');
+  }).catch(()=>{}));
+ }
+ function clearHighlight(){
+  for(const b of activeButtons)b.classList.remove('map-guide-active');
+  if(currentGuide){const {figure,x,y}=currentGuide;figure.classList.remove('guide-walking','guide-speaking');figure.style.setProperty('--x',x*100+'%');figure.style.setProperty('--y',y*100+'%');currentGuide=null;}
+  guideBubble.hidden=true;clearTimeout(walkTimer);
+ }
+ function stopGuides(){clearTimeout(guideTimer);clearHighlight();}
+ function showGuide(){
+  if(root.hidden||busy||!activeNodes.length)return;
+  clearHighlight();const {node,button}=activeNodes[guideIndex%activeNodes.length],guide=GUIDES[node.level];button.classList.add('map-guide-active');
+  if(guide&&figures.has(guide.id)){
+   const actor=figures.get(guide.id);currentGuide=actor;prepareWalk(guide.id);
+   const {figure,x,y}=actor;figure.style.setProperty('--guide-face',guide.dx<0?'-1':'1');
+   if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){figure.classList.add('guide-walking');figure.style.setProperty('--x',(x+guide.dx)*100+'%');figure.style.setProperty('--y',(y+guide.dy)*100+'%');}
+   const line=guide.lines[guideRound%guide.lines.length];guideBubble.textContent=line;guideBubble.style.setProperty('--bx',guide.bx*100+'%');guideBubble.style.setProperty('--by',guide.by*100+'%');
+   walkTimer=setTimeout(()=>{if(root.hidden||currentGuide!==actor)return;figure.classList.remove('guide-walking');figure.classList.add('guide-speaking');guideBubble.hidden=false;},650);
+  }
+  guideIndex++;if(guideIndex%activeNodes.length===0)guideRound++;
+  guideTimer=setTimeout(showGuide,4200);
+ }
+ function startGuides(){stopGuides();guideIndex=0;guideRound=0;for(const {node} of activeNodes){const guide=GUIDES[node.level];if(guide)prepareWalk(guide.id)}showGuide()}
  game.append(root);
- function open({selected,again=false}={}){role=selected||role;restart=again;busy=false;error.hidden=true;back.disabled=false;activeButtons.forEach(b=>b.disabled=false);root.querySelector('.forest-map-role').setAttribute('aria-label','第 1、2 關已開放。冒險夥伴：'+roleName(role));root.hidden=false;try{activeButtons[0].focus({preventScroll:true})}catch{}}
- function close(){root.hidden=true}
+ function open({selected,again=false}={}){role=selected||role;restart=again;busy=false;error.hidden=true;back.disabled=false;activeButtons.forEach(b=>b.disabled=false);root.querySelector('.forest-map-role').setAttribute('aria-label','第 1、2 關已開放。冒險夥伴：'+roleName(role));root.hidden=false;startGuides();try{activeButtons[0].focus({preventScroll:true})}catch{}}
+ function close(){stopGuides();root.hidden=true}
  return {open,close,get active(){return !root.hidden}};
 }
