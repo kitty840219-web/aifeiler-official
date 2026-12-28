@@ -1,2 +1,2 @@
-// The two stages share the quiet, original event-only sound engine.
-export {ForestAudio} from '../sound.js?v=forest-sfx-1';
+// Shared quiet original audio effects.
+export {ForestAudio} from '../sound.js?v=forest-reaction-1';

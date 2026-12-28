@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL} from './role-selector.js?v=forest-sfx-1';
+import {roleName,roleURL} from './role-selector.js?v=forest-reaction-1';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;

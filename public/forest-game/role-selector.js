@@ -1,4 +1,4 @@
-import {createFamilyWelcome} from './welcome-scene.js?v=forest-sfx-1';
+import {createFamilyWelcome} from './welcome-scene.js?v=forest-reaction-1';
 // Approved family character roster and shared forest selector for both playable levels.
 const ROSTER=Object.freeze([
   {id:'xiaoai',name:'小艾'}, {id:'a-mei',name:'阿梅'}, {id:'lama',name:'Lama'},
@@ -25,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-sfx-1');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-reaction-1');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
@@ -36,6 +36,16 @@ export function loadRoleAtlas(id,level){
     });atlases.set(key,promise);promise.catch(()=>atlases.delete(key));
   }return atlases.get(key)
 }
+export async function loadRoleReactions(id,level){
+ const key=stageId(valid(id)?id:'xiaoai',level);const [hurt,fall]=await Promise.all([loadPreviewPose(key,'hurt'),loadPreviewPose(key,'fall')]);return {hurt,fall};
+}
+export function drawRoleReaction(ctx,reactions,pose,x,feet,visualHeight,facing=1){
+ const image=reactions?.[pose];if(!image)return false;
+ // Reaction art has the same 464px foot line, but the seated/crying artwork should be visibly lower than its standing reference.
+ const factor=pose==='hurt'?.68:.95;const size=visualHeight*512/400*factor;
+ ctx.save();ctx.translate(x,feet-2);ctx.scale(facing<0?-1:1,1);ctx.globalAlpha=1;ctx.drawImage(image,-size/2,-464*size/512,size,size);ctx.restore();return true;
+}
+
 export function drawRoleSprite(ctx,sheet,pose,x,feet,visualHeight,facing=1,opacity=1){
   if(!sheet)return false;
   const i=Math.max(0,POSES.indexOf(pose));
