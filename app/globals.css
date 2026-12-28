@@ -491,5 +491,5 @@ html[data-view-mode="mobile"] body:has([data-game-page="play"]) > nav[aria-label
 
 /* Accounting controls must stay tappable and visible above the fixed mobile navigation. */
 html:has([data-accounting-root]) { scroll-padding-top: 90px; scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-html[data-view-mode="mobile"] body:has([data-accounting-view="category"], [data-accounting-view="ledger"]) > nav[aria-label="浮動快捷連結"] { display: none; }
-@media (max-width: 640px) { body:has([data-accounting-view="category"], [data-accounting-view="ledger"]) > nav[aria-label="浮動快捷連結"] { display: none; } }
+html[data-view-mode="mobile"] body:has([data-accounting-root]) > nav[aria-label="浮動快捷連結"] { display: none; }
+@media (max-width: 640px) { body:has([data-accounting-root]) > nav[aria-label="浮動快捷連結"] { display: none; } }
