@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -35,11 +35,24 @@ jobs:
       - run: npm run test:maintenance
       - run: npm run test:quotes
       - run: npm run test:portfolio
+      - run: npm run test:accounting
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_KEY }}
           NEXT_PUBLIC_GOOGLE_MAPS_PLACE_ID: ${{ vars.GOOGLE_MAPS_PLACE_ID }}
+      - name: Install browser for accounting interaction tests
+        if: github.event_name == 'pull_request'
+        run: npx playwright install chromium --with-deps
+      - name: Verify accounting phone and desktop interactions
+        if: github.event_name == 'pull_request'
+        run: npm run test:accounting:ui
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'pull_request' && always()
+        with:
+          name: accounting-screen-verification
+          path: accounting-screenshots/
+          if-no-files-found: ignore
       - name: Publish out/ to gh-pages branch
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/claude/esim-phone-network-idg4ui'
         run: |

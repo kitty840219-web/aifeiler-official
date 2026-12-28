@@ -12,7 +12,9 @@
     "start": "next start",
     "lint": "eslint .",
     "sync:portfolio": "node scripts/import-portfolio-pages.cjs",
-    "test:portfolio": "node --test scripts/import-portfolio-pages.test.cjs"
+    "test:portfolio": "node --test scripts/import-portfolio-pages.test.cjs",
+    "test:accounting": "node --test scripts/test-accounting.mjs",
+    "test:accounting:ui": "node scripts/test-accounting-ui.mjs"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",

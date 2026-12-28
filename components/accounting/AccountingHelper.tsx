@@ -21,40 +21,12 @@ import { exportNodeAsJpg, exportRowsAsExcel, type ExportRow } from "@/lib/accoun
 import { loadAccountingHistory, saveAccountingRecord, type AccountingRecord } from "@/lib/accounting/history";
 import { ACCOUNTING_RESOURCES } from "@/lib/accounting/resources";
 import { ACCOUNTING_TOOLS, type AccountingToolId } from "@/lib/accounting/tools";
-import Star from "@/components/Star";
+import DailyLedger from "./DailyLedger";
+import styles from "./Accounting.module.css";
 
-const fmt = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+const fmt = (n: number) => "NT$ " + Math.round(n).toLocaleString("en-US");
 
-const SUGGESTED_PROMPTS = ["我要算利潤", "營業稅怎麼算？", "發票要怎麼開", "怎麼成立公司"];
-
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, []);
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 pt-8" onClick={onClose}>
-      <div className="relative h-full max-h-[85svh] w-full max-w-[430px]" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="關閉小幫手"
-          className="absolute -right-2 -top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-gold text-xl font-bold text-night-dark shadow-soft transition hover:bg-gold-light"
-        >
-          ✕
-        </button>
-        <div className="flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] border border-gold/30 bg-night-dark p-5 text-paper shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <h3 className="font-serif text-lg font-bold text-paper">{title}</h3>
-          <div className="mt-4">{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+const SUGGESTED_PROMPTS = ["如何開發票？", "怎麼算利潤？", "如何成立公司？"];
 
 function NumberField({ label, value, onChange, suffix }: { label: string; value: string; onChange: (v: string) => void; suffix?: string }) {
   return (
@@ -66,7 +38,7 @@ function NumberField({ label, value, onChange, suffix }: { label: string; value:
           inputMode="decimal"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-transparent text-sm text-paper outline-none"
+          className="w-full bg-transparent text-base text-paper outline-none"
           placeholder="0"
         />
         {suffix && <span className="shrink-0 text-xs text-paper/50">{suffix}</span>}
@@ -77,9 +49,9 @@ function NumberField({ label, value, onChange, suffix }: { label: string; value:
 
 function ResultRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex items-center justify-between py-1.5 ${strong ? "text-base font-bold text-gold-light" : "text-sm text-paper"}`}>
+    <div className={`flex min-w-0 items-start justify-between gap-3 py-1.5 ${strong ? "text-base font-bold text-gold-light" : "text-sm text-paper"}`}>
       <span className={strong ? "" : "text-paper/60"}>{label}</span>
-      <span className="font-mono">{value}</span>
+      <span className="min-w-0 break-words text-right font-mono">{value}</span>
     </div>
   );
 }
@@ -91,6 +63,10 @@ function num(v: string) {
 
 // 檔名須用英數字：中文檔名交給瀏覽器的 <a download> 屬性在部分環境會被忽略，
 // 導致存下來的檔案沒有副檔名、也打不開。標題文字（顯示在 Excel 內容裡）維持中文即可。
+function CalculateButton({ resultRef }: { resultRef: React.RefObject<HTMLDivElement | null> }) {
+  return <button type="button" onClick={() => resultRef.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} className="w-full rounded-xl bg-gold px-4 py-3 text-base font-bold text-night-dark focus-visible:outline focus-visible:outline-2">立即試算</button>;
+}
+
 function ExportButtons({
   nodeRef,
   slug,
@@ -135,25 +111,26 @@ function ExportButtons({
   );
 }
 
-function ProfitTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
-  const [price, setPrice] = useState("899");
-  const [cost, setCost] = useState("320");
-  const [feePercent, setFeePercent] = useState("8");
-  const [shipping, setShipping] = useState("60");
-  const [ad, setAd] = useState("30");
+function ProfitTool({ onDone, project = false }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void; project?: boolean }) {
+  const [price, setPrice] = useState(project ? "10000" : "899");
+  const [cost, setCost] = useState(project ? "3500" : "320");
+  const [feePercent, setFeePercent] = useState(project ? "0" : "8");
+  const [shipping, setShipping] = useState(project ? "0" : "60");
+  const [ad, setAd] = useState(project ? "0" : "30");
   const result = calcProfit(num(price), num(cost), num(feePercent), num(shipping), num(ad));
   const resultRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="space-y-3">
-      <NumberField label="商品售價" value={price} onChange={setPrice} suffix="元" />
-      <NumberField label="成本" value={cost} onChange={setCost} suffix="元" />
-      <NumberField label="平台抽成" value={feePercent} onChange={setFeePercent} suffix="%" />
-      <NumberField label="物流費" value={shipping} onChange={setShipping} suffix="元" />
-      <NumberField label="廣告費" value={ad} onChange={setAd} suffix="元" />
+      <NumberField label={project ? "接案收入" : "商品售價"} value={price} onChange={setPrice} suffix="元" />
+      <NumberField label={project ? "預估總成本" : "成本"} value={cost} onChange={setCost} suffix="元" />
+      <NumberField label="平台抽成（選填）" value={feePercent} onChange={setFeePercent} suffix="%" />
+      <NumberField label="物流費（選填）" value={shipping} onChange={setShipping} suffix="元" />
+      <NumberField label="廣告費（選填）" value={ad} onChange={setAd} suffix="元" />
+      <CalculateButton resultRef={resultRef} />
       <div ref={resultRef} className="mt-4 rounded-xl bg-night-light/25 p-4">
         <ResultRow label="平台抽成金額" value={fmt(result.platformFee)} />
-        <ResultRow label="實際利潤" value={fmt(result.profit)} strong />
+        <ResultRow label="預估利潤" value={fmt(result.profit)} strong />
         <ResultRow label="利潤率" value={`${result.margin}%`} strong />
       </div>
       <ExportButtons
@@ -161,13 +138,13 @@ function ProfitTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
         slug="profit-calc"
         title="利潤試算"
         rows={[
-          { label: "商品售價", value: fmt(num(price)) },
+          { label: project ? "接案收入" : "商品售價", value: fmt(num(price)) },
           { label: "成本", value: fmt(num(cost)) },
           { label: "平台抽成", value: `${feePercent}%` },
           { label: "物流費", value: fmt(num(shipping)) },
           { label: "廣告費", value: fmt(num(ad)) },
           { label: "平台抽成金額", value: fmt(result.platformFee) },
-          { label: "實際利潤", value: fmt(result.profit) },
+          { label: "預估利潤", value: fmt(result.profit) },
           { label: "利潤率", value: `${result.margin}%` },
         ]}
       />
@@ -190,14 +167,16 @@ function ProfitTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
   );
 }
 
-function CostTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
-  const [items, setItems] = useState<CostItem[]>([
+function CostTool({ onDone, product = false }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void; product?: boolean }) {
+  const [items, setItems] = useState<CostItem[]>(product ? [{ label: "商品總成本", amount: 2400 }] : [
     { label: "材料工具", amount: 150 },
     { label: "平台抽成", amount: 72 },
     { label: "物流費", amount: 60 },
   ]);
-  const [price, setPrice] = useState("899");
+  const [price, setPrice] = useState(product ? "" : "899");
+  const [quantity, setQuantity] = useState(product ? "30" : "1");
   const result = calcCost(items, num(price));
+  const unit = Math.max(0, Math.floor(num(quantity))) > 0 ? result.total / Math.floor(num(quantity)) : null;
   const resultRef = useRef<HTMLDivElement>(null);
 
   function updateItem(i: number, patch: Partial<CostItem>) {
@@ -229,9 +208,12 @@ function CostTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date"
       >
         ＋ 新增一項
       </button>
-      <NumberField label="商品售價（選填，用來算成本率）" value={price} onChange={setPrice} suffix="元" />
+      {product && <NumberField label="商品件數" value={quantity} onChange={setQuantity} suffix="件" />}
+      <NumberField label="商品／接案總售價（選填，用來算成本率）" value={price} onChange={setPrice} suffix="元" />
+      <CalculateButton resultRef={resultRef} />
       <div ref={resultRef} className="mt-4 rounded-xl bg-night-light/25 p-4">
         <ResultRow label="總成本" value={fmt(result.total)} strong />
+        {product && unit !== null && <ResultRow label="單件成本" value={`NT$ ${unit.toLocaleString("en-US", { maximumFractionDigits: 2 })}`} strong />}
         {num(price) > 0 && <ResultRow label="成本率" value={`${result.ratio}%`} />}
       </div>
       <ExportButtons
@@ -242,6 +224,7 @@ function CostTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date"
           ...items.map((item) => ({ label: item.label, value: fmt(item.amount) })),
           { label: "商品售價", value: fmt(num(price)) },
           { label: "總成本", value: fmt(result.total) },
+          ...(product && unit !== null ? [{ label: "商品件數", value: String(Math.floor(num(quantity))) }, { label: "單件成本", value: `NT$ ${unit.toFixed(2)}` }] : []),
           ...(num(price) > 0 ? [{ label: "成本率", value: `${result.ratio}%` }] : []),
         ]}
       />
@@ -309,6 +292,7 @@ function SplitTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date
         ＋ 新增一位
       </button>
       {result.percentSum !== 100 && <p className="text-xs text-blush">目前比例總和 {result.percentSum}%，建議調整到 100%</p>}
+      <CalculateButton resultRef={resultRef} />
       <div ref={resultRef} className="mt-4 space-y-1 rounded-xl bg-night-light/25 p-4">
         {result.results.map((r) => (
           <ResultRow key={r.label} label={`${r.label}（${r.percent}%）`} value={fmt(r.amount)} />
@@ -343,8 +327,8 @@ function SplitTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date
 }
 
 function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
-  const [mode, setMode] = useState<"taxIncluded" | "untaxed">("taxIncluded");
-  const [amount, setAmount] = useState("3000");
+  const [mode, setMode] = useState<"taxIncluded" | "untaxed">("untaxed");
+  const [amount, setAmount] = useState("1000");
   const [sellerName, setSellerName] = useState("");
   const [sellerId, setSellerId] = useState("");
   const [buyerType, setBuyerType] = useState<"company" | "individual">("individual");
@@ -374,7 +358,7 @@ function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
       </div>
       <NumberField label={mode === "taxIncluded" ? "含稅金額" : "未稅金額"} value={amount} onChange={setAmount} suffix="元" />
 
-      <p className="pt-1 text-xs font-semibold text-paper/60">賣方（開立發票方）</p>
+      <p className="pt-1 text-xs font-semibold text-paper/60">賣方（試算資料，可選填）</p>
       <label className="block">
         <span className="mb-1.5 block text-xs font-semibold text-paper/60">賣方名稱／抬頭</span>
         <input
@@ -404,7 +388,7 @@ function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
             onClick={() => setBuyerType("company")}
             className={`flex-1 pb-2 text-center transition ${buyerType === "company" ? "text-gold-light" : "text-paper/60"}`}
           >
-            <span className="block text-sm font-bold">開給公司</span>
+            <span className="block text-sm font-bold">公司買受人</span>
             <span className="block text-[11px]">三聯式發票</span>
           </button>
           <button
@@ -412,7 +396,7 @@ function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
             onClick={() => setBuyerType("individual")}
             className={`flex-1 pb-2 text-center transition ${buyerType === "individual" ? "text-gold-light" : "text-paper/60"}`}
           >
-            <span className="block text-sm font-bold">開給個人</span>
+            <span className="block text-sm font-bold">個人買受人</span>
             <span className="block text-[11px]">二聯式發票</span>
           </button>
         </div>
@@ -427,7 +411,7 @@ function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
         <input
           value={buyerName}
           onChange={(e) => setBuyerName(e.target.value)}
-          placeholder={isTriplicate ? "例如：○○有限公司" : "選填，會印在發票上"}
+          placeholder={isTriplicate ? "例如：○○有限公司" : "選填，僅呈現在本機試算結果"}
           className="w-full rounded-xl border border-gold/20 bg-night-light/20 px-3 py-2.5 text-sm text-paper outline-none"
         />
       </label>
@@ -445,6 +429,7 @@ function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
         </label>
       )}
 
+      <CalculateButton resultRef={resultRef} />
       <div ref={resultRef} className="mt-4 rounded-xl bg-night-light/25 p-4">
         {(sellerName || sellerId) && (
           <>
@@ -462,7 +447,7 @@ function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
         <ResultRow label="營業稅額（5%）" value={fmt(result.tax)} />
         <ResultRow label="含稅總額" value={fmt(result.taxIncluded)} strong />
       </div>
-      <p className="text-[11px] leading-[var(--site-leading-body)] text-paper/50">＊{isTriplicate ? "三聯式發票" : "二聯式發票"}：{isTriplicate ? "開立給公司行號、機關團體等營業人，買受人統編為必填。" : "開立給一般消費者，買受人姓名為選填。"}</p>
+      <p className="text-[11px] leading-[var(--site-leading-body)] text-paper/50">＊{isTriplicate ? "三聯式發票" : "二聯式發票"}：{isTriplicate ? "實際開立資格與必要欄位須依主管機關規定確認。" : "僅試算一般應稅交易，不代表有開立發票資格。"}</p>
       <ExportButtons
         nodeRef={resultRef}
         slug="invoice-calc"
@@ -484,7 +469,7 @@ function InvoiceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
           onDone({
             tool: "invoice",
             toolLabel: "發票小幫手",
-            title: buyerName ? `${buyerName}．${isTriplicate ? "三聯式發票" : "二聯式發票"}` : isTriplicate ? "開立三聯式發票" : "開立二聯式發票",
+            title: isTriplicate ? "三聯式發票試算" : "二聯式發票試算",
             resultLabel: "含稅",
             resultValue: fmt(result.taxIncluded),
           })
@@ -507,11 +492,12 @@ function TaxTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">
     <div className="space-y-3">
       <NumberField label="銷項稅額（本期銷貨）" value={salesTax} onChange={setSalesTax} suffix="元" />
       <NumberField label="進項稅額（本期進貨／費用）" value={purchaseTax} onChange={setPurchaseTax} suffix="元" />
+      <CalculateButton resultRef={resultRef} />
       <div ref={resultRef} className="mt-4 rounded-xl bg-night-light/25 p-4">
         {result.payable > 0 ? (
           <ResultRow label="本期應繳稅額" value={fmt(result.payable)} strong />
         ) : (
-          <ResultRow label="本期留抵／可退稅額" value={fmt(result.refundable)} strong />
+          <ResultRow label="暫估溢付額（非核准退稅）" value={fmt(result.refundable)} strong />
         )}
       </div>
       <ExportButtons
@@ -523,7 +509,7 @@ function TaxTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">
           { label: "進項稅額", value: fmt(num(purchaseTax)) },
           result.payable > 0
             ? { label: "本期應繳稅額", value: fmt(result.payable) }
-            : { label: "本期留抵／可退稅額", value: fmt(result.refundable) },
+            : { label: "暫估溢付額（非核准退稅）", value: fmt(result.refundable) },
         ]}
       />
       <button
@@ -533,7 +519,7 @@ function TaxTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">
             tool: "tax",
             toolLabel: "營業稅小幫手",
             title: "營業稅試算",
-            resultLabel: "應繳稅額",
+            resultLabel: result.payable > 0 ? "應繳稅額" : "暫估溢付額",
             resultValue: fmt(result.payable || result.refundable),
           })
         }
@@ -546,7 +532,7 @@ function TaxTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">
 }
 
 function PayrollTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
-  const [base, setBase] = useState("32000");
+  const [base, setBase] = useState("35000");
   const [bonus, setBonus] = useState("0");
   const [insurance, setInsurance] = useState("1200");
   const [tax, setTax] = useState("0");
@@ -559,8 +545,10 @@ function PayrollTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
       <NumberField label="加班費／獎金" value={bonus} onChange={setBonus} suffix="元" />
       <NumberField label="勞健保自付額" value={insurance} onChange={setInsurance} suffix="元" />
       <NumberField label="代扣所得稅" value={tax} onChange={setTax} suffix="元" />
+      <CalculateButton resultRef={resultRef} />
       <div ref={resultRef} className="mt-4 rounded-xl bg-night-light/25 p-4">
         <ResultRow label="應發薪資" value={fmt(result.gross)} />
+        <ResultRow label="扣除金額" value={fmt(num(insurance) + num(tax))} />
         <ResultRow label="實領薪資" value={fmt(result.netPay)} strong />
       </div>
       <ExportButtons
@@ -598,15 +586,18 @@ function PayrollTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "da
 function LaborInsuranceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
   const [salary, setSalary] = useState("32000");
   const [dependents, setDependents] = useState("0");
-  const result = calcLaborInsurance(num(salary), num(dependents));
+  const [year, setYear] = useState<2026 | 2027>(() => new Intl.DateTimeFormat("en", {timeZone: "Asia/Taipei", year: "numeric"}).format(new Date()) === "2026" ? 2026 : 2027);
+  const result = calcLaborInsurance(num(salary), num(dependents), year);
   const resultRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="space-y-3">
-      <NumberField label="投保薪資" value={salary} onChange={setSalary} suffix="元" />
+      <label className="block"><span className="mb-1.5 block text-xs font-semibold text-paper/60">試算年度</span><select value={year} onChange={e => setYear(e.target.value === "2026" ? 2026 : 2027)} className="w-full rounded-xl border border-gold/20 bg-night-light/20 px-3 py-2.5 text-base text-paper"><option value="2026">2026（115 年）</option><option value="2027">2027（116 年）</option></select></label>
+      <NumberField label="投保薪資（自行填寫適用級距）" value={salary} onChange={setSalary} suffix="元" />
       <NumberField label="健保眷屬人數" value={dependents} onChange={setDependents} suffix="人" />
+      <CalculateButton resultRef={resultRef} />
       <div ref={resultRef} className="mt-4 space-y-1 rounded-xl bg-night-light/25 p-4">
-        <ResultRow label="勞保費（員工負擔）" value={fmt(result.laborEmployee)} />
+        <ResultRow label="勞保及就保（員工負擔）" value={fmt(result.laborEmployee)} />
         <ResultRow label="健保費（員工負擔）" value={fmt(result.healthEmployee)} />
         <ResultRow label="員工自付合計" value={fmt(result.employeeTotal)} strong />
         <div className="my-2 h-px bg-gold/15" />
@@ -620,7 +611,7 @@ function LaborInsuranceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id
         rows={[
           { label: "投保薪資", value: fmt(num(salary)) },
           { label: "健保眷屬人數", value: `${num(dependents)}人` },
-          { label: "勞保費（員工負擔）", value: fmt(result.laborEmployee) },
+          { label: "勞保及就保（員工負擔）", value: fmt(result.laborEmployee) },
           { label: "健保費（員工負擔）", value: fmt(result.healthEmployee) },
           { label: "員工自付合計", value: fmt(result.employeeTotal) },
           { label: "勞退提撥（雇主 6%）", value: fmt(result.pensionEmployer) },
@@ -628,7 +619,7 @@ function LaborInsuranceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id
         ]}
       />
       <p className="text-[11px] leading-[var(--site-leading-body)] text-paper/50">
-        ＊員工健保費依本人實際眷屬數（最多計收至本人＋3 位眷屬）計算；雇主負擔則依全國平均眷屬數 1.56 人計算，與員工實際眷屬數無關。簡化參考費率，實際請以勞保局／健保署最新公告費率與級距為準。
+        ＊以一般受僱者同時參加勞保及就保為例；2026 勞保普通事故 11.5%＋就保 1%；2027 勞保 12%＋就保 1%。健保費率 5.17%，眷屬最多3位，雇主平均計入0.56位。未含職災保險等，勞保、健保、勞退級距可能不同，請依各主管機關實際核定。
       </p>
       <button
         type="button"
@@ -651,7 +642,7 @@ function LaborInsuranceTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id
 
 function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
   const [rent, setRent] = useState("25000");
-  const [landlordType, setLandlordType] = useState<"individual" | "company">("individual");
+  const [landlordType, setLandlordType] = useState<"individual" | "company" | "companyNoInvoice">("individual");
   const [landlordName, setLandlordName] = useState("");
   const [landlordId, setLandlordId] = useState("");
   const result = calcRentalWithholding(num(rent), landlordType);
@@ -665,16 +656,17 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
           onClick={() => setLandlordType("individual")}
           className={`flex-1 rounded-lg py-2 text-xs font-semibold ${landlordType === "individual" ? "bg-gold text-night-dark" : "text-paper/60"}`}
         >
-          房東是個人
+          境內居住個人
         </button>
         <button
           type="button"
           onClick={() => setLandlordType("company")}
           className={`flex-1 rounded-lg py-2 text-xs font-semibold ${landlordType === "company" ? "bg-gold text-night-dark" : "text-paper/60"}`}
         >
-          房東是公司／行號
+          境內營業人（有發票）
         </button>
       </div>
+      {landlordType !== "individual" && <label className="block text-sm text-paper"><input type="checkbox" checked={landlordType === "company"} onChange={e => setLandlordType(e.target.checked ? "company" : "companyNoInvoice")} /> 房東依法開立統一發票</label>}
       <label className="block">
         <span className="mb-1.5 block text-xs font-semibold text-paper/60">房東姓名／抬頭（選填）</span>
         <input
@@ -686,7 +678,7 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
       </label>
       <label className="block">
         <span className="mb-1.5 block text-xs font-semibold text-paper/60">
-          {landlordType === "individual" ? "房東身分證字號（選填，開立免扣繳憑單用）" : "房東統一編號（選填）"}
+          {landlordType === "individual" ? "房東身分證字號（選填，本機試算用）" : "房東統一編號（選填）"}
         </span>
         <input
           value={landlordId}
@@ -696,6 +688,7 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
         />
       </label>
       <NumberField label="每月租金" value={rent} onChange={setRent} suffix="元" />
+      <CalculateButton resultRef={resultRef} />
       {result.needsWithholding ? (
         <div ref={resultRef} className="mt-4 rounded-xl bg-night-light/25 p-4">
           {(landlordName || landlordId) && (
@@ -706,7 +699,7 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
           )}
           <ResultRow label="租金所得扣繳稅額（10%）" value={fmt(result.withholding)} />
           <ResultRow
-            label={num(rent) >= 20010 ? "二代健保補充保費（2.11%）" : "二代健保補充保費（未達門檻免收）"}
+            label={landlordType !== "individual" ? "個人補充保費（不適用）" : num(rent) >= 20000 ? "二代健保補充保費（2.11%）" : "二代健保補充保費（未達門檻免收）"}
             value={fmt(result.supplementaryPremium)}
           />
           <ResultRow label="實付房東金額" value={fmt(result.netPayment)} strong />
@@ -719,7 +712,7 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
               <div className="my-2 h-px bg-gold/15" />
             </>
           )}
-          <p className="text-sm leading-[var(--site-leading-body)] text-paper/80">房東是公司或行號時免辦理租金扣繳，請直接請對方開立統一發票。</p>
+          <p className="text-sm leading-[var(--site-leading-body)] text-paper/80">房東為境內營利事業依法開立統一發票時，這個租金所得試算以免扣繳處理。</p>
         </div>
       )}
       <ExportButtons
@@ -737,11 +730,11 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
                 { label: "二代健保補充保費（2.11%）", value: fmt(result.supplementaryPremium) },
                 { label: "實付房東金額", value: fmt(result.netPayment) },
               ]
-            : [{ label: "備註", value: "房東是公司或行號時免辦理租金扣繳" }]),
+            : [{ label: "備註", value: "境內營利事業依法開立統一發票者免扣繳" }]),
         ]}
       />
       <p className="text-[11px] leading-[var(--site-leading-body)] text-paper/50">
-        ＊房東為個人時，公司／行號支付租金需按 10% 扣繳所得稅；單次給付達 20,010 元（113 年起）需另扣 2.11% 二代健保補充保費。實際規定請以國稅局最新公告為準。
+        ＊限境內居住個人／境內固定營業場所一般租金；10% 每次應扣稅額不超過2,000元免扣，境內營利事業依法開發票者免扣。個人租金單次達20,000元，補充保費2.11%（單次費基上限1,000萬元）；特殊免扣、非居住者、另代負擔租稅等情況請查正式規定。
       </p>
       <button
         type="button"
@@ -749,7 +742,7 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
           onDone({
             tool: "rental",
             toolLabel: "租金扣繳小幫手",
-            title: landlordName ? `${landlordName}．租金 ${fmt(num(rent))}` : `租金 ${fmt(num(rent))}（${landlordType === "individual" ? "個人房東" : "公司房東"}）`,
+            title: `租金 ${fmt(num(rent))}（${landlordType === "individual" ? "個人房東" : "公司房東"}）`,
             resultLabel: "實付金額",
             resultValue: fmt(result.netPayment),
           })
@@ -765,27 +758,27 @@ function RentalTool({ onDone }: { onDone: (r: Omit<AccountingRecord, "id" | "dat
 const COMPANY_STEPS = [
   { title: "公司名稱預查", desc: "到經濟部「公司名稱及所營事業預查系統」查詢並保留特取名稱。" },
   { title: "準備登記文件", desc: "章程、股東名冊、資本額存款證明、負責人身分證明等。" },
-  { title: "資本額存入銀行", desc: "開立籌備處帳戶存入資本額；達一定金額需會計師簽證。" },
+  { title: "資本額存入銀行", desc: "依設立程序開立籌備戶、存入資本額；公司資本額應經會計師查核簽證。" },
   { title: "線上一站式申請", desc: "至「公司設立一站式線上申請作業」送件（公司登記＋稅籍登記＋工商憑證）。" },
   { title: "領取核准函與統編", desc: "完成審核後取得公司登記核准函及統一編號。" },
   { title: "刻公司大小章、開戶", desc: "刻製公司大小章，並以核准文件開立公司銀行帳戶。" },
-  { title: "請購統一發票", desc: "向國稅局請購統一發票，正式開始營運與開立發票。" },
+  { title: "確認發票與稅籍", desc: "向國稅局確認稅籍及使用統一發票資格後依核定辦理。" },
 ];
 
 const COMPANY_QA = [
   { q: "成立公司好還是行號比較好？", a: "行號設立較簡單、記帳相對單純，但負責人須負無限清償責任；公司（有限公司）則是股東以出資額為限負責，日後也能視經營規模再由行號改組為公司。" },
   { q: "資本額要準備多少？", a: "法規並未硬性規定最低資本額，但建議至少要能支應開辦初期的必要費用，資本額過低仍可能被承辦人員要求補充說明或退件。" },
-  { q: "統一編號可以自己選嗎？", a: "統編是由主管機關隨機配發，無法指定；若拿到的號碼不滿意，可以向核發單位申請更改一次。" },
+  { q: "統一編號可以自己選嗎？", a: "統一編號由主管機關核配，若要變更請直接向登記機關確認適用規定。" },
   { q: "公司登記後還沒開始營業，需要繳稅嗎？", a: "只要完成登記即取得稅籍，仍需依規定辦理相關申報；實際是否須繳稅則視當期有無銷售額與所得而定，建議先與會計師確認。" },
-  { q: "可以用自己的住家登記公司地址嗎？", a: "可以，但公司屬獨立法人，須簽立正式租賃契約並認列租金所得；行號則可用房屋所有人、配偶或直系血親的房屋簽立無償使用同意書。" },
+  { q: "可以用自己的住家登記公司地址嗎？", a: "須先確認登記地址、建物使用用途、租約或使用同意書，以及相關地方規定；請向登記主管機關確認。" },
 ];
 
 const ACCOUNTING_FAQ = [
-  { q: "還沒辦理稅籍登記，被國稅局查獲前後有差嗎？", a: "透過網路銷售貨物或勞務，當月銷售額未達起徵點（銷售貨物 10 萬元、銷售勞務 5 萬元）可以暫免辦理稅籍登記；一旦達到起徵點，應於次月底前完成登記。查獲前主動補辦，只會就已達起徵點後至補辦登記前的銷售額補徵營業稅；查獲後才補辦，除了補稅外還會被處以罰鍰，建議一達到起徵點就儘早辦理。" },
-  { q: "什麼時候一定要開始開立統一發票？", a: "只要被國稅局核定為應使用發票的營業人，或原本免用發票、但當月營業額達到 20 萬元，就必須開始開立統一發票。" },
+  { q: "還沒辦理稅籍登記，被國稅局查獲前後有差嗎？", a: "透過網路銷售貨物或勞務，當月銷售額未達起徵點（銷售貨物 10 萬元、銷售勞務 5 萬元）可以暫免辦理稅籍登記；一旦達到起徵點，應於次月底前完成登記。建議達到起徵點立即辦理；補稅及裁罰依具體情況及最新財政部規定判斷。" },
+  { q: "什麼時候一定要開始開立統一發票？", a: "只要被國稅局核定為應使用發票的營業人，或原本免用發票、但每月銷售額超過20萬元，除依法免用統一發票者外，原則上由國稅局核定使用統一發票。" },
   { q: "買家棄標或殺價成交，銷售額要怎麼算？", a: "可以向拍賣平台申請出具交易證明，或提供實際匯款紀錄等佐證資料，經國稅局審核認定後，就能把實際少收的差額從銷售額中扣除。" },
-  { q: "只做網路銷售，商業登記要怎麼辦？", a: "如果本身已有實體店面、只是同時在網路上販售，登記方式跟一般實體商家相同；如果完全沒有實體店面、純網路銷售，則需要在營業項目中額外加註「F399040 無店面零售業」。" },
-  { q: "網拍商品的發票要什麼時候寄給買家？", a: "原則上：還沒收到貨款的話，出貨時就要隨貨附上發票；已經先收到貨款的話，收到款項當下就要開立發票。若商品有鑑賞期、可以免費退貨，可以等鑑賞期過後再寄出紙本發票；但雲端電子發票不適用這個延後寄送的規定。" },
+  { q: "只做網路銷售，商業登記要怎麼辦？", a: "如果本身已有實體店面、只是同時在網路上販售，登記方式跟一般實體商家相同；純網路銷售也應依實際經營項目及主管機關要求填列網路銷售資料。" },
+  { q: "網拍商品的發票要什麼時候寄給買家？", a: "開立及交付時間視交易型態、收款、出貨與發票種類而異，請依統一發票使用辦法及國稅局公告確認。" },
 ];
 
 function QaAccordion({ items }: { items: { q: string; a: string }[] }) {
@@ -853,9 +846,9 @@ function CompanyGuide() {
   );
 }
 
-function ToolBody({ id, onDone }: { id: AccountingToolId; onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
-  if (id === "profit") return <ProfitTool onDone={onDone} />;
-  if (id === "cost") return <CostTool onDone={onDone} />;
+function ToolBody({ id, onDone, category }: { id: AccountingToolId; category: string; onDone: (r: Omit<AccountingRecord, "id" | "date">) => void }) {
+  if (id === "profit") return <ProfitTool onDone={onDone} project={category === "project"} />;
+  if (id === "cost") return <CostTool onDone={onDone} product={category === "product"} />;
   if (id === "split") return <SplitTool onDone={onDone} />;
   if (id === "invoice") return <InvoiceTool onDone={onDone} />;
   if (id === "tax") return <TaxTool onDone={onDone} />;
@@ -865,27 +858,73 @@ function ToolBody({ id, onDone }: { id: AccountingToolId; onDone: (r: Omit<Accou
   return <CompanyGuide />;
 }
 
+type CategoryId = "project" | "product" | "tax" | "payroll";
+const CATEGORIES: { id: CategoryId; number: string; title: string; summary: string; intro: string; tools: AccountingToolId[]; prompt: string }[] = [
+  { id: "project", number: "01", title: "接案與報價", summary: "成本／分潤／利潤", intro: "從成本出發，讓每一次報價更有把握。", tools: ["profit", "split", "cost"], prompt: "我想要提高利潤，有什麼方法？" },
+  { id: "product", number: "02", title: "商品與廣告", summary: "售價／抽成／成本", intro: "先弄清楚成本，再決定商品價格。", tools: ["cost", "profit", "split"], prompt: "如何把廣告費分攤到每件商品？" },
+  { id: "tax", number: "03", title: "發票與稅務", summary: "發票／營業稅／租金", intro: "先試算，再依你的身分與適用規則辦理。", tools: ["invoice", "tax", "rental"], prompt: "我該怎麼確認自己的開票資格？" },
+  { id: "payroll", number: "04", title: "薪資與設立", summary: "薪資／勞健保／公司", intro: "從薪資估算到設立準備，一次找到入口。", tools: ["payroll", "laborInsurance", "company"], prompt: "我需要準備哪些公司設立資料？" },
+];
+const TOOL_NAMES: Record<AccountingToolId, string> = { profit: "利潤試算", split: "分潤試算", cost: "成本試算", invoice: "發票試算", tax: "營業稅試算", rental: "租金扣繳", payroll: "薪資試算", laborInsurance: "勞健保試算", company: "公司設立" };
+const TOOL_INTROS: Record<AccountingToolId, string> = { profit: "估算收入扣除成本及費用後的結果。", cost: "輸入成本項目、金額及件數，快速掌握成本。", split: "填入總金額和各成員比例，確認分潤。", invoice: "以一般應稅交易 5% 進行含稅、未稅金額試算；此處不會開立正式發票。", tax: "以自行填入的銷項及可扣抵進項稅額估算，不等同正式申報。", rental: "一般境內租金扣繳及補充保費估算。", payroll: "輸入薪資及自行確認的扣除金額，預覽結果。", laborInsurance: "輸入適用投保金額及年度，試算一般受僱者負擔。", company: "了解公司設立的準備與正式申請流程。" };
+const SOURCE_LINKS: Partial<Record<AccountingToolId, {label: string; url: string}[]>> = {
+  invoice: [{label: "財政部：網路交易課稅說明", url: "https://www.etax.nat.gov.tw/etwmain/tax-info/network-transaction-taxtation-area/seller/notice"}],
+  tax: [{label: "財政部：營業稅與網路交易", url: "https://www.etax.nat.gov.tw/etwmain/tax-info/network-transaction-taxtation-area/q-and-a"}],
+  rental: [{label:"財政部：租賃所得扣繳",url:"https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/withheld-rule/rule/zNMxNQQ"},{label:"健保署：補充保險費計算公式",url:"https://www.nhi.gov.tw/ch/cp-4516-74b0f-2613-1.html"},{label:"全國法規資料庫：各類所得扣繳率標準",url:"https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=G0340028"}],
+  payroll: [{label:"財政部：薪資所得扣繳",url:"https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/withheld-rule/rule/NM11BZY"}],
+  laborInsurance: [{label:"勞保局：勞保、就保及災保試算",url:"https://www.bli.gov.tw/0014162.html"},{label:"勞保局：116年費率調整",url:"https://www.bli.gov.tw/0110278.html"},{label:"健保署：保險費計算公式",url:"https://www.nhi.gov.tw/ch/cp-3277-6c895-2588-1.html"},{label:"勞保局：勞退開始提繳",url:"https://www.bli.gov.tw/0012967.html"}],
+  company: [{label:"經濟部商工行政服務入口網",url:"https://gcis.nat.gov.tw/mainNew/longdesc/subclassN633.html"},{label:"新創圓夢網：公司及商業登記",url:"https://startup.sme.gov.tw/home/modules/faq/detial.php?sId=201"}],
+};
+
 export default function AccountingHelper() {
-  const [view, setView] = useState<"home" | "howto">("home");
-  const [openTool, setOpenTool] = useState<AccountingToolId | null>(null);
+  const [view, setView] = useState<"home" | "howto" | "category" | "ledger">("home");
+  const [category, setCategory] = useState<CategoryId>("project");
+  const [openTool, setOpenTool] = useState<AccountingToolId>("profit");
   const [history, setHistory] = useState<AccountingRecord[]>([]);
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
   const [answer, setAnswer] = useState<{ text: string; suggested: AccountingToolId | ""; resource: string } | null>(null);
+  const [asked, setAsked] = useState("");
   const [askError, setAskError] = useState("");
+  const [savedMessage, setSavedMessage] = useState("");
+  const askLock = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const aiRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     queueMicrotask(() => setHistory(loadAccountingHistory()));
   }, []);
 
+  function moveView(next: typeof view) {
+    setView(next);
+    setSavedMessage("");
+    requestAnimationFrame(() => rootRef.current?.scrollIntoView({block: "start", behavior: "auto"}));
+  }
+
+  function openCategory(next: CategoryId, preselected?: AccountingToolId) {
+    const entry = CATEGORIES.find(c => c.id === next)!;
+    setCategory(next);
+    setOpenTool(preselected && entry.tools.includes(preselected) ? preselected : entry.tools[0]);
+    moveView("category");
+  }
+
+  function openSuggested(id: AccountingToolId) {
+    const entry = CATEGORIES.find(c => c.tools.includes(id));
+    if (entry) openCategory(entry.id, id);
+  }
+
   function handleDone(record: Omit<AccountingRecord, "id" | "date">) {
-    setHistory(saveAccountingRecord(record));
-    setOpenTool(null);
+    const next = saveAccountingRecord(record);
+    const stored = loadAccountingHistory();
+    if (stored[0]?.id === next[0]?.id) { setHistory(stored); setSavedMessage("已加入本裝置的最近試算紀錄。"); }
+    else { setSavedMessage("本機儲存空間不可用，試算結果未儲存，請先下載備份。"); }
   }
 
   async function handleAsk(q?: string) {
     const text = (q ?? question).trim();
-    if (!text) return;
+    if (!text || askLock.current) return;
+    askLock.current = true;
+    setAsked(text);
     setAsking(true);
     setAskError("");
     setAnswer(null);
@@ -895,236 +934,98 @@ export default function AccountingHelper() {
     } catch (e) {
       setAskError(e instanceof Error ? e.message : "小幫手暫時無法回答，請稍後再試");
     } finally {
+      askLock.current = false;
       setAsking(false);
     }
   }
 
-  const openToolMeta = openTool ? ACCOUNTING_TOOLS.find((t) => t.id === openTool) : null;
+  function suggestQuestion(prompt: string) {
+    setQuestion(prompt);
+    moveView("home");
+    void handleAsk(prompt);
+    requestAnimationFrame(() => aiRef.current?.scrollIntoView({block: "start", behavior: "auto"}));
+  }
+
+  const activeCategory = CATEGORIES.find(c => c.id === category)!;
+  const resource = answer?.resource ? ACCOUNTING_RESOURCES.find(r => r.name === answer.resource) : undefined;
+  const suggested = answer?.suggested ? ACCOUNTING_TOOLS.find(t => t.id === answer.suggested) : undefined;
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="site-page-heading relative overflow-hidden bg-night-dark pb-8 pt-20">
-        <div className="bg-stars pointer-events-none absolute inset-0 opacity-50" />
-        <div className="relative mx-auto max-w-3xl px-4 sm:px-6">
-          <div className="site-hero-card grid grid-cols-[minmax(0,1fr)_130px] items-center gap-4 rounded-[2rem] bg-night-light/15 px-6 py-7">
-            <div>
-              <div className="mb-4 flex items-center gap-2">
-                <Star className="h-3 w-3 text-gold-light" />
-                <p className="text-xs font-semibold tracking-[0.35em] text-gold-light">ACCOUNTING</p>
+    <div className={styles.root} ref={rootRef} data-accounting-root data-accounting-view={view}>
+      <div className={styles.container}>
+        {view === "home" ? (
+          <>
+            <header className={styles.intro}>
+              <p className={styles.eyebrow}>ACCOUNTING · AIFEILER</p>
+              <h1>會計小幫手</h1>
+              <p>給創作者與小型品牌的財務工具</p>
+            </header>
+            <section ref={aiRef} className={styles.aiHero} aria-label="小艾會計 AI 助手">
+              <div className={styles.heroCopy}>
+                <div><h2>把複雜的帳務，<br />變簡單一點。</h2><p>有問題，先問小艾。</p></div>
+                <Image src={asset("/images/services/pricing-guide-cutout.webp")} alt="艾飛樂原創角色小艾戴草帽，藍色雙辮、粉色上衣與綠色吊帶褲，拿著清單" width={140} height={170} className={styles.mascot} sizes="(max-width: 420px) 100px, 140px" />
               </div>
-              <h1 className="font-serif text-2xl font-bold text-paper">會計小幫手</h1>
-              <p className="mt-3 text-sm leading-[var(--site-leading-body)] text-paper/70">簡單．快速．專業．安心 ❤️</p>
-            </div>
-            <div className="animate-float-slow relative h-40 w-full">
-              <Image src={asset("/images/services/pricing-guide-cutout.webp")} alt="小艾拿著清單，準備幫你試算" fill className="object-contain" sizes="130px" />
-            </div>
-          </div>
-
-          <div className="relative mt-5 overflow-hidden">
-            <div className="animate-marquee flex w-max whitespace-nowrap">
-              <span className="pr-16 font-serif text-base text-gold-light sm:text-lg">✨ 會計小幫手持續更新中，敬請期待更多功能上線．有任何想法歡迎告訴艾飛樂 ✨</span>
-              <span aria-hidden className="pr-16 font-serif text-base text-gold-light sm:text-lg">✨ 會計小幫手持續更新中，敬請期待更多功能上線．有任何想法歡迎告訴艾飛樂 ✨</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="site-section relative overflow-hidden bg-night-dark px-4 pb-20 pt-4 sm:px-6">
-        <div className="bg-stars pointer-events-none absolute inset-0 opacity-30" />
-        <div className="relative mx-auto max-w-3xl">
-          <div className="flex gap-2 rounded-full border border-gold/15 bg-night-light/10 p-1">
-            <button
-              type="button"
-              onClick={() => setView("home")}
-              className={`flex-1 rounded-full py-2 text-xs font-semibold transition ${view === "home" ? "bg-gold text-night-dark" : "text-paper/60"}`}
-            >
-              首頁
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("howto")}
-              className={`flex-1 rounded-full py-2 text-xs font-semibold transition ${view === "howto" ? "bg-gold text-night-dark" : "text-paper/60"}`}
-            >
-              使用說明
-            </button>
-          </div>
-
-          {view === "home" ? (
-            <>
-              {/* AI hero */}
-              <section className="mt-5 rounded-[1.75rem] border border-gold/15 bg-night-light/15 p-5 shadow-card">
-                <p className="font-serif text-lg font-bold text-paper">嗨！我是艾飛樂</p>
-                <p className="mt-1 text-xs text-paper/60">有任何會計問題，都可以問我喔！</p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleAsk();
-                  }}
-                  className="mt-3 flex items-center gap-2 rounded-2xl border border-gold/20 bg-night-light/20 px-4 py-3"
-                >
-                  <input
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    placeholder="例如：我要算利潤、如何開發票、營業稅怎麼算？"
-                    className="min-w-0 flex-1 bg-transparent text-sm text-paper outline-none placeholder:text-paper/40"
-                  />
-                  <button
-                    type="submit"
-                    disabled={asking}
-                    aria-label="送出問題"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-night-dark disabled:opacity-50"
-                  >
-                    {asking ? "…" : "➤"}
-                  </button>
-                </form>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {SUGGESTED_PROMPTS.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => {
-                        setQuestion(p);
-                        handleAsk(p);
-                      }}
-                      className="rounded-full border border-gold/20 px-3 py-1.5 text-xs text-paper/60 transition hover:border-gold/50 hover:text-gold-light"
-                    >
-                      {p}
-                    </button>
-                  ))}
-                </div>
-
-                {asking && <p className="mt-4 text-xs text-paper/60">艾飛樂正在想...</p>}
-                {askError && <p className="mt-4 text-xs text-blush">{askError}</p>}
-                {answer && (
-                  <div className="mt-4 rounded-2xl border border-gold/15 bg-night-light/20 p-4">
-                    <p className="text-sm leading-[var(--site-leading-body)] text-paper/90">{answer.text}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {answer.suggested && (
-                        <button
-                          type="button"
-                          onClick={() => setOpenTool(answer.suggested as AccountingToolId)}
-                          className="rounded-full bg-gold px-4 py-2 text-xs font-semibold text-night-dark transition hover:bg-gold-light"
-                        >
-                          打開 {ACCOUNTING_TOOLS.find((t) => t.id === answer.suggested)?.label} →
-                        </button>
-                      )}
-                      {answer.resource && (
-                        <a
-                          href={ACCOUNTING_RESOURCES.find((r) => r.name === answer.resource)?.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-full border border-gold/30 px-4 py-2 text-xs font-semibold text-gold-light transition hover:border-gold/60"
-                        >
-                          前往 {answer.resource} →
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </section>
-
-              {/* Tool grid */}
-              <section className="mt-6">
-                <p className="mb-3 text-xs font-semibold tracking-[0.15em] text-gold-light">★ 常用小幫手．點擊下方功能，讓艾飛樂幫你快速計算與解答</p>
-                <div className="grid grid-cols-2 gap-3">
-                  {ACCOUNTING_TOOLS.map((tool) => (
-                    <button
-                      key={tool.id}
-                      type="button"
-                      onClick={() => setOpenTool(tool.id)}
-                      className="flex flex-col items-start gap-2 rounded-2xl border border-gold/15 bg-night-light/15 p-4 text-left shadow-card transition hover:border-gold/40"
-                    >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-lg text-night-dark">{tool.icon}</span>
-                      <span className="text-sm font-bold text-paper">{tool.label}</span>
-                      <span className="text-[11px] leading-4 text-paper/60">{tool.desc}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              {/* Official resources */}
-              <section className="mt-6">
-                <p className="mb-3 text-xs font-semibold tracking-[0.15em] text-gold-light">🏛 官方資源．勞資與稅務問題可直接查詢</p>
-                <div className="space-y-2">
-                  {ACCOUNTING_RESOURCES.map((r) => (
-                    <a
-                      key={r.name}
-                      href={r.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-3 rounded-xl border border-gold/15 bg-night-light/15 px-4 py-3 shadow-card transition hover:border-gold/40"
-                    >
-                      <span>
-                        <span className="block text-sm font-semibold text-paper">{r.name}</span>
-                        <span className="mt-0.5 block text-[11px] text-paper/50">{r.note}</span>
-                      </span>
-                      <span className="shrink-0 text-gold-light">→</span>
-                    </a>
-                  ))}
-                </div>
-              </section>
-
-              {/* General FAQ */}
-              <section className="mt-6">
-                <p className="mb-3 text-xs font-semibold tracking-[0.15em] text-gold-light">❓ 常見問題．稅務與網拍常見疑問</p>
-                <QaAccordion items={ACCOUNTING_FAQ} />
-              </section>
-
-              {/* Recent records */}
-              {history.length > 0 && (
-                <section className="mt-6">
-                  <p className="mb-3 text-xs font-semibold tracking-[0.15em] text-gold-light">🕐 最近的試算紀錄</p>
-                  <div className="space-y-2">
-                    {history.map((r) => (
-                      <div key={r.id} className="rounded-xl border border-gold/15 bg-night-light/15 p-3.5 shadow-card">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold text-gold-light">{r.toolLabel}</span>
-                          <span className="text-[11px] text-paper/55">{r.date}</span>
-                        </div>
-                        <p className="mt-1 text-sm font-semibold text-paper">{r.title}</p>
-                        <p className="mt-0.5 text-xs text-paper/60">
-                          {r.resultLabel} <span className="font-mono font-semibold text-paper">{r.resultValue}</span>
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </>
-          ) : (
-            <section className="mt-5 space-y-4">
-              <div className="rounded-[1.75rem] border border-gold/15 bg-night-light/15 p-5 text-center shadow-card">
-                <p className="font-serif text-xl font-bold text-paper">使用說明</p>
-                <p className="mt-1 text-xs text-paper/60">四個步驟，輕鬆完成各項會計試算</p>
-              </div>
-              {[
-                { n: 1, title: "選擇想使用的小幫手", desc: "點選常用小幫手裡的任一功能卡片，開始試算。" },
-                { n: 2, title: "輸入資料", desc: "依畫面提示輸入售價、成本、金額等資訊即可，不用一次填齊所有欄位。" },
-                { n: 3, title: "自動計算", desc: "系統會即時算出利潤、成本率、稅額、分潤金額等結果。" },
-                { n: 4, title: "查看並儲存結果", desc: "確認試算結果，按下「儲存這筆試算」就會出現在首頁的最近紀錄裡。" },
-              ].map((s) => (
-                <div key={s.n} className="rounded-2xl border border-gold/15 bg-night-light/15 p-5 shadow-card">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold/15 text-xs font-bold text-gold-light">{s.n}</span>
-                    <p className="text-sm font-bold text-paper">{s.title}</p>
-                  </div>
-                  <p className="mt-2 text-xs leading-[var(--site-leading-body)] text-paper/60">{s.desc}</p>
-                </div>
-              ))}
-              <div className="rounded-2xl border border-gold/15 bg-night-light/10 p-4 text-xs leading-6 text-paper/60">
-                💡 所有試算皆為參考結果，實際金額請以帳務資料為準；遇到特殊會計或稅務問題，建議再與專業會計師確認。
+              <form className={styles.askForm} onSubmit={e => { e.preventDefault(); void handleAsk(); }}>
+                <label className="sr-only" htmlFor="accounting-question">輸入會計問題</label>
+                <input id="accounting-question" value={question} onChange={e => setQuestion(e.target.value)} placeholder="輸入你的會計問題…" maxLength={1000} />
+                <button type="submit" disabled={asking || !question.trim()}>送出</button>
+              </form>
+              <p className={styles.privacy}>問題送出才會交給 AI 服務；請勿輸入個資、帳密、實際帳本或交易明細。</p>
+            </section>
+            <section className={styles.prompts} aria-label="建議問題">
+              <h2>你可以這樣問</h2>
+              <div>{SUGGESTED_PROMPTS.map(p => <button key={p} type="button" disabled={asking} onClick={() => {setQuestion(p);void handleAsk(p);}}>{p}</button>)}</div>
+            </section>
+            {(asked || asking || answer || askError) && <section className={styles.answerPanel} aria-live="polite">
+              <h2>小艾會計 AI 助手</h2>
+              {asked && <p className={styles.userBubble}>{asked}</p>}
+              {asking && <p className={styles.loading} role="status">小艾正在查詢與整理<span>…</span></p>}
+              {askError && <p className={styles.error} role="alert">{askError}</p>}
+              {answer && <><div className={styles.answerText}>{answer.text}</div>{suggested && <button type="button" className={styles.primary} onClick={() => openSuggested(suggested.id)}>開啟{TOOL_NAMES[suggested.id]}工具 →</button>}
+                {resource && <a className={styles.sourceLink} href={resource.url} target="_blank" rel="noopener noreferrer">官方延伸查詢：{resource.name} ↗</a>}
+                <p className={styles.privacy}>AI 回答是一般操作指引，不是經查核的正式帳務或稅務意見；有適用費率與條件時請以主管機關為準。</p></>}
+            </section>}
+            <section className={styles.toolbox} aria-labelledby="accounting-tools">
+              <div className={styles.headingRow}><h2 id="accounting-tools">工具百寶箱</h2><span>快速試算 · 點開使用</span></div>
+              <div className={styles.categoryGrid}>
+                {CATEGORIES.map(c => <button key={c.id} type="button" data-tone={c.id} onClick={() => openCategory(c.id)} className={styles.categoryCard}>
+                  <span className={styles.number}>{c.number}</span><strong>{c.title}</strong><span>{c.summary}</span><span aria-hidden="true" className={styles.arrow}>→</span>
+                </button>)}
+                <button type="button" data-tone="ledger" className={styles.categoryCard} onClick={() => moveView("ledger")}><span className={styles.number}>05</span><strong>每日記帳</strong><span>收入／支出／本機紀錄</span><span aria-hidden="true" className={styles.arrow}>→</span></button>
               </div>
             </section>
-          )}
-        </div>
-      </section>
-
-      {openTool && openToolMeta && (
-        <Modal title={openToolMeta.label} onClose={() => setOpenTool(null)}>
-          <ToolBody id={openTool} onDone={handleDone} />
-        </Modal>
-      )}
+            <section className={styles.history} aria-label="最近的試算">
+              <div className={styles.headingRow}><h2>最近的試算</h2><span>本裝置 · 非實際帳本</span></div>
+              {history.length === 0 ? <p>目前還沒有試算紀錄。試算後可儲存並下載 Excel／JPG。</p> : <div className="space-y-2">{history.map(r => <button key={r.id} type="button" onClick={() => openSuggested(r.tool)} className={styles.historyRow}><span><small>{r.toolLabel} · {r.date}</small><strong>{r.title}</strong></span><span>{r.resultLabel}<b>{r.resultValue}</b></span></button>)}</div>}
+            </section>
+            <button type="button" onClick={() => moveView("howto")} className={styles.secondary}>使用說明與官方查詢 →</button>
+            <p className={styles.disclaimer}>AI 是操作指引，試算結果不是正式帳務或稅務文件。此公開工具不會載入工作平台後台的私人帳務或資料。</p>
+          </>
+        ) : view === "category" ? (
+          <section className={styles.detail}>
+            <button type="button" onClick={() => moveView("home")} className={styles.back}>‹ 返回工具首頁</button>
+            <header className={styles.categoryHeader} data-tone={category}><p>{activeCategory.number} / 工具百寶箱</p><h1>{activeCategory.title}</h1><p>{activeCategory.intro}</p></header>
+            <div className={styles.tabs} role="group" aria-label="切換試算工具">{activeCategory.tools.map(id => <button type="button" key={id} aria-pressed={openTool === id} onClick={() => {setOpenTool(id);setSavedMessage("");}}>{TOOL_NAMES[id]}</button>)}</div>
+            <h2>{TOOL_NAMES[openTool]}</h2><p className={styles.description}>{TOOL_INTROS[openTool]}</p>
+            <div className={styles.toolForm}><ToolBody key={category + openTool} id={openTool} onDone={handleDone} category={category} /></div>
+            {savedMessage && <p className={styles.savedNotice} role="status">{savedMessage}</p>}
+            {SOURCE_LINKS[openTool] && <div className={styles.official}><h3>官方資料與適用規則</h3>{SOURCE_LINKS[openTool]!.map(x => <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer">{x.label} ↗</a>)}<p>來源核對：2026-12-28。試算非正式申報、扣繳憑單或發票；特例請再向主管機關核實。</p></div>}
+            <div className={styles.categoryHeader} data-tone={category}><h3>小艾會計 AI 助手</h3><p>{activeCategory.prompt}</p><button type="button" className={styles.aiHint} onClick={() => suggestQuestion(activeCategory.prompt)}>點一下提問，回到 AI 助手 →</button></div>
+            <p className={styles.disclaimer}>這裡是參考試算；請自行確認輸入資料，未填入的費用不會包含在計算內。</p>
+          </section>
+        ) : view === "ledger" ? (
+          <section className={styles.detail}><button type="button" onClick={() => moveView("home")} className={styles.back}>‹ 返回工具首頁</button><DailyLedger /></section>
+        ) : (
+          <section className={styles.detail}>
+            <button type="button" onClick={() => moveView("home")} className={styles.back}>‹ 返回工具首頁</button>
+            <h1>使用說明</h1>
+            <ol className={styles.steps}><li>選擇工具分類與試算功能。</li><li>輸入要計算的金額與資料。</li><li>確認即時試算結果，再儲存或下載 XLS 相容 CSV／JPG。</li><li>每日記帳獨立儲存於本機；請定期匯出備份。</li></ol>
+            <h2>官方資源</h2><div className={styles.official}>{ACCOUNTING_RESOURCES.map(r => <a key={r.name} href={r.url} target="_blank" rel="noopener noreferrer">{r.name} · {r.note} ↗</a>)}</div>
+            <h2>常見問題</h2><QaAccordion items={ACCOUNTING_FAQ} />
+            <p className={styles.disclaimer}>所有試算僅供參考。正式開票、稅務申報及勞健保費用請依主管機關規定辦理。</p>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

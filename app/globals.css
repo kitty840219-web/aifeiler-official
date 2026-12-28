@@ -488,3 +488,8 @@ body:has([data-game-page]) > header,body:has([data-game-page]) > nav[aria-label=
 /* The floating social rail must not cover a phone's active game area. Hubs and other site pages remain unchanged. */
 html[data-view-mode="mobile"] body:has([data-game-page="play"]) > nav[aria-label="浮動快捷連結"]{display:none}
 @media(max-width:640px){body:has([data-game-page="play"]) > nav[aria-label="浮動快捷連結"]{display:none}}
+
+/* Accounting controls must stay tappable and visible above the fixed mobile navigation. */
+html:has([data-accounting-root]) { scroll-padding-top: 90px; scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+html[data-view-mode="mobile"] body:has([data-accounting-view="category"], [data-accounting-view="ledger"]) > nav[aria-label="浮動快捷連結"] { display: none; }
+@media (max-width: 640px) { body:has([data-accounting-view="category"], [data-accounting-view="ledger"]) > nav[aria-label="浮動快捷連結"] { display: none; } }
