@@ -1,54 +1,69 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 const GATEWAY = "https://aifeiler-ask-xiaoai.kitty840219.chatgpt.site";
-type Reply = {status?: "pending"|"answered"; answer?: string; message?: string; error?: string; ticket?: string; sources?: {title:string;url:string}[]; verifiedAt?:string};
-function safeTicket(value:string) {return /^[a-f0-9]{64}$/.test(value);}
-export default function VisitorQuestion() {
-  const [question,setQuestion]=useState("");
-  const [consent,setConsent]=useState(false);
-  const [ticket,setTicket]=useState("");
-  const [waiting,setWaiting]=useState("");
-  const [reply,setReply]=useState<Reply|null>(null);
-  const [busy,setBusy]=useState(false);
-  const lock=useRef(false);
-  useEffect(()=>{try{const saved=localStorage.getItem("aifeiler-kb-ticket");if(saved&&safeTicket(saved))queueMicrotask(()=>setTicket(saved))}catch{/* available without storage */}},[]);
-  async function call(path:"ask"|"status",payload:unknown,auto=false) {
-    if(lock.current)return;
-    lock.current=true;
-    if(!auto){setBusy(true);setReply({message:"稍等一下…"});}
-    try {
-      const r=await fetch(GATEWAY+"/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-      const d:Reply=await r.json();
-      if(!r.ok){setWaiting("");setReply({error:d.error||"服務暫時忙碌，請稍後再試。"});return;}
-      setReply(d);
-      if(d.ticket&&safeTicket(d.ticket)){setTicket(d.ticket);setWaiting(d.ticket);try{localStorage.setItem("aifeiler-kb-ticket",d.ticket)}catch{/* optional */}}
-      if(d.status==="answered")setWaiting("");
-    } catch {if(!auto)setReply({error:"目前無法確認連線，請稍後再試。"});}
-    finally{lock.current=false;if(!auto)setBusy(false);}
-  }
+type Reply={status?:"pending"|"answered";answer?:string;message?:string;error?:string;ticket?:string;code?:string;sources?:{title:string;url:string}[];verifiedAt?:string};
+type Message={id:string;question?:string;reply?:Reply;ticket?:string;code?:string};
+const validTicket=(value:string)=>/^[a-f0-9]{64}$/.test(value);
+const storageKey="aifeiler-kb-chat-v2";
+async function request(path:"ask"|"status",data:unknown):Promise<Reply>{
+  const r=await fetch(GATEWAY+"/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  const answer:Reply=await r.json();
+  if(!r.ok)return {error:answer.error||"目前暫時無法回覆。"};
+  return answer;
+}
+export default function VisitorQuestion(){
+  const [question,setQuestion]=useState("");const [consent,setConsent]=useState(false);
+  const [messages,setMessages]=useState<Message[]>([]);const [ready,setReady]=useState(false);
+  const [busy,setBusy]=useState(false);const lock=useRef(false);
+  const checking=useRef(new Set<string>());const log=useRef<HTMLDivElement>(null);
+  useEffect(()=>{queueMicrotask(()=>{try{
+    const restored:Message[]=JSON.parse(localStorage.getItem(storageKey)||"[]");
+    const safe=Array.isArray(restored)?restored.filter(m=>m&&typeof m.id==="string"&&(!m.ticket||validTicket(m.ticket))).slice(-20):[];
+    const old=localStorage.getItem("aifeiler-kb-ticket");
+    if(old&&validTicket(old)&&!safe.some(m=>m.ticket===old)){safe.push({id:"legacy",ticket:old,reply:{status:"pending",message:"正在查看先前的回覆…"}});localStorage.removeItem("aifeiler-kb-ticket")}
+    setMessages(safe);
+  }catch{/* storage is optional */}setReady(true)});},[]);
+  useEffect(()=>{if(!ready)return;try{localStorage.setItem(storageKey,JSON.stringify(messages.filter(m=>m.reply?.status==="answered"||m.ticket).slice(-20)))}catch{/* optional */}},[messages,ready]);
+  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[messages]);
+  const pending=messages.filter(m=>m.ticket&&m.reply?.status!=="answered"&&!m.reply?.error);
+  const pendingKey=pending.map(m=>m.id+":"+m.ticket).join("|");
   useEffect(()=>{
-    if(!waiting)return;
-    const timer=window.setInterval(()=>{void call("status",{ticket:waiting},true)},20000);
-    return()=>window.clearInterval(timer);
-  },[waiting]);
-  return <div className="mt-6 rounded-3xl border border-[#dccdb4] bg-[#faf7ee] p-5 text-left text-[#263e36] shadow-lg sm:p-7">
-    <form onSubmit={e=>{e.preventDefault();setWaiting("");void call("ask",{question,consent})}}>
-      <label htmlFor="visitor-question" className="block text-lg font-bold">想問小艾什麼？</label>
-      <textarea id="visitor-question" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={500} required rows={4} className="my-3 w-full rounded-xl border border-[#bac6bb] bg-white p-3 text-base text-[#263e36]" placeholder="例如：艾飛樂的最新文章在哪裡看？"/>
-      <label className="flex items-start gap-2 text-sm leading-relaxed"><input type="checkbox" className="mt-1" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>我同意匿名問題供查證及知識庫改善。請勿提供姓名、電話、地址、帳號、帳本或其他私人資訊。</span></label>
-      <button type="submit" disabled={busy||!consent||question.trim().length<2} className="mt-4 w-full rounded-xl bg-[#45614c] px-4 py-3 font-bold text-white disabled:opacity-50">詢問小艾</button>
+    if(!pendingKey)return;
+    const pairs=pendingKey.split("|").map(pair=>pair.split(":"));
+    async function check(){
+      for(const [id,ticket] of pairs){if(checking.current.has(ticket))continue;checking.current.add(ticket);
+        try{const reply=await request("status",{ticket});setMessages(prev=>prev.map(m=>m.id===id&&m.ticket===ticket?{...m,code:reply.code||m.code,reply,ticket:reply.status==="answered"?undefined:ticket}:m));}catch{/* leave accepted pending message visible */}finally{checking.current.delete(ticket)}
+      }
+    }
+    void check();const timer=window.setInterval(()=>void check(),5000);return()=>window.clearInterval(timer);
+  },[pendingKey]);
+  async function submit(){
+    if(lock.current||!consent||question.trim().length<2)return;
+    lock.current=true;setBusy(true);const id=crypto.randomUUID(),q=question.trim();setQuestion("");
+    setMessages(prev=>[...prev,{id,question:q,reply:{message:"小艾正在找答案…"}}]);
+    try{const reply=await request("ask",{question:q,consent:true});setMessages(prev=>prev.map(m=>m.id===id?{...m,reply,ticket:reply.ticket&&validTicket(reply.ticket)?reply.ticket:undefined,code:reply.code}:m))}
+    catch{setMessages(prev=>prev.map(m=>m.id===id?{...m,reply:{error:"目前未確認送出，請稍後重試。"}}:m))}
+    finally{lock.current=false;setBusy(false)}
+  }
+  return <div className="mt-6 overflow-hidden rounded-3xl border border-[#dccdb4] bg-[#faf7ee] text-left text-[#263e36] shadow-lg">
+    <div ref={log} role="log" aria-live="polite" className="flex min-h-[160px] max-h-[52vh] flex-col gap-3 overflow-y-auto px-4 py-5 sm:px-6">
+      <div className="max-w-[90%] self-start rounded-2xl bg-white p-4 shadow-sm"><p className="mb-1 text-sm font-bold">小艾</p><p>你好！今天想問我什麼？已查證的問題會立即回覆，並附上來源。</p></div>
+      {messages.map(m=><div key={m.id} className="flex flex-col gap-2">
+        {m.question&&<div className="max-w-[88%] self-end break-words rounded-2xl bg-[#45614c] px-4 py-3 text-white">{m.question}</div>}
+        {m.reply&&<div className="max-w-[92%] self-start break-words rounded-2xl bg-white p-4 shadow-sm"><p className="mb-1 text-sm font-bold">小艾</p>
+          <p className="whitespace-pre-wrap leading-relaxed">{m.reply.answer||m.reply.message||m.reply.error}</p>
+          {m.code&&<p className="mt-2 text-sm text-[#525d54]">案件 {m.code}</p>}
+          {m.reply.sources?.length?<ul className="mt-3 space-y-1 text-sm"><li className="font-bold">查證來源</li>{m.reply.sources.filter(s=>s.url.startsWith("https://")).map(s=><li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.title||s.url}</a></li>)}</ul>:null}
+        </div>}
+      </div>)}
+    </div>
+    <form className="border-t border-[#dccdb4] p-4 sm:p-5" onSubmit={e=>{e.preventDefault();void submit()}}>
+      <label htmlFor="visitor-question" className="mb-2 block text-sm font-bold">傳訊息給小艾</label>
+      <div className="flex items-end gap-2"><textarea id="visitor-question" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={500} required rows={2} className="min-w-0 flex-1 resize-y rounded-xl border border-[#bac6bb] bg-white p-3 text-base text-[#263e36]" placeholder="例如：商品型錄在哪裡？"/>
+        <button type="submit" disabled={busy||!consent||question.trim().length<2} className="shrink-0 rounded-xl bg-[#45614c] px-4 py-3 font-bold text-white disabled:opacity-50">送出</button></div>
+      <label className="mt-3 flex items-start gap-2 text-sm leading-relaxed"><input type="checkbox" className="mt-1" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>同意匿名問題供查證及知識庫改善；請勿提供個人資料。</span></label>
+      <p className="mt-3 text-sm leading-relaxed text-[#525d54]">未查證問題會在本對話更新；可能需較久。急件請使用官網聯絡方式。案件資訊保留7天。</p>
+      <p className="mt-2 text-sm"><a href={GATEWAY} className="underline" target="_blank" rel="noopener noreferrer">獨立問答入口</a></p>
     </form>
-    {reply&&<section aria-live="polite" className="mt-5 break-words rounded-xl bg-white p-4">
-      <p className="whitespace-pre-wrap leading-relaxed">{reply.answer||reply.message||reply.error}</p>
-      {reply.status==="pending"&&<p className="mt-3 text-sm">已受理。保留下方查詢編號，新題安排約每30分鐘巡查，可能需較久查證。</p>}
-      {reply.sources?.length? <ul className="mt-4 space-y-2 text-sm"><li className="font-bold">查證來源</li>{reply.sources.filter(s=>s.url.startsWith("https://")).map(s=><li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.title||s.url}</a></li>)}</ul>:null}
-      {reply.verifiedAt&&<p className="mt-3 text-xs">查證時間：{new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"medium",timeStyle:"short"}).format(new Date(reply.verifiedAt))}</p>}
-    </section>}
-    <form className="mt-6 border-t border-[#dccdb4] pt-5" onSubmit={e=>{e.preventDefault();if(safeTicket(ticket)){setWaiting(ticket);void call("status",{ticket})}}}>
-      <label htmlFor="visitor-ticket" className="block font-semibold">查詢先前的回覆</label>
-      <input id="visitor-ticket" type="text" value={ticket} onChange={e=>setTicket(e.target.value.trim())} maxLength={64} className="mt-2 w-full rounded-xl border border-[#bac6bb] bg-white p-3 text-sm" placeholder="64位查詢編號" autoComplete="off"/>
-      <button type="submit" disabled={busy||!safeTicket(ticket)} className="mt-3 w-full rounded-xl border border-[#45614c] px-4 py-3 font-bold disabled:opacity-50">查詢進度</button>
-    </form>
-    <p className="mt-5 text-sm leading-relaxed text-[#525d54]">已核實的相同問題會立即回答；新題查證後回覆，不保證即時。查詢編號保留7天。無法連線時，可直接前往 <a href={GATEWAY} className="font-semibold underline" target="_blank" rel="noopener noreferrer">獨立問答入口</a>。</p>
   </div>;
 }
