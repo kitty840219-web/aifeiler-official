@@ -46,3 +46,6 @@
 .family-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:1.4cqw}.family-role-card{height:19.7cqw;border-radius:2.4cqw;padding:.4cqw .45cqw .8cqw}.family-thumb{height:14.3cqw}.family-role-name{font-size:3.05cqw}
 .family-role-card:nth-child(9){grid-column:2/span 2}.family-role-card:nth-child(10){grid-column:4/span 2}.family-role-card:nth-child(11){grid-column:6/span 2}
 .family-picked{margin:.8cqw 0 1.4cqw;color:#345744;font-size:3.5cqw}.family-actions{margin-top:2cqw}
+
+/* Honor modal states; global .card button display:block must not surface hidden actions. */
+.card button[hidden]{display:none!important}
