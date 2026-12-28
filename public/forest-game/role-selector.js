@@ -4,7 +4,7 @@ const ROSTER=Object.freeze([
   {id:'xiaoai',name:'小艾'}, {id:'a-mei',name:'阿梅'}, {id:'lama',name:'Lama'},
   {id:'a-da-zai',name:'阿達仔'}, {id:'caro',name:'卡羅'}, {id:'happy-li',name:'快樂李'},
   {id:'mia',name:'Mia'}, {id:'una',name:'Una'}, {id:'xiao-zheng',name:'小政'},
-  {id:'emma',name:'Emma'}, {id:'yuan-yuan',name:'媛媛'}
+  {id:'emma',name:'Emma'}, {id:'yuan-yuan',name:'媛媛'}, {id:'kun',name:'Kun'}
 ]);
 const POSES=['idle','run1','run2','run3','crouch','jump','land','joy'],CELL=256;
 const KEY='aifeiler-forest-role', atlases=new Map();
@@ -25,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-talking-6');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-kun-7');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
@@ -84,16 +84,17 @@ function animateRolePreview(wrapper,id,level){
  wrapper.replaceChildren(still,canvas);
  const stop=()=>{cancelled=true;if(raf)cancelAnimationFrame(raf)};
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return stop;
- const external=['front','wave','turn','back_right','back','back_left','left','front_left'];
- const total=PREVIEW_SEQUENCE.reduce((sum,f)=>sum+f[1],0);
+ const external=id==='kun'?['front','wave','left']:['front','wave','turn','back_right','back','back_left','left','front_left'];
+ const sequence=id==='kun'?[['front',650],['wave',760],['idle',440],['left',440],...PREVIEW_SEQUENCE.slice(9)]:PREVIEW_SEQUENCE;
+ const total=sequence.reduce((sum,f)=>sum+f[1],0);
  Promise.all([loadRoleAtlas(id,level),...external.map(p=>loadPreviewPose(key,p))]).then(([sheet,...poses])=>{
   if(cancelled)return;const ctx=canvas.getContext('2d');if(!ctx)return;
   const art=Object.fromEntries(external.map((p,i)=>[p,poses[i]]));canvas.hidden=false;still.hidden=true;
   function tick(now){
    if(cancelled)return;if(!started)started=now;
-   let passed=(now-started)%total,index=0;while(index<PREVIEW_SEQUENCE.length-1&&passed>=PREVIEW_SEQUENCE[index][1]){passed-=PREVIEW_SEQUENCE[index][1];index++}
+   let passed=(now-started)%total,index=0;while(index<sequence.length-1&&passed>=sequence[index][1]){passed-=sequence[index][1];index++}
    if(index!==previous){
-    previous=index;const [pose,,lift=0]=PREVIEW_SEQUENCE[index];ctx.clearRect(0,0,512,512);
+    previous=index;const [pose,,lift=0]=sequence[index];ctx.clearRect(0,0,512,512);
     if(art[pose])ctx.drawImage(art[pose],0,lift,512,512);
     else {const j=POSES.indexOf(pose);if(j>=0)ctx.drawImage(sheet,j%4*CELL,Math.floor(j/4)*CELL,CELL,CELL,0,lift,512,512);}
     canvas.dataset.frame=pose;

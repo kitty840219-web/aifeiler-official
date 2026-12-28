@@ -1,8 +1,8 @@
 import {hazardFontReady,drawHazardBubbles,planHazardBubbles} from './hazard-dialog.js?v=forest-talking-6';
 import {Adventure,VIEW,PLATFORMS,SEEDS} from './engine.js?v=forest-talking-6';
 import { ForestAudio } from './sound.js?v=forest-talking-6';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-talking-6';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-talking-6';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-kun-7';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-kun-7';
 import {PlayerTalk,drawPlayerTalk} from './player-talk.js?v=forest-talking-6';
 const playerTalk=new PlayerTalk(PLATFORMS,1);const playerFontReady=document.fonts?.load('700 16px AifeilerHandwriting','衝啊！糟了，要掉下去啦！二十枚集齊啦！二十份福氣到齊！').catch(()=>{})||Promise.resolve();
 const audio=new ForestAudio(); let countdown=0, countMark=0;
