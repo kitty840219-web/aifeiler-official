@@ -25,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-kun-7');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-win-8');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
@@ -84,8 +84,8 @@ function animateRolePreview(wrapper,id,level){
  wrapper.replaceChildren(still,canvas);
  const stop=()=>{cancelled=true;if(raf)cancelAnimationFrame(raf)};
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return stop;
- const external=id==='kun'?['front','wave','left']:['front','wave','turn','back_right','back','back_left','left','front_left'];
- const sequence=id==='kun'?[['front',650],['wave',760],['idle',440],['left',440],...PREVIEW_SEQUENCE.slice(9)]:PREVIEW_SEQUENCE;
+ const external=['front','wave','turn','back_right','back','back_left','left','front_left'];
+ const sequence=PREVIEW_SEQUENCE;
  const total=sequence.reduce((sum,f)=>sum+f[1],0);
  Promise.all([loadRoleAtlas(id,level),...external.map(p=>loadPreviewPose(key,p))]).then(([sheet,...poses])=>{
   if(cancelled)return;const ctx=canvas.getContext('2d');if(!ctx)return;
