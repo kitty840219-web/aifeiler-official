@@ -5,7 +5,7 @@ export class ForestAudio {
   let shared=null;try{if(window.parent!==window)shared=window.parent.document.getElementById('forest-adventure-music')}catch{}
   if(shared)return shared;
   const existing=document.getElementById('forest-adventure-standalone-music');if(existing)return existing;
-  const track=document.createElement('audio');track.id='forest-adventure-standalone-music';track.src=new URL('roles/music/before-fireworks-quiet.m4a',import.meta.url).href;track.loop=true;track.preload='metadata';track.volume=.55;track.setAttribute('aria-hidden','true');document.body.append(track);
+  const track=document.createElement('audio');track.id='forest-adventure-standalone-music';track.src=new URL('roles/music/before-fireworks-quiet-fade.m4a',import.meta.url).href;track.loop=true;track.preload='metadata';track.volume=.55;track.setAttribute('aria-hidden','true');document.body.append(track);
   let resumeAt=0;try{track.dataset.forestEnabled=sessionStorage.getItem('forest.music.enabled')||'1';resumeAt=Number(sessionStorage.getItem('forest.music.time'))||0}catch{}
   track.addEventListener('loadedmetadata',()=>{if(resumeAt>0&&Number.isFinite(track.duration))track.currentTime=resumeAt%track.duration},{once:true});
   window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('forest.music.time',String(track.currentTime));sessionStorage.setItem('forest.music.enabled',track.dataset.forestEnabled||'1')}catch{}track.pause()});

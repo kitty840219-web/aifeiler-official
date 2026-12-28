@@ -96,7 +96,7 @@ export default function ForestStage({ src }: { src: string }) {
 
   return (
     <div ref={stageRef} className="forest-stage" data-expanded={expanded}>
-      <audio ref={musicRef} id="forest-adventure-music" src={asset("/forest-game/roles/music/before-fireworks-quiet.m4a")} preload="metadata" loop aria-hidden="true" />
+      <audio ref={musicRef} id="forest-adventure-music" src={asset("/forest-game/roles/music/before-fireworks-quiet-fade.m4a")} preload="metadata" loop aria-hidden="true" />
       <iframe ref={iframeRef} title="小艾的森林冒險・兩個關卡" src={src} allow="autoplay" allowFullScreen />
       <div className="forest-stage-toolbar">
         <button
