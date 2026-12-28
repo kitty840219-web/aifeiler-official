@@ -1,7 +1,7 @@
-import {Adventure,VIEW,PLATFORMS,SEEDS,INGOTS} from './engine.js?v=forest-song-1';
-import { ForestAudio } from './sound.js?v=forest-song-1';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-song-1';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-song-1';
+import {Adventure,VIEW,PLATFORMS,SEEDS,INGOTS} from './engine.js?v=forest-song-quiet-2';
+import { ForestAudio } from './sound.js?v=forest-song-quiet-2';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-song-quiet-2';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-song-quiet-2';
 const audio=new ForestAudio(); let countdown=0, countMark=0;
 const g=new Adventure(),c=document.querySelector('#scene'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 if(!audio.enabled){$('sound').textContent='♪×';$('sound').setAttribute('aria-label','開啟音效')}

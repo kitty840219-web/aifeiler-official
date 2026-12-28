@@ -1,4 +1,4 @@
-import {createFamilyWelcome} from './welcome-scene.js?v=forest-song-1';
+import {createFamilyWelcome} from './welcome-scene.js?v=forest-song-quiet-2';
 // Approved family character roster and shared forest selector for both playable levels.
 const ROSTER=Object.freeze([
   {id:'xiaoai',name:'小艾'}, {id:'a-mei',name:'阿梅'}, {id:'lama',name:'Lama'},
@@ -25,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-song-1');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-song-quiet-2');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
