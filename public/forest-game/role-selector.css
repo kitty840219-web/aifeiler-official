@@ -282,3 +282,7 @@
 @keyframes welcomeCascade{from{stroke-dashoffset:0}to{stroke-dashoffset:-23}}
 @keyframes welcomeFoam{0%,100%{opacity:.15}50%{opacity:.42}}
 @media(prefers-reduced-motion:reduce){.welcome-world-approach{transform:translateY(5.4%) scale(1.022)!important}.welcome-current,.welcome-flow-foam{animation:none!important}}
+
+/* All four independent clouds share the one-shot morning lighting; their drift alone continues. */
+.welcome-world-cloud1 .welcome-world-layer-image,.welcome-world-cloud2 .welcome-world-layer-image,.welcome-world-cloud3 .welcome-world-layer-image,.welcome-world-cloud4 .welcome-world-layer-image{animation:welcomeForegroundMorning 18s ease-out both}
+@media(prefers-reduced-motion:reduce){.welcome-world-cloud1 .welcome-world-layer-image,.welcome-world-cloud2 .welcome-world-layer-image,.welcome-world-cloud3 .welcome-world-layer-image,.welcome-world-cloud4 .welcome-world-layer-image{animation:none!important}}
