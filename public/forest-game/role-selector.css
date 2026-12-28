@@ -274,3 +274,11 @@
 @keyframes welcomePeakMorning{0%{opacity:.35}100%{opacity:.82}}
 @keyframes welcomeShadowsMorning{0%{transform:translateX(.65cqw) scaleX(1.2);opacity:.72}100%{transform:translateX(0) scaleX(.82);opacity:.9}}
 @media(prefers-reduced-motion:reduce){.welcome-world-background,.welcome-world-layer-image,.welcome-family-cast,.welcome-world-sun,.welcome-peakshine,.welcome-family-actor::before{animation:none!important}.welcome-world-sun{transform:translate(25cqw,-14cqw);opacity:1}}
+
+/* Lower the entire grounded group, while the subtitle and Start stay fixed. */
+@keyframes welcomeApproach{0%{transform:translateY(4.65%) scale(.985)}100%{transform:translateY(5.4%) scale(1.022)}}
+.family-welcome-tagline{top:77.15%;font-size:4.3cqw}
+.welcome-current{animation:welcomeCascade 1.65s linear infinite;mix-blend-mode:screen}.welcome-flow-foam{animation:welcomeFoam 1.7s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes welcomeCascade{from{stroke-dashoffset:0}to{stroke-dashoffset:-23}}
+@keyframes welcomeFoam{0%,100%{opacity:.15}50%{opacity:.42}}
+@media(prefers-reduced-motion:reduce){.welcome-world-approach{transform:translateY(5.4%) scale(1.022)!important}.welcome-current,.welcome-flow-foam{animation:none!important}}
