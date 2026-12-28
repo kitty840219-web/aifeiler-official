@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { asset } from "@/lib/basePath";
 
-const GAME_URL = "https://www.aifeiler-design.com/forest-adventure/?game=1";
+const GAME_URL = "https://www.aifeiler-design.com/forest-adventure/?game=1&share=2";
 const SHARE_TEXT = "一起來玩艾飛樂的森林冒險！";
 const LINE_URL = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(GAME_URL);
 const FACEBOOK_URL = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(GAME_URL);
@@ -113,6 +113,7 @@ export default function ForestStage({ src }: { src: string }) {
       // Restore normal website chrome in place; preserve game and audio nodes.
       const url = new URL(window.location.href);
       url.searchParams.delete("game");
+      url.searchParams.delete("share");
       window.history.replaceState(window.history.state, "", url);
       delete document.documentElement.dataset.forestShareView;
       setStandalone(false);

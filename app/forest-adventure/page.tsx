@@ -8,10 +8,25 @@ export const metadata: Metadata = {
   description: "跟著小艾走進會呼吸的紙藝森林，跑跳、收集金色種子、探索第一關春日森林與第二關紅包接福。",
   alternates: { canonical: "/forest-adventure/" },
   openGraph: {
-    title: "艾飛樂的家族｜森林冒險",
-    description: "跟小艾一起探索森林，收集金色種子與福氣紅包！",
-    url: "https://www.aifeiler-design.com/forest-adventure/?game=1",
-    images: [asset("/images/brand/hero-cover.webp")],
+    title: "艾飛樂的家族森林冒險",
+    description: "跟著小艾一起探險，收集金色種子與福氣紅包！",
+    url: "https://www.aifeiler-design.com/forest-adventure/?game=1&share=2",
+    images: [{
+      url: "https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg",
+      width: 1200,
+      height: 630,
+      alt: "艾飛樂的家族森林冒險遊戲主視覺",
+      type: "image/jpeg",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "艾飛樂的家族森林冒險",
+    description: "跟著小艾一起探險，收集金色種子與福氣紅包！",
+    images: [{
+      url: "https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg",
+      alt: "艾飛樂的家族森林冒險遊戲主視覺",
+    }],
   },
 };
 
