@@ -1,21 +1,25 @@
-// Original woodland theme composed for this game, no borrowed recording or melody.
-const Melody = [
- [72,0,1],[76,1.5,.5],[79,2,1],[77,3,1],
- [74,4,1],[77,5.5,.5],[81,6,1],[79,7,1],
- [76,8,1.5],[72,10,.75],[74,11,1],
- [71,12,1],[74,13,.5],[76,14,1],[69,15,1],
- [72,16,1],[76,17,.75],[79,18,1.5],[84,19.5,.5],
- [81,20,1],[77,21,1],[74,22,.75],[77,23,.75],
- [79,24,1.5],[76,26,1],[74,27,1],
- [72,28,1.5],[69,30,.5],[71,31,.75]
-];
-const bass=[48,50,45,43,48,50,45,43];const beat=.33,loop=32*beat;
+// Quiet original event sound design. The former synthesized background loop is intentionally disabled.
 export class ForestAudio {
- constructor(){this.ctx=null;this.enabled=true;this.running=false;this.timer=null;this.startAt=0;this.cycle=0;this.bus=null;}
- unlock(){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.bus=this.ctx.createGain();this.bus.gain.value=this.enabled?.55:0;this.bus.connect(this.ctx.destination);}if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});}catch{}}
- note(midi,at,duration,volume=.07,type='sine',dest=this.bus){if(!this.ctx||!dest||!this.enabled)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);o.connect(g);g.connect(dest);g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(volume,at+.012);g.gain.exponentialRampToValueAtTime(.001,at+Math.max(.04,duration));o.start(at);o.stop(at+duration+.025);}
- start(){this.unlock();if(!this.ctx||!this.enabled||this.running)return;this.running=true;this.music=this.ctx.createGain();this.music.gain.value=.54;this.music.connect(this.bus);this.startAt=this.ctx.currentTime+.04;this.cycle=0;let schedule=()=>{if(!this.running)return;while(this.startAt+this.cycle*loop<this.ctx.currentTime+1.25){let base=this.startAt+this.cycle*loop;if(base<this.ctx.currentTime-.2){this.cycle++;continue;}for(const [m,t,d]of Melody)this.note(m,base+t*beat,d*beat,.09,'triangle',this.music);bass.forEach((m,b)=>{this.note(m,base+b*4*beat,beat*1.6,.08,'sine',this.music);this.note(m+7,base+(b*4+2)*beat,beat*.8,.045,'triangle',this.music)});this.cycle++;}};schedule();this.timer=setInterval(schedule,350);}
- stop(){this.running=false;clearInterval(this.timer);if(this.music){try{this.music.disconnect()}catch{}this.music=null}}
- toggle(){this.enabled=!this.enabled;if(this.bus)this.bus.gain.value=this.enabled?.55:0;if(!this.enabled)this.stop();return this.enabled}
- effect(kind){this.unlock();if(!this.ctx||!this.enabled)return;const t=this.ctx.currentTime+.01;let notes={count:[76],go:[81,85],seed:[84,88,91,96],bloom:[72,76,81,84],hurt:[52,46],win:[72,76,79,84],lost:[60,55,48]}[kind]??[];notes.forEach((n,i)=>this.note(n,t+i*.075,kind==='hurt'?.14:.11,.15,kind==='hurt'?'square':'triangle'));}
+ constructor(){this.ctx=null;this.enabled=true;this.bus=null;this.voices=new Set();this.lastEffect=new Map();}
+ unlock(){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.bus=this.ctx.createGain();this.bus.gain.value=this.enabled?.42:0;this.bus.connect(this.ctx.destination);}if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});}catch{}}
+ oscillator(from,to,at,duration,volume=.08,type='triangle',formant=0){
+  if(!this.ctx||!this.bus||!this.enabled)return;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(from,at);if(to!==from)o.frequency.exponentialRampToValueAtTime(Math.max(25,to),at+duration);
+  if(formant){const f=this.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=formant;f.Q.value=.85;o.connect(f);f.connect(g)}else{o.connect(g)}g.connect(this.bus);
+  g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(volume,at+.014);g.gain.exponentialRampToValueAtTime(.001,at+Math.max(.03,duration));this.voices.add(o);o.onended=()=>{this.voices.delete(o);try{o.disconnect();g.disconnect()}catch{}};o.start(at);o.stop(at+duration+.015);
+ }
+ note(midi,at,duration,volume=.07,type='sine'){const hz=440*Math.pow(2,(midi-69)/12);this.oscillator(hz,hz,at,duration,volume,type)}
+ start(){this.unlock();/* Intentionally no background composition or timer. */}
+ stop(){for(const o of this.voices){try{o.stop();}catch{}}this.voices.clear()}
+ toggle(){this.enabled=!this.enabled;if(this.bus)this.bus.gain.value=this.enabled?.42:0;if(!this.enabled)this.stop();return this.enabled}
+ effect(kind){this.unlock();if(!this.ctx||!this.enabled)return;const now=this.ctx.currentTime;if(now-(this.lastEffect.get(kind)??-100)<({jump:.11,land:.13,falling:.5,hurt:.45,bounce:.16}[kind]||.055))return;this.lastEffect.set(kind,now);const t=now+.012;
+  // Original short non-verbal chirps: small, soft exclamatory sounds rather than continuous music.
+  if(kind==='jump'){this.oscillator(420,760,t,.115,.085,'triangle',950);return}
+  if(kind==='land'){this.oscillator(170,83,t,.085,.09,'sine');return}
+  if(kind==='bounce'){this.oscillator(320,610,t,.115,.085,'triangle',820);return}
+  if(kind==='hurt'){this.oscillator(280,128,t,.20,.105,'triangle',550);this.oscillator(110,64,t,.085,.06,'sine');return}
+  if(kind==='falling'){this.oscillator(580,240,t,.30,.1,'triangle',930);return}
+  const notes={count:[76],go:[81,85],seed:[84,88,91,96],bloom:[72,76,81,84],win:[72,76,79,84],lost:[60,55,48]}[kind]??[];
+  notes.forEach((n,i)=>this.note(n,t+i*.068,.10,.085,'triangle'));
+ }
 }
