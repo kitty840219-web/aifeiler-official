@@ -39,8 +39,8 @@ export function createFamilyWelcome(panel){
  }
  group.append(cast);
  const cheer=document.createElement('div');cheer.className='welcome-cheers';cheer.setAttribute('aria-hidden','true');
- const phrases=[['YA！',.10,.315],['哇～',.34,.303],['嗚呼！',.63,.302],['出發囉！',.86,.324],['♡',.75,.353]];
- for(const [i,[phrase,x,y]] of phrases.entries()){const bubble=document.createElement('span');bubble.className='welcome-cheer';bubble.textContent=phrase;bubble.style.left=(x*100)+'%';bubble.style.top=(y*100)+'%';bubble.style.setProperty('--cheer-delay',(-i*2.35)+'s');cheer.append(bubble)}group.append(cheer);
+ const phrases=[['YA!',.11,.315],['Happy',.263,.315],['快樂李',.263,.315],['Lama',.392,.32],['Yo！',.52,.305],['出發！',.65,.32],['去日本玩',.78,.31],['前往富士山',.78,.31],['生日快樂',.47,.313]];
+ for(const [i,[phrase,x,y]] of phrases.entries()){const bubble=document.createElement('span');bubble.className='welcome-cheer';bubble.textContent=phrase;bubble.style.left=(x*100)+'%';bubble.style.top=(y*100)+'%';bubble.style.setProperty('--cheer-delay',(-i*2.66)+'s');cheer.append(bubble)}group.append(cheer);
  panel.prepend(sceneBackground,weather,terrain,group);
  const ready=Promise.all(sceneImages.map(im=>new Promise(resolve=>{if(im.complete){resolve();return}im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true});})));
  ready.then(()=>panel.classList.add('welcome-world-loaded'));

@@ -47,7 +47,7 @@ export default function Page() {
         .forest-stage[data-expanded="true"] .forest-stage-toolbar, .forest-stage:fullscreen .forest-stage-toolbar { padding-bottom: 4px; }
       `}</style>
       <DevelopmentNotice />
-      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-quiet-voicewait`} />
+      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-handwrite-1`} />
     </div>
   );
 }

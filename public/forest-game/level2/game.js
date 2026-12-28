@@ -1,7 +1,7 @@
-import {Adventure,VIEW,PLATFORMS,SEEDS,INGOTS} from './engine.js?v=forest-quiet-voicewait';
-import { ForestAudio } from './sound.js?v=forest-quiet-voicewait';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-quiet-voicewait';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-quiet-voicewait';
+import {Adventure,VIEW,PLATFORMS,SEEDS,INGOTS} from './engine.js?v=forest-handwrite-1';
+import { ForestAudio } from './sound.js?v=forest-handwrite-1';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from '../role-selector.js?v=forest-handwrite-1';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from '../level-map.js?v=forest-handwrite-1';
 const audio=new ForestAudio(); let countdown=0, countMark=0;
 const g=new Adventure(),c=document.querySelector('#scene'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 const names=['idle','run1','run2','run3','crouch','jump','land','joy','cloud','leaves','platform','island','waterfall','river','village','lantern','sun','plum','sakura','blossom','petals','house','envelope','ingot','orange','firecracker','beam'];

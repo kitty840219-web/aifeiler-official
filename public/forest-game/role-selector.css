@@ -292,3 +292,16 @@
 .family-welcome-tagline{top:88.95%;font-size:3.2cqw;line-height:1.1}
 .family-welcome-credit{top:92.25%}
 @media(prefers-reduced-motion:reduce){.welcome-world-approach{transform:translateY(8.9%) scale(1.022)!important}}
+
+/* Local licensed handwritten typography; welcome only. */
+@font-face{font-family:AifeilerHandwriting;src:url('roles/welcome/type/family-handwritten.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+.family-household-title{top:16.5%;left:3%;right:3%;color:#fff2cc;text-shadow:none}
+.family-household-title h1{font-family:AifeilerHandwriting,"Noto Sans TC",sans-serif;font-weight:700;font-size:5.6cqw;line-height:1.1;letter-spacing:.03em;text-shadow:0 .45cqw .55cqw #244333bf,0 .15cqw #674d35}
+.family-household-title h1 strong{margin:.62cqw 0 0;font-size:6.8cqw;line-height:1.12;font-weight:700;text-shadow:0 .45cqw .55cqw #244333bf,0 .15cqw #674d35;-webkit-text-stroke:.16cqw #604a31;paint-order:stroke fill}
+.family-welcome-showcase.family-enter{animation:familyWelcomeOpen .72s ease-out both}
+.family-welcome-showcase.family-enter .family-household-title{animation:familyTitleIn .7s .18s cubic-bezier(.2,.7,.3,1) both}
+.family-welcome-showcase.family-enter .family-skip{animation:familyButtonIn .46s .78s ease-out both}
+@keyframes familyWelcomeOpen{from{opacity:0;scale:.98}to{opacity:1;scale:1}}@keyframes familyTitleIn{from{opacity:0;translate:-4cqw 0}to{opacity:1;translate:0 0}}@keyframes familyButtonIn{from{opacity:0;translate:0 1.5cqw}to{opacity:1;translate:0 0}}
+.welcome-cheer,.welcome-cheer:last-child{font-family:AifeilerHandwriting,"Noto Sans TC",sans-serif;font-weight:700;font-size:3.5cqw;-webkit-text-stroke:0;letter-spacing:.015em;line-height:1.12;animation-duration:24s;transform:translate(-50%,0)}
+@keyframes welcomeCheer{0%,100%{opacity:0;translate:0 .2cqw}2%,6%{opacity:1;translate:0 -.25cqw}9%,98%{opacity:0;translate:0 -1.2cqw}}
+@media(prefers-reduced-motion:reduce){.family-welcome-showcase.family-enter,.family-welcome-showcase.family-enter .family-household-title,.family-welcome-showcase.family-enter .family-skip{animation:none!important;opacity:1;scale:1;translate:none}}
