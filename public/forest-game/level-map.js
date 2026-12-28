@@ -1,9 +1,10 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-sumo-2';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-sumo-3';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
 const NODES=Object.freeze([
+ {level:0,x:.535,y:.929,w:.23,enabled:true,title:'相撲對決',icon:'sumo-level-zero.webp'},
  {level:1,x:.14665249734325186,y:.8636363636363636,w:.1487778958554729,enabled:true,title:'春日森林',icon:'forest.webp'},
  {level:2,x:.6482465462274176,y:.7559808612440191,w:.14027630180658873,enabled:true,title:'紅包接福',icon:'red-envelope.webp'},
  {level:3,x:.7268862911795961,y:.6429425837320574,w:.1339001062699256,enabled:false},
@@ -32,6 +33,7 @@ const PEOPLE=Object.freeze([
 // The guides remain tied to their grounded map coordinates. Later levels use the
 // same feature automatically only after their NODES entry becomes enabled.
 const GUIDES={
+ 0:{id:'xiaoai',dx:.064,dy:-.006,bx:.33,by:.805,lines:['點我點我！','來比賽囉！','來PK囉！']},
  1:{id:'xiaoai',dx:-.044,dy:-.009,bx:.33,by:.806,lines:['這邊出發囉！','點第一關！','來森林探險吧！']},
  2:{id:'mia',dx:-.035,dy:.006,bx:.58,by:.675,lines:['紅包在這裡！','下一站來囉！','快點我旁邊！']},
  3:{id:'una',dx:-.025,dy:.004,bx:.83,by:.53,lines:['跟我一起走！','新旅程在這裡！','快來找我！']},
@@ -85,7 +87,7 @@ export function createLevelMap({game,onChoose,onBack}){
  }
  root.append(scenery);
  const header=document.createElement('header');header.className='forest-map-header';header.innerHTML='<h1>小艾的森林冒險</h1><p class="forest-map-subtitle">選擇關卡｜旅行地圖</p><p class="forest-map-role" aria-live="polite">第 0、1、2 關已開放</p>';root.append(header);
- const buttons=document.createElement('div');buttons.className='forest-map-nodes';buttons.setAttribute('aria-label','十個冒險關卡');root.append(buttons);
+ const buttons=document.createElement('div');buttons.className='forest-map-nodes';buttons.setAttribute('aria-label','第零關及十個冒險關卡');root.append(buttons);
  const activeButtons=[],activeNodes=[];
  for(const node of NODES){
   const button=document.createElement('button');button.type='button';button.className='forest-map-node '+(node.enabled?'map-node-open':'map-node-locked');button.dataset.level=String(node.level);button.style.setProperty('--x',(node.x*100)+'%');button.style.setProperty('--y',(node.y*100)+'%');button.style.setProperty('--w',(node.w*100)+'%');button.disabled=!node.enabled;button.setAttribute('aria-label','第'+node.level+'關・'+(node.enabled?node.title:'未開放'));
@@ -101,11 +103,7 @@ export function createLevelMap({game,onChoose,onBack}){
   }}
  }
  const error=document.createElement('p');error.className='forest-map-error';error.setAttribute('aria-live','assertive');error.hidden=true;root.append(error);
- const footer=document.createElement('div');footer.className='forest-map-footer';
- const back=document.createElement('button');back.type='button';back.className='forest-map-back';back.textContent='返回選角';back.setAttribute('aria-label','返回角色選擇');back.onclick=()=>{if(busy)return;close();onBack(role,restart)};
- const zero=document.createElement('button');zero.type='button';zero.className='forest-map-zero';zero.dataset.level='0';zero.setAttribute('aria-label','第0關・相撲對決');zero.innerHTML='<span class="forest-map-zero-badge">0</span><span>相撲對決</span>';activeButtons.push(zero);
- zero.onclick=async()=>{if(busy)return;busy=true;stopGuides();activeButtons.forEach(b=>b.disabled=true);back.disabled=true;error.hidden=true;try{await onChoose(0,role,restart)}catch(e){error.textContent=e?.message||'相撲挑戰載入失敗，請再試一次。';error.hidden=false}finally{busy=false;activeButtons.forEach(b=>b.disabled=false);back.disabled=false;if(!root.hidden)startGuides()}};
- footer.append(zero,back);root.append(footer);
+ const back=document.createElement('button');back.type='button';back.className='forest-map-back';back.textContent='返回選角';back.setAttribute('aria-label','返回角色選擇');back.onclick=()=>{if(busy)return;close();onBack(role,restart)};root.append(back);
  const guideBubble=document.createElement('div');guideBubble.className='forest-guide-bubble';guideBubble.hidden=true;guideBubble.setAttribute('aria-hidden','true');root.append(guideBubble);
  let guideTimer=0,walkTimer=0,currentGuide=null,guideIndex=0,guideRound=0;
  function prepareWalk(id){
