@@ -376,3 +376,10 @@
 .forest-guide-bubble::after{content:'';position:absolute;left:47%;bottom:-.9cqw;width:1.6cqw;height:1.6cqw;background:#fff4d6;transform:rotate(45deg);border-right:.24cqw solid #e0ad61;border-bottom:.24cqw solid #e0ad61}
 @keyframes guideSpeak{0%{opacity:0;transform:translate(-50%,-75%)}100%{opacity:1;transform:translate(-50%,-100%)}}
 @media(prefers-reduced-motion:reduce){.forest-map-node.map-guide-active::before,.forest-map-node.map-guide-active .forest-map-arrow,.forest-guide-bubble{animation:none!important}.forest-map-person{transition:none!important}}
+
+/* The playable icon breathes gently without moving its tap target or label. */
+.forest-map-node.map-node-open img{animation:mapIconBreathe 2s ease-in-out infinite;transform-origin:50% 76%}
+.forest-map-node.map-node-open.map-guide-active img{animation-duration:1.55s}
+.forest-map-node.map-node-open:active img{animation:none;transform:translateX(-50%) scale(.96)}
+@keyframes mapIconBreathe{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.085)}}
+@media(prefers-reduced-motion:reduce){.forest-map-node.map-node-open img{animation:none!important}}
