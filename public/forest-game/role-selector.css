@@ -99,3 +99,70 @@
 .family-back{top:.65cqw;left:-22.5cqw;right:auto;width:19.8cqw;height:7.3cqw;font-size:2.75cqw;background:#fff0ce;border:1px solid #c3984b;color:#203e3b}
 .family-error{z-index:4;top:55%;left:10%;right:10%}
 @media(prefers-reduced-motion:reduce){.family-showcase-effects *{animation:none!important}}
+
+/* Ten-stage isometric map: scenery/figures are decorative; the independent nodes are real buttons. */
+.forest-level-map{position:absolute;inset:0;z-index:9;overflow:hidden;display:block;isolation:isolate;background-color:#e9d8ac;background-position:center;background-size:100% 100%;touch-action:manipulation;color:#234644;font-family:system-ui,'PingFang TC','Microsoft JhengHei',sans-serif;text-align:center}
+.forest-level-map[hidden],.forest-level-map [hidden]{display:none!important}
+.forest-level-map button{touch-action:manipulation;font:inherit}
+.forest-map-header{position:absolute;z-index:3;top:3.2%;left:9%;right:9%;padding:1.8cqw 1cqw 1.65cqw;border:1px solid #bd995a;border-radius:4cqw;background:#fff1d7ed;box-shadow:0 2px 3px #543b3220}
+.forest-map-header h1{margin:0;color:#25483d;font-size:5.15cqw;font-weight:900;line-height:1.15;letter-spacing:.12em}
+.forest-map-subtitle,.forest-map-role{margin:.5cqw 0 0;font-size:2.8cqw;font-weight:650;line-height:1.2;color:#674d34}
+.forest-map-role{font-size:2.55cqw;color:#32604b}
+.forest-map-nodes,.forest-map-family{position:absolute;inset:0;pointer-events:none}
+.forest-map-family{z-index:1;overflow:hidden}
+.forest-map-person{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;transform:translate(-50%,-90.625%);pointer-events:none}
+.forest-map-pose{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .4cqw .18cqw #6b523f30);pointer-events:none}
+.forest-map-front{animation:forestMapFront 4.8s step-end infinite;animation-delay:var(--wave-delay)}
+.forest-map-wave{opacity:0;animation:forestMapWave 4.8s step-end infinite;animation-delay:var(--wave-delay)}
+@keyframes forestMapFront{0%,42%,60%,100%{opacity:1}48%,54%{opacity:0}}
+@keyframes forestMapWave{0%,42%,60%,100%{opacity:0}48%,54%{opacity:1}}
+.forest-map-nodes{z-index:2}
+.forest-map-node{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;transform:translate(-50%,-50%);display:block;padding:0;border:0;background:transparent;pointer-events:auto;overflow:visible;isolation:isolate}
+.forest-map-node img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 .35cqw .3cqw #503c3230)}
+.forest-map-node:disabled{cursor:default;opacity:1}
+.forest-map-node.map-node-open:active img{transform:scale(.95)}
+.forest-map-node.map-node-open:focus-visible{outline:2px solid #fff7c8;outline-offset:.6cqw;border-radius:50%}
+.forest-map-number{position:absolute;z-index:2;left:50%;top:2%;transform:translate(-50%,-22%);min-width:4.2cqw;height:4.2cqw;display:grid;place-items:center;border:1px solid #f7dc9b;border-radius:50%;background:#385a47;color:#fff5d0;font-size:2.9cqw;line-height:1;font-weight:850;box-shadow:0 .3cqw .35cqw #684f3c35}
+.forest-map-label{position:absolute;z-index:2;left:50%;top:88%;transform:translateX(-50%);white-space:nowrap;background:#fff3d8f0;border:1px solid #cda76c;padding:.43cqw .65cqw;border-radius:2.5cqw;font-size:2.55cqw;color:#345744;font-weight:800;line-height:1.2}
+.forest-map-node.map-node-locked .forest-map-number{background:#82765e}
+.forest-map-node.map-node-locked .forest-map-label{font-size:2.12cqw;color:#70604e}
+.forest-map-back{position:absolute;z-index:4;bottom:2.3%;left:50%;transform:translateX(-50%);padding:1.45cqw 4.1cqw;border:1px solid #bd995a;border-radius:5cqw;background:#fff4d9fa;color:#3b5949;font-size:3.2cqw!important;font-weight:800!important;white-space:nowrap;box-shadow:0 2px 4px #5b493144}
+.forest-map-error{position:absolute;bottom:10%;left:14%;right:14%;z-index:5;background:#fff2d9;border:1px solid #b86e58;padding:1.2cqw;border-radius:2cqw;color:#903a2c;font-size:3cqw}
+@media(prefers-reduced-motion:reduce){.forest-map-front,.forest-map-wave{animation:none!important}.forest-map-front{opacity:1}.forest-map-wave{opacity:0}}
+
+/* Match approved original map composition and gold platform coordinates. */
+.forest-map-header{top:2.7%;left:5%;right:5%;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff5d6;text-shadow:0 2px #9b604e,1px 0 #8e4e44,-1px 0 #8e4e44}
+.forest-map-header h1{font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;color:#fff5d6;font-size:6.45cqw;font-weight:800;letter-spacing:.025em;text-shadow:0 2px #9b604e,1px 0 #8e4e44,-1px 0 #8e4e44}
+.forest-map-subtitle{margin:1.5cqw 0 0;color:#fff2d8;font-size:3.65cqw;font-weight:750;text-shadow:0 1px #9b604e}
+.forest-map-role{display:inline-block;margin:2.2cqw 0 0;padding:.75cqw 2.9cqw;background:#8c5b43;border:1px solid #f6d69c;border-radius:4cqw;color:#fff5d6;font-size:2.55cqw;text-shadow:none}
+.forest-map-person:before{content:"";position:absolute;left:32%;right:32%;height:5%;top:88%;border-radius:50%;background:#473d2b40}
+.forest-map-node{transform:translate(-50%,-90%);}
+.forest-map-node img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:93%;height:auto;max-height:115%}
+.forest-map-node.map-node-open:active img{transform:translateX(-50%) scale(.95)}
+.forest-map-node.map-node-locked img{width:72%}
+.forest-map-number{top:auto;bottom:0;transform:translate(-50%,50%);width:41%;height:auto;aspect-ratio:1;min-width:4cqw;max-width:6.2cqw;font-size:3.0cqw;border:1.8px solid #fff1cf;background:#52663e;box-shadow:0 .35cqw .3cqw #614c32}
+.forest-map-node[data-level="2"] .forest-map-number{background:#a64732}
+.forest-map-node.map-node-locked .forest-map-number{background:#6d796b;font-size:2.75cqw}
+.forest-map-label{left:110%;top:100%;transform:translateY(0);font-size:3.1cqw;line-height:1.1;padding:.28cqw .58cqw;border-radius:2cqw;background:#fff1cf}
+.forest-map-back{bottom:1.7%;padding:1.65cqw 4.15cqw;background:#284a41;color:#fff5d6;border:1px solid #e3c284;border-radius:6cqw;font-size:3.15cqw!important;box-shadow:none}
+
+.forest-map-weather{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.forest-map-glints{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.fm-snowlight{animation:fmSnow 6s ease-in-out infinite}.fm-treelight{animation:fmTree 5.2s ease-in-out infinite}
+.fm-waterfalls{animation:fmWaterfall 1.6s linear infinite}.fm-river{animation:fmRiver 4.8s linear infinite}
+.fm-lantern{animation:fmLantern 3.2s ease-in-out infinite}.fm-lantern-b{animation-delay:-1.1s}.fm-lantern-c{animation-delay:-2.3s}
+@keyframes fmSnow{0%,100%{opacity:.25}50%{opacity:.75}}@keyframes fmTree{0%,100%{opacity:.13}50%{opacity:.35}}
+@keyframes fmWaterfall{from{stroke-dashoffset:0}to{stroke-dashoffset:-44}}
+@keyframes fmRiver{from{stroke-dashoffset:0}to{stroke-dashoffset:-81}}
+@keyframes fmLantern{0%,100%{opacity:.3}30%{opacity:.8}55%{opacity:.45}70%{opacity:.7}}
+.forest-map-ornament{display:block;position:absolute;height:auto;pointer-events:none;opacity:.8}
+.fm-ornament-0,.fm-ornament-1,.fm-ornament-2,.fm-ornament-3{animation:fmLeaf 8s ease-in-out infinite;transform-origin:50% 50%}
+.fm-ornament-1{animation-delay:-2.5s}.fm-ornament-2{animation-delay:-5.1s}.fm-ornament-3{animation-delay:-6.1s}
+.fm-ornament-4{transform-origin:50% 98%;animation:fmPlant 3.8s ease-in-out infinite}
+@keyframes fmLeaf{0%{transform:translate(0,-0.5cqw) rotate(-15deg);opacity:0}15%{opacity:.85}60%{transform:translate(-4cqw,8cqw) rotate(18deg)}90%,100%{transform:translate(1cqw,13cqw) rotate(52deg);opacity:0}}
+@keyframes fmPlant{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.forest-map-weather *{animation:none!important}.fm-lantern,.fm-river,.fm-waterfalls{opacity:.3}.fm-snowlight{opacity:.4}}
+
+/* Owner's marked family positions and readable paper-cut outline. */
+.forest-map-pose{filter:drop-shadow(0 .2cqw 0 #fff0cfb8) drop-shadow(0 -.2cqw 0 #fff0cfb8) drop-shadow(.2cqw 0 0 #fff0cfb8) drop-shadow(-.2cqw 0 0 #fff0cfb8)}
+.forest-map-node[data-level="1"] .forest-map-label{left:43%;top:calc(100% + 6.4cqw);transform:translateX(-50%);padding:.44cqw 1.3cqw}

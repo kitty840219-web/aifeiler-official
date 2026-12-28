@@ -108,7 +108,7 @@ function createShowcaseEffects(panel){
 export function createRoleSelector({game,level,selected,onConfirm,onBack}){
   let choice=valid(selected)?selected:'xiaoai', timer=0, restart=false, busy=false;
   const root=document.createElement('section');root.className='family-role-overlay';root.dataset.roleMenu='';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','森林冒險角色選擇');root.hidden=true;root.style.backgroundImage='url("'+background+'")';
-  root.innerHTML='<div class="family-welcome" hidden><p class="family-brand">艾飛樂 Aifeiler</p><div class="family-welcome-copy"><h1>歡迎來到艾飛樂的<br><strong>森林冒險</strong></h1><p>和家人一起踏上旅程</p></div><div class="family-welcome-image" aria-hidden="true"></div><button class="family-skip" type="button">跳過開場</button></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">開始冒險</button></div></div>';
+  root.innerHTML='<div class="family-welcome" hidden><p class="family-brand">艾飛樂 Aifeiler</p><div class="family-welcome-copy"><h1>歡迎來到艾飛樂的<br><strong>森林冒險</strong></h1><p>和家人一起踏上旅程</p></div><div class="family-welcome-image" aria-hidden="true"></div><button class="family-skip" type="button">跳過開場</button></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">選擇關卡</button></div></div>';
   createFujiScenery(root);game.append(root);
   const $=s=>root.querySelector(s),welcome=$('.family-welcome'),panel=$('.family-panel'),grid=$('.family-grid'),preview=$('.family-preview'),picked=$('.family-picked'),error=$('.family-error'),start=$('.family-start');
   createShowcaseEffects(panel);
@@ -131,10 +131,10 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack}){
   start.onclick=async()=>{
     if(busy)return;busy=true;start.disabled=true;start.textContent='正在準備角色…';error.hidden=true;
     try{await onConfirm(choice,restart);rememberRole(choice);close()}catch(e){error.textContent=e?.message||'角色素材無法載入，請再試一次。';error.hidden=false;}
-    finally{busy=false;start.disabled=false;start.textContent='開始冒險'}
+    finally{busy=false;start.disabled=false;start.textContent='選擇關卡'}
   };
   function open({welcome:showWelcome=false,restart:shouldRestart=false,selected:id=choice}={}){
-    clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent='開始冒險';root.hidden=false;stopPreview();previewId='';refresh(!showWelcome);
+    clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent='選擇關卡';root.hidden=false;stopPreview();previewId='';refresh(!showWelcome);
     panel.hidden=showWelcome;welcome.hidden=!showWelcome;
     if(showWelcome){welcome.classList.remove('family-enter');void welcome.offsetWidth;welcome.classList.add('family-enter');timer=setTimeout(select,3300)}else select()
   }
