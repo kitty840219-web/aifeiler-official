@@ -5,11 +5,11 @@ import ForestStage from "./ForestStage";
 
 export const metadata: Metadata = {
   title: "森林探索冒險｜艾飛樂語錄",
-  description: "跟著小艾走進會呼吸的紙藝森林，跑跳、收集金色種子、探索第一關春日森林與第二關紅包接福。",
+  description: "跟著小艾走進會呼吸的紙藝森林，和十二位家人一起挑戰相撲、森林冒險、紅包、拉麵五子棋、套圈圈與旅遊落落方塊。",
   alternates: { canonical: "/forest-adventure/" },
   openGraph: {
     title: "艾飛樂的家族森林冒險",
-    description: "跟著小艾一起探險，收集金色種子與福氣紅包！",
+    description: "和十二位家人一起探險！第0至5關開放：相撲、冒險、紅包、五子棋、套圈圈和落落方塊。",
     url: "https://www.aifeiler-design.com/forest-adventure/?game=1&share=2",
     images: [{
       url: "https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "艾飛樂的家族森林冒險",
-    description: "跟著小艾一起探險，收集金色種子與福氣紅包！",
+    description: "和十二位家人一起探險！第0至5關開放：相撲、冒險、紅包、五子棋、套圈圈和落落方塊。",
     images: [{
       url: "https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg",
       alt: "艾飛樂的家族森林冒險遊戲主視覺",
@@ -100,7 +100,7 @@ export default function Page() {
       {/* Static HTML pre-paint marker: direct links hide site chrome before React hydrates. */}
       <script dangerouslySetInnerHTML={{ __html: 'if(new URLSearchParams(location.search).get("game")==="1")document.documentElement.dataset.forestShareView="true";' }} />
       <DevelopmentNotice />
-      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-sumo-19`} />
+      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-blocks-20`} />
     </div>
   );
 }
