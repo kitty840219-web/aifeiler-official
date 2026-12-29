@@ -82,7 +82,7 @@ function NavbarInner() {
       style={open ? { maxHeight: "calc(100dvh - 8rem - env(safe-area-inset-bottom))" } : undefined}
     >
       <div className="site-navbar-row mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-4 py-3 sm:px-6">
-        <a href="/" aria-label="回到首頁" className="site-navbar-brand flex items-center gap-2.5" onClick={closeMenu}>
+        <Link prefetch={false} href="/" aria-label="回到首頁" className="site-navbar-brand flex items-center gap-2.5" onClick={(event) => { closeMenu(); if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); window.location.assign(event.currentTarget.href); } }}>
           <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold-light bg-night-light shadow-card">
             <Image
               src={asset("/images/nav/nav-about.webp")}
@@ -96,7 +96,7 @@ function NavbarInner() {
             <span className="block font-serif text-base font-bold text-paper">艾飛樂 {SITE.brandEn}</span>
             <span className="block text-xs text-paper/60">數位文創工作室</span>
           </span>
-        </a>
+        </Link>
 
         <div className="site-navbar-controls flex items-center gap-2">
           <div className="site-navbar-tools relative flex items-center rounded-full border border-gold/30 bg-night text-gold-light shadow-soft">

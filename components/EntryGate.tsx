@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import SocialIcon from "@/components/SocialIcon";
 import { usePathname } from "next/navigation";
 import { LINKS, SITE } from "@/lib/data/site";
@@ -184,12 +185,14 @@ function HomeCarousel() {
           {SITE.taglineSub}
         </p>
 
-        <a
+        <Link
           href="/story"
+          prefetch={false}
+          onClick={(event) => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); window.location.assign(event.currentTarget.href); } }}
           className="mt-6 inline-flex min-w-52 items-center justify-center rounded-full bg-[#5d554e]/95 px-7 py-4 text-base font-bold tracking-[0.2em] text-white shadow-[0_8px_20px_rgba(12,9,27,0.32)] transition hover:-translate-y-0.5 hover:bg-[#756a60]"
         >
           瞭解更多
-        </a>
+        </Link>
 
         <nav aria-label="艾飛樂社群連結" className="mt-6 flex w-full items-center justify-center gap-2 sm:gap-3">
           <a
