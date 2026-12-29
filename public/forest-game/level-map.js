@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-level2-7';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-map-8';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -25,8 +25,8 @@ const PEOPLE=Object.freeze([
  ["caro",0.365,0.789,0.20864],
  ["happy-li",0.43,0.614,0.192],
  ["mia",0.792,0.716,0.1984],
- ["una",0.865,0.637,0.17536],
- ["xiao-zheng",0.115,0.444,0.16],
+ ["una",0.164,0.587,0.17536],
+ ["xiao-zheng",0.635,0.294,0.16],
  ["emma",0.643,0.377,0.15104],
  ["yuan-yuan",0.31,0.325,0.14336]
 ]);
