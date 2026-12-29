@@ -25,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-welcome-6');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-level2-7');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
@@ -140,6 +140,7 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
     stopSumo();clearTimeout(timer);welcomeScene?.stop();welcome.hidden=true;ensurePickerArt();panel.hidden=false;panel.classList.remove('family-enter');void panel.offsetWidth;panel.classList.add('family-enter');refresh();
     const first=cards.get(choice);try{first?.focus({preventScroll:true})}catch{}
   }
+  const startLabel=level===2?'開始第二關':'選擇關卡';start.textContent=startLabel;
   const musicPrompt=$('.family-music-prompt');let musicRequest=0;
   async function activateWelcomeMusic(){if(!onWelcomeStart)return;const request=++musicRequest;let played=null;try{played=await onWelcomeStart()}catch{played=false}if(request!==musicRequest||welcome.hidden)return;musicPrompt.hidden=played!==false;}
   welcome.addEventListener('click',event=>{if(!event.target.closest('.family-skip'))void activateWelcomeMusic()});
@@ -168,10 +169,10 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
   start.onclick=async()=>{
     if(busy)return;busy=true;start.disabled=true;start.textContent='正在準備角色…';error.hidden=true;
     try{await onConfirm(choice,restart);rememberRole(choice);close()}catch(e){error.textContent=e?.message||'角色素材無法載入，請再試一次。';error.hidden=false;}
-    finally{busy=false;start.disabled=false;start.textContent='選擇關卡'}
+    finally{busy=false;start.disabled=false;start.textContent=startLabel}
   };
   function open({welcome:showWelcome=false,restart:shouldRestart=false,selected:id=choice}={}){
-    stopSumo();clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent='選擇關卡';root.hidden=false;stopPreview();previewId='';if(!showWelcome)ensurePickerArt();refresh(!showWelcome);
+    stopSumo();clearTimeout(timer);if(valid(id))choice=id;restart=shouldRestart;busy=false;error.hidden=true;start.disabled=false;start.textContent=startLabel;root.hidden=false;stopPreview();previewId='';if(!showWelcome)ensurePickerArt();refresh(!showWelcome);
     panel.hidden=showWelcome;welcome.hidden=!showWelcome;
     if(showWelcome){if(level===1&&!welcomeScene)welcomeScene=createFamilyWelcome(welcome);welcome.classList.remove('family-enter');void welcome.offsetWidth;welcome.classList.add('family-enter');welcomeScene?.play();musicPrompt.hidden=true;void activateWelcomeMusic();try{$('.family-skip').focus({preventScroll:true})}catch{}}else select()
   }
