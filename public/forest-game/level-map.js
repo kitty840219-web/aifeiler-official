@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-notice-14';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-notice-15';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -88,7 +88,7 @@ function mountLevelMap({game,onChoose,onBack}){
  }
  root.append(scenery);
  const openLevels=NODES.filter(node=>node.enabled).map(node=>node.level).join('、');
- const notice='📣最新公告：遊戲目前測試中，目前只開放第'+openLevels+'關，歡迎來挑戰，企業/聯名合作邀約請加官方line @153yhemn ～🚗🚗🚗';
+ const notice='📣最新公告：遊戲目前測試中，目前只開放第'+openLevels+'關，歡迎來挑戰，企業/聯名合作邀約請加官方line @153yhemn ～🚗🚗🚗💨';
  const header=document.createElement('header');header.className='forest-map-header';
  header.innerHTML='<h1>小艾的森林冒險</h1><p class="forest-map-subtitle">選擇關卡｜旅行地圖</p><button type="button" class="forest-map-role forest-map-notice" aria-pressed="false"><span class="forest-map-notice-window" aria-hidden="true"><span class="forest-map-notice-track"><span></span><span></span></span></span></button>';root.append(header);
  const noticeBar=header.querySelector('.forest-map-notice');
