@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-sled-25';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-map-26';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -11,7 +11,7 @@ const NODES=Object.freeze([
  {level:4,x:.30499468650371947,y:.6052631578947368,w:.12858660998937302,enabled:true,title:'艾飛樂套圈樂園',icon:'ring-toss-level-four.webp'},
  {level:5,x:.26461211477151964,y:.49700956937799046,w:.1179596174282678,enabled:true,title:'旅遊落落方塊',icon:'falling-block-level-five.webp'},
  {level:6,x:.6153028692879915,y:.44677033492822965,w:.1126461211477152,enabled:true,title:'章魚燒小廚師',icon:'takoyaki-level-six.webp'},
- {level:7,x:.461211477151966,y:.3696172248803828,w:.10945802337938364,enabled:true,title:'富士山雪地滑行',icon:'snow-sled-level-seven.webp'},
+ {level:7,x:.461211477151966,y:.3696172248803828,w:.10945802337938364,enabled:true,title:'富士山雪地滑行',icon:'snow-sled-level-seven-fuji.webp'},
  {level:8,x:.41870350690754515,y:.291866028708134,w:.09776833156216791,enabled:false},
  {level:9,x:.7587672688629118,y:.26555023923444976,w:.09989373007438895,enabled:false},
  {level:10,x:.8618490967056323,y:.19976076555023922,w:.09139213602550478,enabled:false}

@@ -1,5 +1,5 @@
 "use strict";
-import {readRole,rememberRole,roleURL} from "../role-selector.js?v=forest-sled-25";
+import {readRole,rememberRole,roleURL} from "../role-selector.js?v=forest-map-26";
 const R=[['xiaoai','小艾'],['kun','Kun'],['lama','Lama'],['caro','卡羅'],['happy-li','快樂李'],['una','Una'],['xiao-zheng','小政'],['emma','Emma'],['a-mei','阿梅'],['yuan-yuan','媛媛'],['mia','Mia'],['a-da-zai','阿達仔']];
 const $=id=>document.getElementById(id),modal=$('modal'),grill=$('grill'),total=75, orderSizes=[2,2,3,3,3,4],target=orderSizes.length,WELL_COUNT=9;
 let role=readRole();if(!R.some(x=>x[0]===role))role="xiaoai";

@@ -446,3 +446,12 @@
 
 .forest-map-node[data-level="4"] .forest-map-label{left:50%;top:calc(100% + 4.8cqw);transform:translateX(-50%);white-space:nowrap;background:#fff1cf;font-size:clamp(8px,2.3vw,12px)}
 .forest-map-node[data-level="4"] .forest-map-number{background:#a64732}
+
+/* Owner's map revision: every open stage caption belongs beneath its number. */
+.forest-level-map .forest-map-node.map-node-open[data-level] .forest-map-label{
+ left:50%;right:auto;top:calc(100% + 5.0cqw);transform:translateX(-50%);
+ padding:.42cqw 1.0cqw;font-size:2.85cqw!important;line-height:1.12;white-space:nowrap;
+}
+.forest-level-map .forest-map-node.map-node-open[data-level="0"] .forest-map-label{
+ top:calc(100% + 4.8cqw);font-size:3.2cqw!important;
+}

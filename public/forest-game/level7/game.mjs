@@ -1,6 +1,6 @@
-import {TARGET,LIVES,DURATION,FINISH,makeRows,scatterRows,raceSpeed,STAGES,pickupPoints,stageEnd,HAZARDS,hazardPenalty,outcome,distanceAt,touchZone} from './logic.mjs?v=forest-sled-25';
-import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-25';
-import {axisTilt,createTilt,calibrate,tiltStep,tiltPermission} from './tilt.mjs?v=forest-sled-25';
+import {TARGET,LIVES,DURATION,FINISH,makeRows,scatterRows,raceSpeed,STAGES,pickupPoints,stageEnd,HAZARDS,hazardPenalty,outcome,distanceAt,touchZone} from './logic.mjs?v=forest-map-26';
+import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-map-26';
+import {axisTilt,createTilt,calibrate,tiltStep,tiltPermission} from './tilt.mjs?v=forest-map-26';
 const $=s=>document.querySelector(s), roles={'xiaoai':'小艾','kun':'Kun','lama':'Lama','caro':'卡羅','happy-li':'快樂李','una':'Una','xiao-zheng':'小政','emma':'Emma','a-mei':'阿梅','yuan-yuan':'媛媛','mia':'Mia','a-da-zai':'阿達仔'};
 let role=readRole(); if(!roles[role])role='xiaoai';
 const select=$('#role'); for(const [slug,name] of Object.entries(roles)){const o=new Option(name,slug);select.add(o)}select.value=role;

@@ -1,5 +1,5 @@
-import {COLS,ROWS,TARGET,PIECES,emptyBoard,bag,spawn,coords,fits,move,rotate,ghost,lock,speed,difficulty,points} from './logic.mjs?v=forest-sled-25';
-import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-25';
+import {COLS,ROWS,TARGET,PIECES,emptyBoard,bag,spawn,coords,fits,move,rotate,ghost,lock,speed,difficulty,points} from './logic.mjs?v=forest-map-26';
+import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-map-26';
 const $=x=>document.getElementById(x), names={xiaoai:"小艾",kun:"Kun",lama:"Lama",caro:"卡羅","happy-li":"快樂李",una:"Una","xiao-zheng":"小政",emma:"Emma","a-mei":"阿梅","yuan-yuan":"媛媛",mia:"Mia","a-da-zai":"阿達仔"};
 let role=readRole();if(!names[role])role="xiaoai";
 let board,queue,current,score,lines,combo,active=false,paused=false,finished=false,clearing=false,mute=false,acc=0,last=0,elapsed=0,ctx,cheerTimer,clearTimer,repeatDelay,repeatTimer,thoughtAt=0,hangAt=0,settingsResume=false;
