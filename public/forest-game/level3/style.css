@@ -31,3 +31,5 @@
 .audience::before{content:'';position:absolute;left:-7%;right:-7%;top:43%;height:7%;border-radius:3px;background:linear-gradient(180deg,#d49b60 0%,#aa6f3c 43%,#794b2e 100%);box-shadow:0 2px 2px #42291b70;z-index:2;pointer-events:none}.spectator:nth-child(-n+5){z-index:1;transform:translate(-5%,-4%)}.spectator:nth-child(-n+5) img{clip-path:inset(0 0 16% 0)}.spectator:nth-child(n+6){z-index:3;transform:translate(7%,9%)}.spectator:nth-child(-n+5).speaking{z-index:1}.spectator:nth-child(n+6).speaking{z-index:7}.preview-footer{flex-wrap:wrap;gap:6px}.preview-footer .sound-toggle{white-space:nowrap}
 /* Lower the cropped rear row into the railing so they look grounded. */
 .spectator:nth-child(-n+5){transform:translate(-5%,7%)}
+
+.end-actions{flex-wrap:wrap}.end-actions #nextLevel{flex:1 0 100%;min-height:45px}

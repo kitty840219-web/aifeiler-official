@@ -193,7 +193,7 @@ export default function ForestStage({ src }: { src: string }) {
   return (
     <div ref={stageRef} className="forest-stage" data-expanded={expanded} data-standalone={standalone}>
       <audio ref={musicRef} id="forest-adventure-music" src={asset("/forest-game/roles/music/before-fireworks-quiet-fade.m4a")} preload="metadata" loop aria-hidden="true" />
-      <iframe ref={iframeRef} title="小艾的森林冒險・第零至第三關" src={src} allow="autoplay" allowFullScreen />
+      <iframe ref={iframeRef} title="小艾的森林冒險・第零至第四關" src={src} allow="autoplay" allowFullScreen />
       <div className="forest-stage-toolbar">
         <button ref={shareButtonRef} type="button" className="forest-expand-button forest-share-button"
           aria-expanded={shareOpen} aria-controls={shareOpen ? "forest-share-panel" : undefined} aria-label="分享森林冒險" title="分享森林冒險"
