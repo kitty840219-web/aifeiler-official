@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-sumo-3';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-welcome-6';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -75,7 +75,8 @@ export function consumeMapPlay(){
  return true
 }
 export function mapPlayURL(url,role){const target=new URL(roleURL(url,role));target.searchParams.set('play','1');return target.href}
-export function createLevelMap({game,onChoose,onBack}){
+export function createLevelMap(options){let map=null;return {open(args){map??=mountLevelMap(options);return map.open(args)},close(){map?.close()},get active(){return !!map?.active}}}
+function mountLevelMap({game,onChoose,onBack}){
  let role='xiaoai',restart=false,busy=false;
  const root=document.createElement('section');root.className='forest-level-map';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','選擇森林冒險關卡');root.style.backgroundImage='url("'+imgURL('world.webp')+'")';
  const backgroundPreload=new Image();backgroundPreload.src=imgURL('world.webp');root.append(createMapScenery());

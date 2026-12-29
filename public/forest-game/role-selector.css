@@ -395,3 +395,28 @@
 .forest-map-node[data-level="0"] .forest-map-arrow{top:-17%;font-size:7.4cqw}
 .forest-map-back{left:79%;bottom:1.5%;padding:1.6cqw 3.3cqw}
 @media(prefers-reduced-motion:reduce){.forest-map-node[data-level="0"]::before{animation:none!important}}
+
+/* Welcome-only performance tune: preserve art and motion, avoid per-sprite/filter repaints. */
+.family-welcome-showcase .welcome-world-background,
+.family-welcome-showcase .welcome-world-layer-image,
+.family-welcome-showcase .welcome-family-cast { animation:none;filter:none; }
+.family-welcome-showcase::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,#94592328 0%,#54382414 65%,#3527150c);opacity:0}
+.family-welcome-showcase.welcome-world-loaded::after{animation:welcomeMorningTint 18s ease-out both}
+@keyframes welcomeMorningTint{from{opacity:.85}to{opacity:0}}
+.family-welcome-showcase .welcome-family-pose{filter:none}
+.family-welcome-showcase .welcome-family-actor::before{filter:none;animation:none;background:#272f2260}
+.family-welcome-showcase .welcome-weather-piece{filter:none}
+.family-welcome-showcase .welcome-current,.family-welcome-showcase .welcome-flow-foam,.family-welcome-showcase .welcome-peakshine{mix-blend-mode:normal}
+.family-welcome-showcase .welcome-family-actor:not(.welcome-action-ready) .welcome-family-stand{animation:none;opacity:1}
+.family-welcome-showcase .welcome-family-actor:not(.welcome-action-ready) .welcome-family-action{animation:none;opacity:0}
+.family-welcome-showcase:not(.welcome-world-loaded) .welcome-world-approach,
+.family-welcome-showcase:not(.welcome-world-loaded) .welcome-world-sun,
+.family-welcome-showcase:not(.welcome-world-loaded) .welcome-weather-piece,
+.family-welcome-showcase:not(.welcome-world-loaded) .welcome-world-part,
+.family-welcome-showcase:not(.welcome-world-loaded) .welcome-family-pose,
+.family-welcome-showcase:not(.welcome-world-loaded) .welcome-cheer{animation-play-state:paused}
+.family-welcome-showcase .family-welcome-tagline{top:89.6%;font-size:3.0cqw}
+.family-welcome-showcase .family-welcome-credit{top:93%}
+@media(prefers-reduced-motion:reduce){.family-welcome-showcase::after{animation:none!important;opacity:0!important}}
+
+.family-welcome-showcase .welcome-world-sun .welcome-world-layer-image{filter:drop-shadow(0 0 2.5cqw #ffdc7880)}

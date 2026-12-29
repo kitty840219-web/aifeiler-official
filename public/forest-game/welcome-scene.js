@@ -5,9 +5,10 @@ const sceneAsset=filename=>new URL(ART_ROOT+filename,import.meta.url).href;
 const FUJI_ASSET=filename=>new URL('roles/fuji/'+filename+'.webp',import.meta.url).href;
 const ACTORS=Object.freeze([{"id":"yuan-yuan","x":0.202,"y":0.538,"h":0.3188097768331562,"rear":true,"stand":"wave","action":"varied_jump","standH":400,"actionH":400},{"id":"kun","x":0.326,"y":0.529,"h":0.32624867162592985,"rear":true,"stand":"peace","action":"jump_ya","standH":400,"actionH":334},{"id":"a-da-zai","x":0.455,"y":0.523,"h":0.3368756641870351,"rear":true,"stand":"peace","action":"varied_jump","standH":400,"actionH":400},{"id":"emma","x":0.587,"y":0.522,"h":0.34006376195536664,"rear":true,"stand":"peace","action":"jump_ya","standH":400,"actionH":353},{"id":"una","x":0.728,"y":0.531,"h":0.3241232731137088,"rear":true,"stand":"peace","action":"jump_ya","standH":400,"actionH":362},{"id":"xiao-zheng","x":0.874,"y":0.541,"h":0.3145589798087141,"rear":true,"stand":"wave","action":"varied_jump","standH":400,"actionH":400},{"id":"caro","x":0.147,"y":0.6015,"h":0.2614240170031881,"rear":false,"stand":"party","action":"wave","standH":400,"actionH":400},{"id":"happy-li","x":0.2635494155,"y":0.6085,"h":0.28055260361317746,"rear":false,"stand":"wave","action":"peace","standH":400,"actionH":400},{"id":"lama","x":0.3910733262,"y":0.6135,"h":0.26567481402763016,"rear":false,"stand":"party","action":"wave","standH":400,"actionH":400},{"id":"a-mei","x":0.5196599362,"y":0.6135,"h":0.27098831030818277,"rear":false,"stand":"party","action":"wave","standH":400,"actionH":400},{"id":"xiaoai","x":0.6535600425,"y":0.609,"h":0.2964930924548353,"rear":false,"stand":"party","action":"wave","standH":400,"actionH":400},{"id":"mia","x":0.8023379384,"y":0.602,"h":0.2635494155154091,"rear":false,"stand":"party","action":"wave","standH":400,"actionH":400}]);
 const LAYERS=Object.freeze([["sun",0.17962962962962964,0.15,0.10740740740740741,0.06041666666666667],["cloud1",0.5515409139213603,0.020933014354066987,0.33475026567481403,0.05083732057416268],["cloud2",0.2603613177470776,0.09688995215311005,0.1689691817215728,0.02033492822966507],["cloud3",0.8724760892667375,0.0005980861244019139,0.1275239107332625,0.031698564593301434],["cloud4",0,0.12799043062200957,0.13071200850159406,0.025119617224880382],["bus",0.5015940488841658,0.30768421052631576,0.461211477151966,0.13516746411483255],["temple",0.06057385759829968,0.29066985645933013,0.3985122210414453,0.20394736842105263],["platform",0.06588735387885228,0.4958133971291866,0.8852284803400637,0.20813397129186603]]);
-function artImage(src,css){
- const image=document.createElement('img');image.className=css;image.alt='';image.draggable=false;image.decoding='async';image.src=src;return image
+function artImage(src,css,priority='auto'){
+ const image=document.createElement('img');image.className=css;image.alt='';image.draggable=false;image.decoding='async';image.fetchPriority=priority;if(src)image.src=src;return image
 }
+function loaded(im){return new Promise(resolve=>{if(im.complete){resolve(im.naturalWidth>0);return}im.addEventListener('load',()=>resolve(true),{once:true});im.addEventListener('error',()=>resolve(false),{once:true})})}
 function welcomeWeather(){
  const weather=document.createElement('div');weather.className='welcome-world-weather';weather.setAttribute('aria-hidden','true');
  weather.innerHTML=`<svg aria-hidden="true" class="welcome-world-sky" viewBox="0 0 1000 1000" preserveAspectRatio="none">
@@ -25,16 +26,16 @@ function welcomeWeather(){
  return weather
 }
 export function createFamilyWelcome(panel){
+ const sceneBackground=artImage(null,'welcome-world-background','high');sceneBackground.addEventListener('error',()=>{sceneBackground.src=sceneAsset('clean-background.webp')},{once:true});sceneBackground.src=sceneAsset('clean-background-mobile.webp');
  const weather=welcomeWeather(),terrain=document.createElement('div'),group=document.createElement('div');terrain.className='welcome-world-terrain';terrain.setAttribute('aria-hidden','true');group.className='welcome-world-approach';group.setAttribute('aria-hidden','true');
- const sceneImages=[];
- const sceneBackground=artImage(sceneAsset('clean-background.webp'),'welcome-world-background');sceneImages.push(sceneBackground);
+ const sceneImages=[sceneBackground],actionJobs=[];
  const layers=[...LAYERS];
- for(const config of layers){const [name,x,y,w,h]=config;const wrap=document.createElement('div');wrap.className='welcome-world-part welcome-world-'+name;wrap.style.left=(x*100)+'%';wrap.style.top=(y*100)+'%';wrap.style.width=(w*100)+'%';if(h)wrap.style.height=(h*100)+'%';const image=artImage(sceneAsset(name+'.webp'),'welcome-world-layer-image');wrap.append(image);if(name==='bus'||name==='temple'){const lights=document.createElement('div');lights.className='welcome-world-lights';wrap.append(lights)}(name==='platform'?group:terrain).append(wrap);sceneImages.push(image)}
+ for(const config of layers){const [name,x,y,w,h]=config;const wrap=document.createElement('div');wrap.className='welcome-world-part welcome-world-'+name;wrap.style.left=(x*100)+'%';wrap.style.top=(y*100)+'%';wrap.style.width=(w*100)+'%';if(h)wrap.style.height=(h*100)+'%';const image=artImage(sceneAsset(name+'.webp'),'welcome-world-layer-image',name==='platform'?'high':'auto');wrap.append(image);if(name==='bus'||name==='temple'){const lights=document.createElement('div');lights.className='welcome-world-lights';wrap.append(lights)}(name==='platform'?group:terrain).append(wrap);sceneImages.push(image)}
  const cast=document.createElement('div');cast.className='welcome-family-cast';cast.setAttribute('aria-hidden','true');
  // All feet are planted on the scene ground. Frames use the same visible height with alpha-canvas anchoring.
  for(const [i,a] of ACTORS.entries()){
   const actor=document.createElement('div');actor.className='welcome-family-actor welcome-family-'+(a.rear?'rear':'front');actor.dataset.role=a.id;actor.style.left=(a.x*100)+'%';actor.style.top=(a.y*100)+'%';actor.style.setProperty('--delay',(-i*.58)+'s');actor.style.setProperty('--dur',([5.7,6.3,4.9,5.3,6.8,5.1,5.9,6.6,5.2,6.2,4.7,5.5][i])+'s');actor.style.setProperty('--dance-x',([.35,.25,.42,.3,.35,.48,.75,.55,.7,.45,.55,.78][i])+'cqw');actor.style.setProperty('--dance-angle',([1.2,1.1,1.8,1.4,1.1,1.7,2.1,2.8,1.9,2.3,1.8,2.4][i])+'deg');actor.style.setProperty('--actor-h',(a.h*100)+'cqw');actor.style.zIndex=String(a.rear?1:2);
-  for(const [kind,pose,alpha] of [['stand',a.stand,a.standH],['action',a.action,a.actionH]]){const image=artImage(portrait(a.id,pose),'welcome-family-pose welcome-family-'+kind);image.dataset.pose=pose;image.style.width=(a.h*512/alpha*100)+'cqw';image.style.height=(a.h*512/alpha*100)+'cqw';actor.append(image)}
+  for(const [kind,pose,alpha] of [['stand',a.stand,a.standH],['action',a.action,a.actionH]]){const image=artImage(kind==='stand'?portrait(a.id,pose):null,'welcome-family-pose welcome-family-'+kind,kind==='stand'?'auto':'low');image.dataset.pose=pose;image.style.width=(a.h*512/alpha*100)+'cqw';image.style.height=(a.h*512/alpha*100)+'cqw';actor.append(image);if(kind==='stand')sceneImages.push(image);else actionJobs.push(()=>{image.src=portrait(a.id,pose);loaded(image).then(ok=>{if(ok)actor.classList.add('welcome-action-ready')});})}
   cast.append(actor)
  }
  group.append(cast);
@@ -42,7 +43,8 @@ export function createFamilyWelcome(panel){
  const phrases=[['YA!',.11,.315],['Happy',.263,.315],['快樂李',.263,.315],['Lama',.392,.32],['Yo！',.52,.305],['出發！',.65,.32],['去日本玩',.78,.31],['前往富士山',.78,.31],['生日快樂',.47,.313]];
  for(const [i,[phrase,x,y]] of phrases.entries()){const bubble=document.createElement('span');bubble.className='welcome-cheer';bubble.textContent=phrase;bubble.style.left=(x*100)+'%';bubble.style.top=(y*100)+'%';bubble.style.setProperty('--cheer-delay',(-i*2.66)+'s');cheer.append(bubble)}group.append(cheer);
  panel.prepend(sceneBackground,weather,terrain,group);
- const ready=Promise.all(sceneImages.map(im=>new Promise(resolve=>{if(im.complete){resolve();return}im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true});})));
- ready.then(()=>panel.classList.add('welcome-world-loaded'));
- return {play(){group.classList.remove('welcome-world-moving');void group.offsetWidth;group.classList.add('welcome-world-moving')}};
+ const ready=Promise.all(sceneImages.map(loaded));let active=false,actionTimer=0,nextAction=0;
+ function queueActions(){if(!active||nextAction>=actionJobs.length)return;actionTimer=setTimeout(()=>{if(!active)return;const end=Math.min(nextAction+3,actionJobs.length);while(nextAction<end)actionJobs[nextAction++]();queueActions()},120)}
+ ready.then(()=>{panel.classList.add('welcome-world-loaded');if(active)queueActions()});
+ return {play(){active=true;clearTimeout(actionTimer);group.classList.remove('welcome-world-moving');requestAnimationFrame(()=>{if(active)group.classList.add('welcome-world-moving')});if(panel.classList.contains('welcome-world-loaded'))queueActions()},stop(){active=false;clearTimeout(actionTimer)}};
 }
