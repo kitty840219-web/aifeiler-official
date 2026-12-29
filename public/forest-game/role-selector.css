@@ -432,3 +432,8 @@
 .forest-map-notice-toggle:focus-visible{outline:2px solid #fff4d4;outline-offset:1px}
 @keyframes forestMapNoticeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.forest-map-notice-track{animation:none}.forest-map-notice-window{overflow-x:auto;touch-action:pan-x}.forest-map-notice-track span+span,.forest-map-notice-toggle{display:none}}
+
+/* Transparent announcement requested by the owner; text remains legible over the painted sky. */
+.forest-map-header .forest-map-role.forest-map-notice{background:transparent;border:0;border-radius:0;box-shadow:none;padding:.6cqw 1.3cqw;color:#fff5d6;text-shadow:0 1px 2px #62402ddd,0 0 1px #694339}
+.forest-map-notice-label{border:0;padding-right:.5cqw;color:#fff5d6}
+.forest-map-notice-toggle{background:transparent;border:0;box-shadow:none;color:#fff5d6;text-shadow:0 1px 2px #62402ddd}
