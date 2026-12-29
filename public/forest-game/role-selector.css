@@ -421,19 +421,21 @@
 
 .family-welcome-showcase .welcome-world-sun .welcome-world-layer-image{filter:drop-shadow(0 0 2.5cqw #ffdc7880)}
 
-/* Map announcement replaces the small open-level badge, keeping the game art untouched. */
-.forest-map-header .forest-map-role.forest-map-notice{display:flex;align-items:center;gap:1.3cqw;width:min(91%,82cqw);box-sizing:border-box;padding:.6cqw 1.3cqw;margin:2.2cqw auto 0;min-height:6.3cqw;overflow:hidden;font-size:3.1cqw;line-height:1.3;box-shadow:0 .2cqw .5cqw #583b3836}
-.forest-map-notice-label{flex:0 0 auto;white-space:nowrap;font-weight:800;color:#fff3c7;border-right:1px solid #efd1a099;padding-right:1.3cqw}
-.forest-map-notice-window{flex:1;min-width:0;overflow:hidden;text-align:left}
-.forest-map-notice-track{display:flex;width:max-content;white-space:nowrap;animation:forestMapNoticeScroll 26s linear infinite}
-.forest-map-notice-track span{display:block;flex:none;white-space:nowrap;padding-inline-end:7cqw}
-.forest-map-notice.is-paused .forest-map-notice-track{animation-play-state:paused}
-.forest-map-notice-toggle{flex:0 0 auto;width:5.7cqw;height:5.2cqw;display:grid;place-items:center;border:0;border-radius:2cqw;background:#efd0a1;color:#64442f;font-size:2.9cqw!important;font-weight:900!important;line-height:1;padding:0;cursor:pointer}
-.forest-map-notice-toggle:focus-visible{outline:2px solid #fff4d4;outline-offset:1px}
-@keyframes forestMapNoticeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.forest-map-notice-track{animation:none}.forest-map-notice-window{overflow-x:auto;touch-action:pan-x}.forest-map-notice-track span+span,.forest-map-notice-toggle{display:none}}
 
-/* Transparent announcement requested by the owner; text remains legible over the painted sky. */
-.forest-map-header .forest-map-role.forest-map-notice{background:transparent;border:0;border-radius:0;box-shadow:none;padding:.6cqw 1.3cqw;color:#fff5d6;text-shadow:0 1px 2px #62402ddd,0 0 1px #694339}
-.forest-map-notice-label{border:0;padding-right:.5cqw;color:#fff5d6}
-.forest-map-notice-toggle{background:transparent;border:0;box-shadow:none;color:#fff5d6;text-shadow:0 1px 2px #62402ddd}
+/* One continuous, borderless announcement, including the scrolling headline. */
+.forest-map-header .forest-map-role.forest-map-notice{
+ display:block;box-sizing:border-box;width:min(98%,86cqw);min-height:6.3cqw;padding:.55cqw .3cqw;
+ margin:2.2cqw auto 0;overflow:hidden;background:transparent;border:0;box-shadow:none;border-radius:0;
+ color:#38251f;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif!important;
+ font-size:3.4cqw!important;font-weight:800!important;line-height:1.3!important;
+ letter-spacing:.025em;text-align:left;text-shadow:0 .15cqw 0 #ffe6b7bb,0 0 .14cqw #fff2c89e;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%;cursor:pointer;
+}
+.forest-map-notice .forest-map-notice-window{display:block;width:100%;overflow:hidden}
+.forest-map-notice .forest-map-notice-track{display:flex;width:max-content;white-space:nowrap;animation:forestMapNoticeScroll 27s linear infinite}
+.forest-map-notice .forest-map-notice-track,.forest-map-notice .forest-map-notice-track span{font:inherit!important;color:inherit!important;letter-spacing:inherit;line-height:inherit}
+.forest-map-notice .forest-map-notice-track span{display:block;flex:none;white-space:nowrap;padding-inline-end:8cqw}
+.forest-map-notice.is-paused .forest-map-notice-track{animation-play-state:paused}
+.forest-map-notice:focus-visible{outline:2px dashed #38251f;outline-offset:2px}
+@keyframes forestMapNoticeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.forest-map-notice .forest-map-notice-track{animation:none}.forest-map-notice .forest-map-notice-window{overflow-x:auto;touch-action:pan-x}.forest-map-notice .forest-map-notice-track span+span{display:none}}

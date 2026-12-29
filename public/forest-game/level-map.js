@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-notice-10';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-notice-11';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -88,13 +88,13 @@ function mountLevelMap({game,onChoose,onBack}){
  }
  root.append(scenery);
  const openLevels=NODES.filter(node=>node.enabled).map(node=>node.level).join('、');
- const notice='遊戲目前測試中，僅開放第 '+openLevels+' 關，歡迎來挑戰！企業／聯名合作邀約請加官方 LINE @153yhemn ～';
+ const notice='最新公告📣　遊戲目前測試中，僅開放第 '+openLevels+' 關，歡迎來挑戰！企業／聯名合作邀約請加官方 LINE @153yhemn ～';
  const header=document.createElement('header');header.className='forest-map-header';
- header.innerHTML='<h1>小艾的森林冒險</h1><p class="forest-map-subtitle">選擇關卡｜旅行地圖</p><div class="forest-map-role forest-map-notice" role="region"><span class="forest-map-notice-label">最新公告📣</span><div class="forest-map-notice-window" aria-hidden="true"><div class="forest-map-notice-track"><span></span><span></span></div></div><button type="button" class="forest-map-notice-toggle" aria-label="暫停公告跑馬燈" aria-pressed="false">Ⅱ</button></div>';root.append(header);
- const noticeBar=header.querySelector('.forest-map-notice'),noticeButton=header.querySelector('.forest-map-notice-toggle');
- noticeBar.setAttribute('aria-label','最新公告：'+notice);
+ header.innerHTML='<h1>小艾的森林冒險</h1><p class="forest-map-subtitle">選擇關卡｜旅行地圖</p><button type="button" class="forest-map-role forest-map-notice" aria-pressed="false"><span class="forest-map-notice-window" aria-hidden="true"><span class="forest-map-notice-track"><span></span><span></span></span></span></button>';root.append(header);
+ const noticeBar=header.querySelector('.forest-map-notice');
+ noticeBar.setAttribute('aria-label',notice+'（點按可暫停或繼續滾動）');
  for(const copy of header.querySelectorAll('.forest-map-notice-track span'))copy.textContent=notice;
- noticeButton.onclick=()=>{const paused=noticeBar.classList.toggle('is-paused');noticeButton.setAttribute('aria-pressed',String(paused));noticeButton.setAttribute('aria-label',paused?'繼續播放公告跑馬燈':'暫停公告跑馬燈');noticeButton.textContent=paused?'▶':'Ⅱ';};
+ noticeBar.onclick=()=>{const paused=noticeBar.classList.toggle('is-paused');noticeBar.setAttribute('aria-pressed',String(paused));};
  const buttons=document.createElement('div');buttons.className='forest-map-nodes';buttons.setAttribute('aria-label','第零關及十個冒險關卡');root.append(buttons);
  const activeButtons=[],activeNodes=[];
  for(const node of NODES){
@@ -143,7 +143,7 @@ function mountLevelMap({game,onChoose,onBack}){
  }
  function startGuides(){stopGuides();guideIndex=0;guideRound=0;for(const {node} of activeNodes){const guide=GUIDES[node.level];if(guide)prepareWalk(guide.id)}showGuide()}
  game.append(root);
- function open({selected,again=false}={}){role=selected||role;restart=again;busy=false;error.hidden=true;back.disabled=false;activeButtons.forEach(b=>b.disabled=false);noticeBar.setAttribute('aria-label','最新公告：'+notice+'　冒險夥伴：'+roleName(role));root.hidden=false;startGuides();try{activeButtons[0].focus({preventScroll:true})}catch{}}
+ function open({selected,again=false}={}){role=selected||role;restart=again;busy=false;error.hidden=true;back.disabled=false;activeButtons.forEach(b=>b.disabled=false);noticeBar.setAttribute('aria-label',notice+'（點按可暫停或繼續滾動）　冒險夥伴：'+roleName(role));root.hidden=false;startGuides();try{activeButtons[0].focus({preventScroll:true})}catch{}}
  function close(){stopGuides();root.hidden=true}
  return {open,close,get active(){return !root.hidden}};
 }
