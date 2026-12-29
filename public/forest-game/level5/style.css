@@ -149,3 +149,5 @@ body{background:var(--paper),#172d3b;padding-left:0;padding-right:0}
 .falling .rail .character{height:clamp(125px,30vh,260px)}
 @media(max-height:720px){.falling .rail{gap:4px}.falling .rail .next{min-height:78px;padding:4px}.falling .rail .preview{height:47px;margin:3px auto}.falling .rail .mini{width:16px;height:16px}.falling .rail .character{height:151px}}
 @media(max-height:590px){.falling .rail .character{height:118px}.falling .rail .next{min-height:61px}.falling .rail .preview{height:33px}.falling .rail .mini{width:13px;height:13px}}
+
+.finish-buttons [hidden]{display:none!important}

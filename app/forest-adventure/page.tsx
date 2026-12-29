@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/forest-adventure/" },
   openGraph: {
     title: "艾飛樂的家族森林冒險",
-    description: "和十二位家人一起探險！第0至5關開放：相撲、冒險、紅包、五子棋、套圈圈和落落方塊。",
+    description: "和十二位家人一起探險！第0至6關開放：相撲、冒險、紅包、五子棋、套圈圈、落落方塊和章魚燒小廚師。",
     url: "https://www.aifeiler-design.com/forest-adventure/?game=1&share=2",
     images: [{
       url: "https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "艾飛樂的家族森林冒險",
-    description: "和十二位家人一起探險！第0至5關開放：相撲、冒險、紅包、五子棋、套圈圈和落落方塊。",
+    description: "和十二位家人一起探險！第0至6關開放：相撲、冒險、紅包、五子棋、套圈圈、落落方塊和章魚燒小廚師。",
     images: [{
       url: "https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg",
       alt: "艾飛樂的家族森林冒險遊戲主視覺",
@@ -100,7 +100,7 @@ export default function Page() {
       {/* Static HTML pre-paint marker: direct links hide site chrome before React hydrates. */}
       <script dangerouslySetInnerHTML={{ __html: 'if(new URLSearchParams(location.search).get("game")==="1")document.documentElement.dataset.forestShareView="true";' }} />
       <DevelopmentNotice />
-      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-blocks-20`} />
+      <ForestStage src={`${asset("/forest-game/index.html")}?v=forest-kitchen-16`} />
     </div>
   );
 }

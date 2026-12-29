@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>第六關｜章魚燒小廚師</title><link rel="stylesheet" href="style.css?v=forest-kitchen-16"></head>
+<body>
+<main class="game" id="game">
+<header><a class="circle" href="../index.html?map=1&amp;v=forest-kitchen-16" aria-label="返回關卡">‹</a><div class="head"><h1><span class="level-number">第六關</span> 章魚燒小廚師</h1></div><button class="circle" id="pause" aria-label="遊戲設定與暫停">⚙</button></header>
+<section class="stats" aria-label="遊戲進度">
+<div class="badge"><span class="hud-icon">▤</span><span>訂單</span> <strong id="orders">0/6</strong></div><div class="badge"><span class="hud-icon">◷</span><span>剩餘</span> <strong id="seconds">75</strong> 秒</div>
+</section>
+<section class="stall" aria-label="店內家人">
+<div class="cook actor"><span class="talk" id="speech">開店囉！</span><img id="cook" src="assets/roles/xiaoai/chef.webp" alt="小艾"><span class="name" id="cookName">小艾</span></div>
+<div class="guest-bank takeaway-bank"><div class="bank-label">外帶・等候區</div><div class="customer" data-guest="4"><span class="guest-talk" id="guestTalk4"></span><img id="cust4" src="assets/roles/kun/customer.webp" alt="家人"><span class="name" id="custName4"></span></div><div class="customer" data-guest="5"><span class="guest-talk" id="guestTalk5"></span><img id="cust5" src="assets/roles/kun/customer.webp" alt="家人"><span class="name" id="custName5"></span></div><div class="customer" data-guest="6"><span class="guest-talk" id="guestTalk6"></span><img id="cust6" src="assets/roles/kun/customer.webp" alt="家人"><span class="name" id="custName6"></span></div></div><div class="guest-bank dine-bank"><div class="bank-label">內用・座位區</div><div class="customer" data-guest="1"><span class="guest-talk" id="guestTalk1"></span><img class="seat-base" id="seat1" src="assets/roles/kun/seat.webp" alt=""><img class="guest-main" id="cust1" src="assets/roles/kun/customer.webp" alt="家人"><span class="name" id="custName1"></span></div><div class="customer" data-guest="2"><span class="guest-talk" id="guestTalk2"></span><img class="seat-base" id="seat2" src="assets/roles/kun/seat.webp" alt=""><img class="guest-main" id="cust2" src="assets/roles/kun/customer.webp" alt="家人"><span class="name" id="custName2"></span></div><div class="customer" data-guest="3"><span class="guest-talk" id="guestTalk3"></span><img class="seat-base" id="seat3" src="assets/roles/kun/seat.webp" alt=""><img class="guest-main" id="cust3" src="assets/roles/kun/customer.webp" alt="家人"><span class="name" id="custName3"></span></div></div></section>
+<section class="order"><div><span class="tiny">今日訂單</span><strong id="ticket">第 1 位客人</strong></div><div class="takeout" id="takeout" aria-label="已裝盒"></div><span id="boxed">0/2 顆</span></section>
+<div id="rush" class="rush"><span id="rushMode">暖身練習</span><span id="combo">連擊 0</span><span id="score">0 分</span></div>
+<div class="counter">
+<aside class="ingredient left" aria-label="料理食材"><img src="assets/art/octopus.webp" alt="章魚"><img src="assets/art/scallion.webp" alt="蔥花"><img id="sauceBowl" src="assets/art/sauce.webp" alt="醬料與刷子"></aside>
+<div class="grill" id="grill" role="group" aria-label="九個烤格"></div>
+<aside class="ingredient right" aria-label="料理用具"><img src="assets/art/ladle.webp" alt="麵糊杓"><img src="assets/art/fork.webp" alt="翻面叉子"><div id="serving-box"><img id="servingArt" src="assets/art/empty-box.webp" alt="裝盒區"><div id="boxBalls" aria-hidden="true"></div></div></aside>
+</div>
+<div id="fx" aria-hidden="true"></div>
+<div class="feedback" id="feedback" aria-live="polite">直接點烤格！看提示翻面、裝盒。</div>
+<section class="actions">
+<button id="pour"><img src="assets/art/ladle.webp" alt="">倒麵糊</button>
+<button id="flip"><img src="assets/art/fork.webp" alt="">翻面</button>
+<button id="pack"><img src="assets/art/serving.webp" alt="">裝盒</button>
+</section>
+<p class="tip">直接點烤格：倒糊 → 翻面 → 裝盒</p>
+
+<dialog id="modal"><div class="dialog-inner"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modal-actions" id="modalActions"></div></div></dialog>
+<div id="confetti" aria-hidden="true"></div><audio id="backgroundMusic" loop preload="none" src="../roles/music/before-fireworks-quiet-fade.m4a"></audio>
+</main><script type="module" src="game.js?v=forest-kitchen-16"></script>
+</body></html>
