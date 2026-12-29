@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-ring-18';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-sumo-19';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
