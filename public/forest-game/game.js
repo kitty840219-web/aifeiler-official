@@ -2,8 +2,8 @@ import {createWinCelebration} from './win-celebration.js?v=forest-art-10';
 import {hazardFontReady,drawHazardBubbles,planHazardBubbles} from './hazard-dialog.js?v=forest-art-10';
 import {Adventure,VIEW,PLATFORMS,SEEDS} from './engine.js?v=forest-talking-6';
 import { ForestAudio } from './sound.js?v=forest-talking-6';
-import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-notice-15';
-import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-notice-15';
+import {createRoleSelector,readRole,rememberRole,roleURL,roleName,loadRoleAtlas,drawRoleSprite,rolePoseImage,loadRoleReactions,drawRoleReaction} from './role-selector.js?v=forest-ramen-16';
+import {createLevelMap,consumeMapPlay,mapPlayURL} from './level-map.js?v=forest-ramen-16';
 import {PlayerTalk,drawPlayerTalk} from './player-talk.js?v=forest-art-10';
 const playerTalk=new PlayerTalk(PLATFORMS,1);
 const audio=new ForestAudio(); let countdown=0, countMark=0;
@@ -27,9 +27,11 @@ window.addEventListener('keydown',e=>{if(roleMenu.active||levelMenu.active)retur
 window.addEventListener('keyup',e=>{const k={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(k)input[k]=false});window.addEventListener('blur',()=>clearHeld());document.addEventListener('visibilitychange',()=>{if(document.hidden&&g.state==='playing'){audio.stop();g.pause();modal('paused');clearHeld()}});
 $('pause').onclick=()=>{if(g.state==='playing'){audio.stop();g.pause();clearHeld();modal('paused')}};$('help').onclick=()=>{if(countdown>0)return;if(g.state==='playing'){audio.stop();g.pause();}clearHeld();modal('help')};$('sound').onclick=()=>{const on=audio.toggle();$('sound').textContent=on?'♫':'♪×';$('sound').setAttribute('aria-label',on?'關閉音效':'開啟音效');if(on&&g.state==='playing')audio.start();};const gameRoot=document.querySelector('.game');
 async function playChosen(id,restart){const [atlas,reactions]=await Promise.all([loadRoleAtlas(id,1),loadRoleReactions(id,1),prepareArt()]);roleAtlas=atlas;roleReactions=reactions;role=id;rememberRole(role);begin(restart)}
-const levelMenu=createLevelMap({game:gameRoot,onChoose:async(level,id,restart)=>{audio.unlock();audio.playMusic();rememberRole(id);if(level===0){levelMenu.close();roleMenu.openSumo({selected:id,onDone:()=>levelMenu.open({selected:id,again:restart})});return;}if(level===1){await playChosen(id,restart);return;}audio.stop();window.location.href=mapPlayURL('level2/index.html',id);},onBack:(id,restart)=>{role=id;showRoleMenu(restart,false)}});
+const levelMenu=createLevelMap({game:gameRoot,onChoose:async(level,id,restart)=>{audio.unlock();audio.playMusic();rememberRole(id);if(level===0){levelMenu.close();roleMenu.openSumo({selected:id,onDone:()=>levelMenu.open({selected:id,again:restart})});return;}if(level===1){await playChosen(id,restart);return;}audio.stop();if(level===3){window.location.href=roleURL('level3/index.html',id);return;}window.location.href=mapPlayURL('level2/index.html',id);},onBack:(id,restart)=>{role=id;showRoleMenu(restart,false)}});
 const roleMenu=createRoleSelector({game:gameRoot,level:1,selected:role,onWelcomeStart:()=>{audio.unlock();return audio.playMusic()},onConfirm:async(id,restart)=>{audio.unlock();audio.playMusic();role=id;rememberRole(role);levelMenu.open({selected:role,again:restart})}});
-if(consumeMapPlay()){
+if(new URLSearchParams(location.search).get('map')==='1'){
+ const target=new URL(location.href);target.searchParams.delete('map');try{history.replaceState(history.state,'',target.href)}catch{}$('introLoading').hidden=true;levelMenu.open({selected:role,again:false});
+}else if(consumeMapPlay()){
  try{await playChosen(role,false);$('introLoading').hidden=true;}
  catch{$('introLoading').hidden=true;showRoleMenu(false,false);const error=document.querySelector('.family-error');error.textContent='關卡素材載入失敗，請重新選擇。';error.hidden=false;}
 }else{$('introLoading').hidden=true;showRoleMenu(false,true);}

@@ -1,5 +1,5 @@
 // Original ten-stage isometric family map, shared by both playable forest stages.
-import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-notice-15';
+import {roleName,roleURL,loadRoleAtlas,rolePoseImage} from './role-selector.js?v=forest-ramen-16';
 const MAP='./roles/map/';
 const imgURL=name=>new URL(MAP+name,import.meta.url).href;
 const roleArt=(id,pose)=>new URL('./roles/'+id+'/'+pose+'.webp',import.meta.url).href;
@@ -7,7 +7,7 @@ const NODES=Object.freeze([
  {level:0,x:.535,y:.929,w:.23,enabled:true,title:'相撲對決',icon:'sumo-level-zero.webp'},
  {level:1,x:.14665249734325186,y:.8636363636363636,w:.1487778958554729,enabled:true,title:'春日森林',icon:'forest.webp'},
  {level:2,x:.6482465462274176,y:.7559808612440191,w:.14027630180658873,enabled:true,title:'紅包接福',icon:'red-envelope.webp'},
- {level:3,x:.7268862911795961,y:.6429425837320574,w:.1339001062699256,enabled:false},
+ {level:3,x:.7268862911795961,y:.6429425837320574,w:.1339001062699256,enabled:true,title:'拉麵五子棋',icon:'ramen-gomoku-level-three.webp'},
  {level:4,x:.30499468650371947,y:.6052631578947368,w:.12858660998937302,enabled:false},
  {level:5,x:.26461211477151964,y:.49700956937799046,w:.1179596174282678,enabled:false},
  {level:6,x:.6153028692879915,y:.44677033492822965,w:.1126461211477152,enabled:false},
@@ -36,7 +36,7 @@ const GUIDES={
  0:{id:'xiaoai',dx:.064,dy:-.006,bx:.33,by:.805,lines:['點我點我！','來比賽囉！','來PK囉！']},
  1:{id:'xiaoai',dx:-.044,dy:-.009,bx:.33,by:.806,lines:['這邊出發囉！','點第一關！','來森林探險吧！']},
  2:{id:'mia',dx:-.035,dy:.006,bx:.58,by:.675,lines:['紅包在這裡！','下一站來囉！','快點我旁邊！']},
- 3:{id:'una',dx:-.025,dy:.004,bx:.83,by:.53,lines:['跟我一起走！','新旅程在這裡！','快來找我！']},
+ 3:{id:'a-mei',dx:-.055,dy:.003,bx:.84,by:.45,lines:['來吃拉麵囉！','五子棋等你！','跟小艾對決！']},
  4:{id:'happy-li',dx:-.027,dy:0,bx:.44,by:.49,lines:['這邊有驚喜！','一起往前走！','輪到這一關囉！']},
  5:{id:'xiao-zheng',dx:.027,dy:.004,bx:.20,by:.35,lines:['準備好了嗎？','快來探險！','出發，向前走！']},
  6:{id:'lama',dx:.025,dy:-.003,bx:.42,by:.39,lines:['來我這邊！','點點亮起的關卡！','加油，我們走！']},

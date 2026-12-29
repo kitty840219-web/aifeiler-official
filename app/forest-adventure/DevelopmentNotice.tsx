@@ -1,4 +1,4 @@
-const message = "森林探索冒險開發測試中，第一、二關已開放體驗，後續關卡陸續設計，敬請耐心等候。";
+const message = "森林探索冒險開發測試中，第零至第三關已開放體驗，後續關卡陸續設計，敬請耐心等候。";
 
 export default function DevelopmentNotice() {
   return (

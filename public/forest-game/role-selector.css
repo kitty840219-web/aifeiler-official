@@ -439,3 +439,7 @@
 .forest-map-notice:focus-visible{outline:2px dashed #38251f;outline-offset:2px}
 @keyframes forestMapNoticeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.forest-map-notice .forest-map-notice-track{animation:none}.forest-map-notice .forest-map-notice-window{overflow-x:auto;touch-action:pan-x}.forest-map-notice .forest-map-notice-track span+span{display:none}}
+
+/* Third-stage label on the left of its island so the nearby family faces stay clear. */
+.forest-map-node[data-level="3"] .forest-map-label{left:auto;right:103%;top:78%;transform:none;white-space:nowrap;background:#fff1cf}
+.forest-map-node[data-level="3"] .forest-map-number{background:#a64732}
