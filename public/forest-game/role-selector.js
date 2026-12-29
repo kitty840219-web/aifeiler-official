@@ -25,7 +25,7 @@ export function readRole(){
   return ROSTER[0].id;
 }
 export function rememberRole(id){if(!valid(id))return;try{localStorage.setItem(KEY,id)}catch{}try{const current=new URL(location.href);current.searchParams.set('role',id);history.replaceState(history.state,'',current.href)}catch{}}
-export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-notice-11');if(valid(id))target.searchParams.set('role',id);return target.href}
+export function roleURL(url,id){const target=new URL(url,location.href);target.searchParams.set('v','forest-notice-12');if(valid(id))target.searchParams.set('role',id);return target.href}
 function stageId(id,level){return id==='xiaoai'&&level===2?'xiaoai-l2':id}
 export function loadRoleAtlas(id,level){
   const key=stageId(valid(id)?id:'xiaoai',level);
@@ -120,7 +120,7 @@ function createShowcaseEffects(panel){
 export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelcomeStart}){
   let choice=valid(selected)?selected:'xiaoai', timer=0, restart=false, busy=false, sumoWrap=null, sumoListener=null;
   const root=document.createElement('section');root.className='family-role-overlay';root.dataset.roleMenu='';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','森林冒險角色選擇');root.hidden=true;
-  root.innerHTML='<div class="family-welcome family-welcome-showcase" hidden><button class="family-music-prompt" type="button" hidden>♫ 點一下開啟音樂</button><header class="family-household-title"><h1><span>歡迎來到</span><strong>艾飛樂的家族<br>森林冒險</strong></h1></header><p class="family-welcome-tagline">與家人一起踏上森林旅程</p><button class="family-skip" type="button">開始遊戲</button><p class="family-welcome-credit">AIFEILER · ORIGINAL GAME</p></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">選擇關卡</button></div></div>';
+  root.innerHTML='<div class="family-welcome family-welcome-showcase" hidden><button class="family-music-prompt" type="button" hidden>♫ 點一下開啟音樂</button><header class="family-household-title"><h1><span>歡迎來到</span><strong>艾飛樂的家族<br>森林冒險</strong></h1></header><p class="family-welcome-tagline">與家人一起踏上森林旅程</p><button class="family-skip" type="button">開始遊戲</button><p class="family-welcome-credit">AIFEILER · ORIGINAL GAME</p></div><div class="family-panel" hidden><header><p class="family-kicker">AIFEILER · FOREST ADVENTURE</p><h1>選擇你的冒險夥伴</h1><p class="family-sub">每位角色都有自己的動作與造型</p></header><div class="family-preview" aria-hidden="true"></div><p class="family-picked" aria-live="polite"></p><div class="family-grid" aria-label="選擇冒險夥伴"></div><p class="family-error" aria-live="assertive" hidden></p><div class="family-actions"><button type="button" class="family-start">選擇人物</button></div></div>';
   game.append(root);
   const $=s=>root.querySelector(s),welcome=$('.family-welcome'),panel=$('.family-panel'),grid=$('.family-grid'),preview=$('.family-preview'),picked=$('.family-picked'),error=$('.family-error'),start=$('.family-start');
   let pickerArtReady=false;function ensurePickerArt(){if(pickerArtReady)return;pickerArtReady=true;root.style.backgroundImage='url("'+background+'")';createFujiScenery(root);createShowcaseEffects(panel);for(const role of ROSTER){const thumb=cards.get(role.id).querySelector('.family-thumb');images(thumb,stageId(role.id,level),['front']);}}
@@ -140,7 +140,7 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
     stopSumo();clearTimeout(timer);welcomeScene?.stop();welcome.hidden=true;ensurePickerArt();panel.hidden=false;panel.classList.remove('family-enter');void panel.offsetWidth;panel.classList.add('family-enter');refresh();
     const first=cards.get(choice);try{first?.focus({preventScroll:true})}catch{}
   }
-  const startLabel=level===2?'開始第二關':'選擇關卡';start.textContent=startLabel;
+  const startLabel=level===2?'開始第二關':'選擇人物';start.textContent=startLabel;
   const musicPrompt=$('.family-music-prompt');let musicRequest=0;
   async function activateWelcomeMusic(){if(!onWelcomeStart)return;const request=++musicRequest;let played=null;try{played=await onWelcomeStart()}catch{played=false}if(request!==musicRequest||welcome.hidden)return;musicPrompt.hidden=played!==false;}
   welcome.addEventListener('click',event=>{if(!event.target.closest('.family-skip'))void activateWelcomeMusic()});
