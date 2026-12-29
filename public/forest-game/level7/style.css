@@ -242,3 +242,5 @@ footer small{display:block;font-size:10px;line-height:1.25;margin:3px 0 0}
 .roadFX.boost~.snow{animation-duration:calc(1.8s / var(--road-speed,2))}
 
 .music-volume{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;white-space:nowrap}.music-volume input{width:100%;accent-color:#a8463b}#mapBack[hidden]{display:none!important}
+
+.catalog-result{background:#347e83 url("assets/paper.svg");color:#fff6e7;border-color:#d2ae75;font-weight:900;box-shadow:0 2px 0 #265c62}.catalog-result[hidden],.prize-note[hidden]{display:none!important}.prize-note{margin:5px 0 0;font-size:11px;line-height:1.25;color:#705a4a;text-align:center}

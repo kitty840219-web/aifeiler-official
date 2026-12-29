@@ -1,6 +1,6 @@
-import {SIZE,freshBoard,place,pickRole,chooseAiMove} from './logic.mjs?v=forest-sled-24';
+import {SIZE,freshBoard,place,pickRole,chooseAiMove} from './logic.mjs?v=forest-sled-25';
 import { ForestAudio } from '../sound.js?v=forest-talking-6';
-import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-24';
+import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-25';
 const $=id=>document.getElementById(id);
 const ROSTER=[['xiaoai','小艾'],['a-mei','阿梅'],['lama','Lama'],['a-da-zai','阿達仔'],['caro','卡羅'],['happy-li','快樂李'],['mia','Mia'],['una','Una'],['xiao-zheng','小政'],['emma','Emma'],['yuan-yuan','媛媛'],['kun','Kun']];
 const names=Object.fromEntries(ROSTER), ids=ROSTER.map(r=>r[0]);const difficultyNames={easy:'初級',medium:'中級',hard:'高級',expert:'特高級'};

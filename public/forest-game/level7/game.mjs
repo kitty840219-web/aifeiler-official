@@ -1,6 +1,6 @@
-import {TARGET,LIVES,DURATION,FINISH,makeRows,scatterRows,raceSpeed,STAGES,pickupPoints,stageEnd,HAZARDS,hazardPenalty,outcome,distanceAt,touchZone} from './logic.mjs?v=forest-sled-24';
-import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-24';
-import {axisTilt,createTilt,calibrate,tiltStep,tiltPermission} from './tilt.mjs?v=forest-sled-24';
+import {TARGET,LIVES,DURATION,FINISH,makeRows,scatterRows,raceSpeed,STAGES,pickupPoints,stageEnd,HAZARDS,hazardPenalty,outcome,distanceAt,touchZone} from './logic.mjs?v=forest-sled-25';
+import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-25';
+import {axisTilt,createTilt,calibrate,tiltStep,tiltPermission} from './tilt.mjs?v=forest-sled-25';
 const $=s=>document.querySelector(s), roles={'xiaoai':'小艾','kun':'Kun','lama':'Lama','caro':'卡羅','happy-li':'快樂李','una':'Una','xiao-zheng':'小政','emma':'Emma','a-mei':'阿梅','yuan-yuan':'媛媛','mia':'Mia','a-da-zai':'阿達仔'};
 let role=readRole(); if(!roles[role])role='xiaoai';
 const select=$('#role'); for(const [slug,name] of Object.entries(roles)){const o=new Option(name,slug);select.add(o)}select.value=role;
@@ -101,7 +101,7 @@ function updateScenery(course){
  }
 }
 function start(){
- playMusic();$('#mapBack').hidden=true; $('#celebration').hidden=true;$('#celebration').replaceChildren();clearHazard();
+ playMusic();$('#mapBack').hidden=true;$('#catalogLink').hidden=true;$('#prizeNote').hidden=true; $('#celebration').hidden=true;$('#celebration').replaceChildren();clearHazard();
  cancelAnimationFrame(raf);releaseHold();scenePointer=null;gesture=null;detachTilt();if(tiltOn)attachTilt();sled.classList.remove('tumble','recovering','hit');
  initScenery();rows=scatterRows(makeRows(Math.random,stage)).map(r=>({...r,els:null,done:false}));objects.replaceChildren();score=0;hearts=3;elapsed=0;wallElapsed=0;boostUntil=0;selected=1;x=1;streak=0;best=0;near=0;count=2.5;countText='';hitReaction=0;invincibleUntil=0;lastBubble=-2;running=true;paused=false;state='playing';oldTime=performance.now();$('#overlay').hidden=true;$('.game').classList.remove('paused');$('#hint').textContent='左右傾斜／滑動・點中央加速！';$('#tapzones').classList.add('guide');setTimeout(()=>$('#tapzones').classList.remove('guide'),6500);$('#combo').hidden=true;$('#countdown').hidden=false;$('#countdown').textContent='3';$('#roadFX').classList.remove('fast','boost');sled.style.left='50%';setPose('back');updateHUD();sfx('star');raf=requestAnimationFrame(frame)
 }
@@ -116,9 +116,9 @@ function finish(status){
  if(status==='won'){
   totalScore+=score;
   if(stage<2){state='stage-won';$('#choose').hidden=true;$('#overlayTitle').textContent='第 '+(stage+1)+' 段過關！';$('#overlayDesc').textContent='本段 '+score+' 分！接下來：'+STAGES[stage+1].name+'，目標 '+STAGES[stage+1].target+' 分。';preview.src=roleSrc('party');$('#start').textContent='進入第 '+(stage+2)+' 段';sfx('win');return}
-  state='won';$('#mapBack').hidden=false;$('#choose').hidden=false;$('#overlayTitle').textContent='三關全數過關！';$('#overlayDesc').textContent=roles[role]+' 完成富士山三段挑戰！總分 '+totalScore+' 分，太厲害了！';preview.src=roleSrc('party');$('#start').textContent='再挑戰一次';$('#hint').textContent='★ 三關全數完成　恭喜獲勝！';winConfetti();return
+  state='won';$('#mapBack').hidden=false;$('#catalogLink').hidden=false;$('#prizeNote').hidden=false;$('#choose').hidden=false;$('#overlayTitle').textContent='三關全數過關！';$('#overlayDesc').textContent=roles[role]+' 完成富士山三段挑戰！總分 '+totalScore+' 分，太厲害了！';preview.src=roleSrc('party');$('#start').textContent='再挑戰一次';$('#hint').textContent='★ 三關全數完成　恭喜獲勝！';winConfetti();return
  }
- state='lost';$('#mapBack').hidden=false;$('#choose').hidden=true;$('#overlayTitle').textContent='第 '+(stage+1)+' 段，再試一次！';$('#overlayDesc').textContent=(hearts<=0?'小心雪地石頭！':'還差 '+Math.max(0,STAGES[stage].target-score)+' 分，下次一定可以！')+'　本段 '+score+' 分。';preview.src=roleSrc('front');$('#start').textContent='重試這一段';
+ state='lost';$('#mapBack').hidden=false;$('#catalogLink').hidden=false;$('#prizeNote').hidden=false;$('#choose').hidden=true;$('#overlayTitle').textContent='第 '+(stage+1)+' 段，再試一次！';$('#overlayDesc').textContent=(hearts<=0?'小心雪地石頭！':'還差 '+Math.max(0,STAGES[stage].target-score)+' 分，下次一定可以！')+'　本段 '+score+' 分。';preview.src=roleSrc('front');$('#start').textContent='重試這一段';
 }
 function frame(now){if(!running)return;const dt=Math.min(.125,Math.max(0,(now-oldTime)/1000));oldTime=now;if(!paused){
   if(count>0){count-=dt;const t=count>0?String(Math.ceil(count)):'走！';if(countText!==t){countText=t;$('#countdown').textContent=t;sfx('star')}if(count<=0){$('#countdown').hidden=true;say('出發囉！')}raf=requestAnimationFrame(frame);return}
@@ -153,7 +153,7 @@ const settings=$('#settings'),rules=$('#rules');
 function freeze(){releaseHold();scenePointer=null;gesture=null;paused=true;$('.game').classList.add('paused')}
 function thaw(){paused=false;$('.game').classList.remove('paused');oldTime=performance.now()}
 function togglePause(){if(settings.open){settings.close();return}freeze();$('#resume').textContent=running?'繼續滑行':'返回';settings.showModal()}
-function ready(){$('#mapBack').hidden=true;scene.style.setProperty('--landscape-scale','1');landscapeSection=-1;for(const p of landscapePanels)p.classList.remove('active');$('#roadside').replaceChildren();$('#adventureCard').dataset.view='ready';clearHazard();stage=0;totalScore=0;$('#celebration').hidden=true;running=false;paused=false;state='ready';releaseHold();detachTilt();cancelAnimationFrame(raf);$('.game').classList.remove('paused');sled.classList.remove('tumble','recovering');rows=[];objects.replaceChildren();score=0;hearts=3;elapsed=0;wallElapsed=0;boostUntil=0;selected=1;x=1;count=0;hitReaction=0;sled.style.left='50%';setPose('back');preview.src=roleSrc('front');$('#countdown').hidden=true;$('#combo').hidden=true;$('#overlayTitle').textContent='準備出發！';$('#overlayDesc').textContent='滑下富士山，一路收集星星與艾飛樂商品！';$('#choose').hidden=false;$('#start').textContent='開始滑行';$('#overlay').hidden=false;updateHUD()}
+function ready(){$('#mapBack').hidden=true;$('#catalogLink').hidden=true;$('#prizeNote').hidden=true;scene.style.setProperty('--landscape-scale','1');landscapeSection=-1;for(const p of landscapePanels)p.classList.remove('active');$('#roadside').replaceChildren();$('#adventureCard').dataset.view='ready';clearHazard();stage=0;totalScore=0;$('#celebration').hidden=true;running=false;paused=false;state='ready';releaseHold();detachTilt();cancelAnimationFrame(raf);$('.game').classList.remove('paused');sled.classList.remove('tumble','recovering');rows=[];objects.replaceChildren();score=0;hearts=3;elapsed=0;wallElapsed=0;boostUntil=0;selected=1;x=1;count=0;hitReaction=0;sled.style.left='50%';setPose('back');preview.src=roleSrc('front');$('#countdown').hidden=true;$('#combo').hidden=true;$('#overlayTitle').textContent='準備出發！';$('#overlayDesc').textContent='滑下富士山，一路收集星星與艾飛樂商品！';$('#choose').hidden=false;$('#start').textContent='開始滑行';$('#overlay').hidden=false;updateHUD()}
 let changingDialog=false;
 settings.addEventListener('close',()=>{if(!changingDialog)thaw()});
 $('#resume').onclick=()=>settings.close();

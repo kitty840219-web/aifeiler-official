@@ -1,7 +1,7 @@
 import { ForestAudio } from '../sound.js?v=forest-talking-6';
-import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-24';
+import {readRole,rememberRole,roleURL} from '../role-selector.js?v=forest-sled-25';
 const adventureRole=readRole(), sharedAudio=new ForestAudio();
-import {roles,goods,RING_COUNT,PASS_COUNT,MASTER_COUNT,clamp,powerAt,landing,judge} from './logic.mjs?v=forest-sled-24';
+import {roles,goods,RING_COUNT,PASS_COUNT,MASTER_COUNT,clamp,powerAt,landing,judge} from './logic.mjs?v=forest-sled-25';
 const $=id=>document.getElementById(id);
 let state={role:adventureRole,x:.5,power:0,rings:RING_COUNT,caught:[],history:[],direction:0,busy:false,charging:false,start:0,muted:!sharedAudio.enabled}, selected=adventureRole, raf=0, moveRAF=0, moveDir=0, audio, lastT=0, round=0, resultTimer=0, triedRole=new Set();
 const pose=(s)=>'assets/poses/'+state.role+'/'+s+'.webp';
