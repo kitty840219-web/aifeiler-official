@@ -45,7 +45,7 @@ function NavbarInner() {
   const menuLink = (link: HeaderMenuLink) => link.external ? (
     <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" onClick={chooseLink} className={rowClass(false)}>{link.label}</a>
   ) : (
-    <Link key={link.href} href={link.href} onClick={chooseLink} aria-current={isActive(link) ? "page" : undefined} className={rowClass(isActive(link))}>{link.label}<NewBadge href={link.href} /></Link>
+    <Link prefetch={false} key={link.href} href={link.href} onClick={chooseLink} aria-current={isActive(link) ? "page" : undefined} className={rowClass(isActive(link))}>{link.label}<NewBadge href={link.href} /></Link>
   );
   const groupTime = (links: HeaderMenuLink[]) => Math.max(0, ...links.map(link => link.external ? 0 : pageTime(link.href) || 0));
   const renderPlayground = (entry: HeaderMenuGroup) => {
@@ -54,7 +54,7 @@ function NavbarInner() {
     return (
       <div key="playground" className="shrink-0">
         <div className="flex items-stretch gap-1">
-          <Link href={playground.href} onClick={chooseLink} aria-current={isActive(playground) ? "page" : undefined} className={`${rowClass(isActive(playground))} min-w-0 flex-1 leading-relaxed`}>{playground.label}<NewBadge href={playground.href} /></Link>
+          <Link prefetch={false} href={playground.href} onClick={chooseLink} aria-current={isActive(playground) ? "page" : undefined} className={`${rowClass(isActive(playground))} min-w-0 flex-1 leading-relaxed`}>{playground.label}<NewBadge href={playground.href} /></Link>
           <button type="button" aria-label={playgroundOpen ? "收合森林冒險遊戲分類" : "展開森林冒險遊戲分類"} aria-expanded={playgroundOpen} aria-controls="menu-playground" onClick={() => { setPlaygroundOpen(!playgroundOpen); setGameGroup(null); }} className="shrink-0 rounded-lg px-3 text-paper/80 hover:bg-paper/10">{chevron(playgroundOpen)}</button>
         </div>
         {playgroundOpen && (
@@ -82,7 +82,7 @@ function NavbarInner() {
       style={open ? { maxHeight: "calc(100dvh - 8rem - env(safe-area-inset-bottom))" } : undefined}
     >
       <div className="site-navbar-row mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" aria-label="回到首頁" className="site-navbar-brand flex items-center gap-2.5" onClick={closeMenu}>
+        <a href="/" aria-label="回到首頁" className="site-navbar-brand flex items-center gap-2.5" onClick={closeMenu}>
           <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold-light bg-night-light shadow-card">
             <Image
               src={asset("/images/nav/nav-about.webp")}
@@ -96,7 +96,7 @@ function NavbarInner() {
             <span className="block font-serif text-base font-bold text-paper">艾飛樂 {SITE.brandEn}</span>
             <span className="block text-xs text-paper/60">數位文創工作室</span>
           </span>
-        </Link>
+        </a>
 
         <div className="site-navbar-controls flex items-center gap-2">
           <div className="site-navbar-tools relative flex items-center rounded-full border border-gold/30 bg-night text-gold-light shadow-soft">

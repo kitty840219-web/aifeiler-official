@@ -53,6 +53,7 @@ function BottomNavInner() {
           return (
             <Link
               key={tab.href}
+              prefetch={false}
               href={tab.href}
               aria-current={active ? "page" : undefined}
               onClick={() => handleTap(tab.href)}

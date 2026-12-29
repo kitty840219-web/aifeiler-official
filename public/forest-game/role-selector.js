@@ -162,7 +162,7 @@ export function createRoleSelector({game,level,selected,onConfirm,onBack,onWelco
       if(event.data?.type==='aifeiler-sumo-completed'){complete(event.data.role)}
     };
     window.addEventListener('message',sumoListener);
-    const url=new URL('./sumo-prelude-v2.html',import.meta.url);url.searchParams.set('role',choice);frame.src=url.href;
+    const url=new URL('./sumo-prelude-v3.html',import.meta.url);url.searchParams.set('role',choice);frame.src=url.href;
   }
   $('.family-skip').onclick=()=>{void onWelcomeStart?.();launchSumo()};
   start.onclick=async()=>{

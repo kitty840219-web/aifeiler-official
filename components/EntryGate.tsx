@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import SocialIcon from "@/components/SocialIcon";
 import { usePathname } from "next/navigation";
 import { LINKS, SITE } from "@/lib/data/site";
@@ -55,13 +54,23 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    // Native autoplay may already have started before React hydrated.
+    // Stop decoding frames as soon as the page is left or hidden.
+    if (!video.getAttribute("src")) video.src = src;
     enableSound();
+    const pause = () => { request.current++; video.pause(); };
+    const release = () => { pause(); video.removeAttribute("src"); video.load(); };
+    const resume = () => { if (!video.getAttribute("src")) video.src = src; if (!document.hidden) void video.play().catch(() => {}); };
+    const visibility = () => { if (document.hidden) pause(); else resume(); };
+    window.addEventListener("pagehide", release);
+    window.addEventListener("pageshow", resume);
+    document.addEventListener("visibilitychange", visibility);
     return () => {
-      request.current++;
-      video.pause();
+      window.removeEventListener("pagehide", release);
+      window.removeEventListener("pageshow", resume);
+      document.removeEventListener("visibilitychange", visibility);
+      release();
     };
-  }, []);
+  }, [src]);
 
   useEffect(() => {
     if (sound !== "blocked" && sound !== "starting") return;
@@ -97,7 +106,7 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
         poster={poster}
         src={src}
         autoPlay
-        preload="auto"
+        preload="metadata"
         playsInline
         loop
         onPlaying={event => { if (!event.currentTarget.muted) setSound("on"); }}
@@ -175,12 +184,12 @@ function HomeCarousel() {
           {SITE.taglineSub}
         </p>
 
-        <Link
+        <a
           href="/story"
           className="mt-6 inline-flex min-w-52 items-center justify-center rounded-full bg-[#5d554e]/95 px-7 py-4 text-base font-bold tracking-[0.2em] text-white shadow-[0_8px_20px_rgba(12,9,27,0.32)] transition hover:-translate-y-0.5 hover:bg-[#756a60]"
         >
           瞭解更多
-        </Link>
+        </a>
 
         <nav aria-label="艾飛樂社群連結" className="mt-6 flex w-full items-center justify-center gap-2 sm:gap-3">
           <a

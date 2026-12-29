@@ -50,6 +50,9 @@ function BackgroundMusicInner() {
   const searchParams = useSearchParams();
   const embedded = searchParams.get("embed") === "1";
   const [playing, setPlaying] = useState(false);
+  const [requested, setRequested] = useState(false);
+  const pendingPlay = useRef(false);
+  const pendingTrack = useRef<number | null>(null);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [showVolume, setShowVolume] = useState(false);
   const [showPlaylist, setShowPlaylist] = useState(false);
@@ -77,7 +80,7 @@ function BackgroundMusicInner() {
   }, [embedded]);
 
   useEffect(() => {
-    if (embedded) return;
+    if (embedded || !showPlaylist) return;
     let cancelled = false;
     Promise.all(
       PLAYLIST_IDS.map((id) =>
@@ -97,10 +100,10 @@ function BackgroundMusicInner() {
     return () => {
       cancelled = true;
     };
-  }, [embedded]);
+  }, [embedded, showPlaylist]);
 
   useEffect(() => {
-    if (embedded) return;
+    if (embedded || !requested) return;
 
     let disposed = false;
     function createPlayer() {
@@ -118,6 +121,8 @@ function BackgroundMusicInner() {
             e.target.setVolume(volumeRef.current);
             e.target.setShuffle(true);
             e.target.setLoop(true);
+            if (pendingTrack.current !== null) { e.target.setShuffle(false); e.target.playVideoAt(pendingTrack.current); pendingTrack.current = null; setPlaying(true); }
+            else if (pendingPlay.current) { pendingPlay.current = false; e.target.playVideo(); setPlaying(true); }
           },
           onStateChange: (e) => {
             const idx = e.target.getPlaylistIndex();
@@ -148,7 +153,7 @@ function BackgroundMusicInner() {
       playerRef.current = null;
     };
 
-  }, [embedded]);
+  }, [embedded, requested]);
 
   if (embedded) return null;
 
@@ -165,7 +170,7 @@ function BackgroundMusicInner() {
 
   function handleListenTrack(index: number) {
     const player = playerRef.current;
-    if (!player) return;
+    if (!player) { pendingTrack.current = index; setRequested(true); setShowMv(false); setShowPlaylist(false); return; }
     player.setShuffle(false);
     player.setLoop(true);
     player.playVideoAt(index);
@@ -275,6 +280,7 @@ function BackgroundMusicInner() {
       <button
         type="button"
         onClick={() => {
+          setRequested(true);
           setShowMv(false);
           setShowPlaylist((v) => !v);
           setShowVolume(false);
@@ -318,7 +324,7 @@ function BackgroundMusicInner() {
           type="button"
           onClick={() => {
             const player = playerRef.current;
-            if (!player) return;
+            if (!player) { pendingPlay.current = true; setRequested(true); return; }
             setShowMv(false);
             if (playing) player.pauseVideo();
             else player.playVideo();
