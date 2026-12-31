@@ -187,6 +187,7 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile
   const btn=group.locator('button').nth(i);await btn.click();
   assert.equal(await btn.getAttribute('aria-pressed'),'true');assert.equal(await group.locator('button[aria-pressed=true]').count(),1);
   assert.equal(await price.textContent(),service.options[i][1]);assert.equal(await summary.textContent(),'已選擇：'+service.options[i].join('｜'));
+  await p.waitForFunction(x=>getComputedStyle(x).borderColor==='rgb(169, 124, 48)' && getComputedStyle(x).boxShadow!=='none',await btn.elementHandle());
   const box=await btn.evaluate(x=>({w:x.clientWidth,scroll:x.scrollWidth,h:x.offsetHeight,border:getComputedStyle(x).borderColor,shadow:getComputedStyle(x).boxShadow}));
   assert.ok(box.h>=44&&box.scroll<=box.w+1);assert.equal(box.border,'rgb(169, 124, 48)');assert.notEqual(box.shadow,'none');
  }
