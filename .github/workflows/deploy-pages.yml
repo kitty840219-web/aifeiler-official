@@ -31,6 +31,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: node scripts/test-analytics.cjs
       - run: npm run lint
       - run: npm run test:maintenance
       - run: npm run test:quotes
