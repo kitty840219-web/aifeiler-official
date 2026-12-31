@@ -100,11 +100,11 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
  const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),8);
  for(const img of await nav.locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
- const layout=await nav.locator('a').evaluateAll(links=>links.map(a=>{const img=a.querySelector('img'),inner=img.parentElement,r=a.getBoundingClientRect(),outer=inner.getBoundingClientRect(),css=getComputedStyle(img);return {href:a.getAttribute('href').replace(/\/$/,''),label:a.lastElementChild.textContent,fit:css.objectFit,overflow:getComputedStyle(inner).overflow,src:img.getAttribute('src'),nw:img.naturalWidth,nh:img.naturalHeight,x:r.x,w:r.width,h:r.height,iconx:outer.x,icony:outer.y,iconw:outer.width,iconh:outer.height}}));
+ const layout=await nav.locator('a').evaluateAll(links=>links.map(a=>{const img=a.querySelector('img'),inner=img.parentElement,r=a.getBoundingClientRect(),outer=inner.getBoundingClientRect(),css=getComputedStyle(img);return {href:a.getAttribute('href').replace(/\/$/,''),label:a.lastElementChild.textContent,fit:css.objectFit,overflow:getComputedStyle(inner).overflow,src:img.getAttribute('src'),nw:img.naturalWidth,nh:img.naturalHeight,x:r.x,w:r.width,h:r.height,iconx:outer.x,icony:outer.y+outer.height/2,iconw:inner.offsetWidth,iconh:inner.offsetHeight}}));
  assert.deepEqual(layout.map(x=>[x.href,x.label]),[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  assert.equal(layout.every(x=>x.fit==='contain'&&x.nw>0&&x.nh>0&&x.w>0&&x.h>0),true);
  assert.match(layout[3].src,/\/forest-game\/assets\/joy\.webp$/);assert.equal(layout[3].nw,243);assert.equal(layout[3].nh,404);assert.equal(layout[3].overflow,'visible');
- assert.equal(layout.every(x=>Math.abs(x.icony-layout[0].icony)<3&&Math.abs(x.iconw-layout[0].iconw)<3),true);
+ assert.equal(layout.every(x=>Math.abs(x.icony-layout[0].icony)<3&&Math.abs(x.iconw-layout[0].iconw)<1&&Math.abs(x.iconh-layout[0].iconh)<1),true);
  assert.equal(layout.every((x,i)=>i===0||x.x>=layout[i-1].x+layout[i-1].w-1),true);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await nav.screenshot({path:dest+'/forest-nav-'+size+'.png'});
