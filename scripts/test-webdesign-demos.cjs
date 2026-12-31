@@ -43,6 +43,14 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
  await p.getByRole('heading',{name:'示範網站',exact:true}).waitFor();
  assert.equal(await p.locator('[data-demo-card]').count(),6);
+ const cardSequence=await p.locator('[data-new-year-card], [data-demo-card], [data-enterprise-case]').evaluateAll(els=>els.map(el=>el.hasAttribute('data-new-year-card')?'new-year':el.dataset.demoCard||'enterprise'));
+ assert.deepEqual(cardSequence,['new-year','travel','architecture','coffee','shop','wellness','portfolio','enterprise']);
+ const travelCard=p.locator('[data-demo-card="travel"]');
+ assert.match(await travelCard.innerText(),/AIFEILER TRAVEL｜艾飛樂旅行社/);assert.match(await travelCard.innerText(),/網站參考模板作品/);
+ const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-aifeiler\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);
+ await p.getByRole('heading',{name:'歷年企業合作作品集',exact:true}).waitFor();assert.equal(await p.locator('[data-enterprise-case] a[href="https://kitty840219-web.github.io/meishulin-website/"]').count(),2);
+ if(size==='mobile'){await travelCard.screenshot({path:dest+'/travel-card-mobile.png'});await p.locator('[aria-labelledby="enterprise-cases-heading"]').screenshot({path:dest+'/enterprise-last-mobile.png'});}
+
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  for(const slug of list){
   const card=p.locator('[data-demo-card="'+slug+'"]');
