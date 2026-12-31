@@ -64,8 +64,8 @@ function BottomNavInner() {
                   active ? "scale-110 shadow-[0_0_14px_4px_rgba(236,206,143,0.55)]" : "opacity-60"
                 } ${tapped ? "animate-glow-pulse" : ""}`}
               >
-                <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full">
-                  <Image src={asset(tab.avatar)} alt="" fill sizes="32px" className="object-cover" />
+                <span className={`relative flex h-8 w-8 items-center justify-center ${tab.href === "/forest-adventure" ? "overflow-visible" : "overflow-hidden rounded-full"}`}>
+                  <Image src={asset(tab.avatar)} alt="" fill sizes="32px" className={tab.href === "/forest-adventure" ? "object-contain p-[1px]" : "object-contain"} />
                 </span>
                 {tapped &&
                   SPARKLES.map((s, i) => (

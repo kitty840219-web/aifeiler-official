@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import recent from "@/lib/data/recentContent.json";
 import type { Article } from "@/lib/data/articles";
 
-const week = 7 * 24 * 60 * 60 * 1000;
+const day = 24 * 60 * 60 * 1000;
 const pages: Record<string, number> = recent.pages;
 const uploads: Record<string, number> = recent.articles;
 const days: Record<string, number> = recent.days;
@@ -39,10 +39,10 @@ export default function NewBadge({ href, time }: { href?: string; time?: number 
     function refresh() {
       window.clearTimeout(timer);
       const now = Date.now();
-      const end = (start || 0) + week;
+      const end = (start || 0) + day;
       setVisible(!!start && now >= start && now < end);
       if (start && now < end) {
-        timer = window.setTimeout(refresh, Math.min(week, (now < start ? start : end) - now));
+        timer = window.setTimeout(refresh, Math.min(day, (now < start ? start : end) - now));
       }
     }
     refresh();
