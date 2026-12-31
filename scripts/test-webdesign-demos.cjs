@@ -15,7 +15,9 @@ for(const [i,s] of list.entries()){
     const skip=p.locator('#intro-skip');if(await skip.isVisible())await skip.click();
     await p.locator('#intro').waitFor({state:'hidden'});
     const hero=p.locator('#hero-img');await hero.evaluate(im=>im.decode());assert.ok(await hero.evaluate(im=>im.naturalWidth>0));
-    const counter=p.locator('#counter');const before=await counter.innerText();await p.locator('#next').click();await p.waitForFunction(old=>document.querySelector('#counter').textContent!==old,before);
+    assert.match(await hero.getAttribute('src'),/campaign-01\.webp\?v=20270101$/);assert.deepEqual(await hero.evaluate(im=>[im.naturalWidth,im.naturalHeight,getComputedStyle(im).objectFit]),[1080,1440,'contain']);assert.match(await hero.getAttribute('alt'),/冰島・巴黎/);
+    if(k==='desktop'||k==='mobile')await hero.screenshot({path:dest+'/travel-first-poster-'+k+'.png'});
+    const counter=p.locator('#counter');const before=await counter.innerText();await p.locator('#next').click();await p.waitForFunction(old=>document.querySelector('#counter').textContent!==old,before);assert.match(await hero.getAttribute('src'),/campaign-02\.webp$/);
     await p.locator('[data-campaign="1"]').click();assert.equal(await p.locator('[data-campaign="1"]').getAttribute('aria-selected'),'true');
     await p.locator('#trip-grid .trip-card').first().waitFor();
     await p.locator('#trip-grid .trip-card [data-trip]').first().click();await p.locator('#detail').waitFor({state:'visible'});await p.locator('#detail .close').click();
@@ -41,8 +43,8 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
  await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
- await p.getByRole('heading',{name:'示範網站',exact:true}).waitFor();
- assert.equal(await p.locator('[data-demo-card]').count(),6);
+ await p.getByRole('heading',{name:'作品集示範網站',exact:true}).waitFor();
+ assert.equal(await p.locator('[data-demo-card]').count(),6);assert.deepEqual(await p.locator('#demo-websites [data-demo-card]').evaluateAll(cards=>cards.map(x=>x.dataset.demoCard)),['travel','architecture','coffee','shop','wellness','portfolio']);assert.equal(await p.locator('#demo-websites [data-new-year-card],#demo-websites [data-forest-card]').count(),0);
  const cardSequence=await p.locator('[data-new-year-card], [data-forest-card], [data-demo-card], [data-enterprise-case]').evaluateAll(els=>els.map(el=>el.hasAttribute('data-new-year-card')?'new-year':el.hasAttribute('data-forest-card')?'forest':el.dataset.demoCard||'enterprise'));
  assert.deepEqual(cardSequence,['new-year','forest','travel','architecture','coffee','shop','wellness','portfolio','enterprise']);
  const forestCard=p.locator('[data-forest-card]');assert.equal(await forestCard.count(),1);
@@ -53,7 +55,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await forestCard.getByRole('link',{name:'前往作品網站'}).click({trial:true});
  const travelCard=p.locator('[data-demo-card="travel"]');
  assert.match(await travelCard.innerText(),/AIFEILER TRAVEL｜艾飛樂旅行社/);assert.match(await travelCard.innerText(),/網站參考模板作品/);
- const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-aifeiler\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);
+ const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-cover-20270101\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);assert.equal(await travelImg.evaluate(im=>im.naturalHeight),640);assert.match(await travelImg.getAttribute('alt'),/精品旅行網站封面/);
  await p.getByRole('heading',{name:'歷年企業合作作品集',exact:true}).waitFor();assert.equal(await p.locator('[data-enterprise-case] a[href="https://kitty840219-web.github.io/meishulin-website/"]').count(),2);
  if(size==='mobile'){await travelCard.screenshot({path:dest+'/travel-card-mobile.png'});await p.locator('[aria-labelledby="enterprise-cases-heading"]').screenshot({path:dest+'/enterprise-last-mobile.png'});}
 
