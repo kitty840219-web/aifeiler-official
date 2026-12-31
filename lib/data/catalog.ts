@@ -168,6 +168,62 @@ export const CATALOG: CatalogItem[] = [
   ],
   "size": "A4（210 × 297 mm）正反面"
 },
+{
+  "id": "social-content-design",
+  "name": "社群設計｜文案＋圖片一次完成｜商品貼文・活動宣傳・品牌行銷｜艾飛樂 Aifeiler",
+  "category": "客製設計服務",
+  "series": "社群圖文設計",
+  "image": "/images/catalog/social-design/01.webp",
+  "price": "NT$700 起跳",
+  "shopeeUrl": null,
+  "digitalService": true,
+  "gallery": [
+    "/images/catalog/social-design/01.webp",
+    "/images/catalog/social-design/02.webp",
+    "/images/catalog/social-design/03.webp",
+    "/images/catalog/social-design/04.webp",
+    "/images/catalog/social-design/05.webp",
+    "/images/catalog/social-design/06.webp",
+    "/images/catalog/social-design/07.webp",
+    "/images/catalog/social-design/08.webp",
+    "/images/catalog/social-design/09.webp"
+  ],
+  "description": "客製化社群圖文設計，提供商品介紹、活動宣傳、品牌行銷等貼文文案及圖片設計，依品牌特色與宣傳需求打造專屬風格。",
+  "intro": "每組包含一張社群圖片與一篇貼文文案，可依 Facebook、Instagram 等平台需求調整版面。歡迎先透過官方 LINE 確認需求、報價、交期及修改範圍；所有方案標價均為起跳價格。",
+  "priceOptions": [
+    {
+      "label": "單組（1圖＋1文案）",
+      "price": "NT$700 起跳"
+    },
+    {
+      "label": "雙組（2圖＋2文案）",
+      "price": "NT$1,300 起跳"
+    },
+    {
+      "label": "三組（3圖＋3文案）",
+      "price": "NT$1,800 起跳"
+    },
+    {
+      "label": "五組（5圖＋5文案）",
+      "price": "NT$2,900 起跳"
+    },
+    {
+      "label": "客製化長期合作",
+      "price": "NT$2,000 起跳"
+    },
+    {
+      "label": "客製化短期合作",
+      "price": "NT$2,000 起跳"
+    }
+  ],
+  "features": [
+    "適合品牌行銷、商品介紹、餐飲、美業、電商及個人品牌。",
+    "每組包含 1 張社群圖片＋1 篇貼文文案，提供多組及長短期客製合作方案。",
+    "請提供品牌及商品資訊、宣傳重點、商品照片、Logo、偏好風格與使用平台。",
+    "服務流程：需求討論 → 整理文案 → 圖片設計 → 校稿確認 → 數位交付。",
+    "本商品為客製數位設計服務，不含廣告投放、社群代發或實體印刷；依實際需求報價。"
+  ]
+},
   {
     "id": "notebook",
     "name": "線圈筆記本（大）| 你走得慢也沒關係 X 艾飛樂202612",

@@ -16,6 +16,80 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "service-social-content-design-20261231",
+  "title": "艾飛樂 Aifeiler｜社群設計・文案＋圖片一次完成",
+  "date": "2026-12-31",
+  "tag": "服務資訊",
+  "image": "/images/catalog/social-design/01.webp",
+  "heroImage": "/images/catalog/social-design/01.webp",
+  "excerpt": "讓每一則貼文，都成為品牌的質感名片。社群圖片與文案一次完成，NT$700 起跳。",
+  "body": [
+    "想經營社群，卻不知道如何寫文案、設計圖片？",
+    "艾飛樂提供客製化社群圖文設計，從宣傳重點、文案企劃到視覺設計，依品牌特色與商品需求，打造專屬的社群內容。",
+    "✦ 商品貼文設計\n✦ 活動宣傳文案及圖片\n✦ 品牌形象與行銷圖文\n✦ 餐飲、美業、電商與個人工作室\n✦ 長期及短期客製合作",
+    "每組包含 1 張社群圖片＋1 篇貼文文案，可依 Facebook、Instagram 等平台需求調整版面。",
+    "設計方案（皆為起跳價）\n・單組（1圖＋1文案）｜NT$700 起跳\n・雙組（2圖＋2文案）｜NT$1,300 起跳\n・三組（3圖＋3文案）｜NT$1,800 起跳\n・五組（5圖＋5文案）｜NT$2,900 起跳\n・客製化長期合作｜NT$2,000 起跳\n・客製化短期合作｜NT$2,000 起跳",
+    "請先提供品牌及商品資訊、宣傳重點、商品照片、Logo 與喜歡的風格。我們會先確認需求、交期及報價，再進行設計與校稿。",
+    "本服務為數位設計，不含廣告投放、社群代發與實體印刷。\n歡迎洽詢官方 LINE：@153yhemn"
+  ],
+  "galleryImages": [
+    {
+      "src": "/images/catalog/social-design/02.webp",
+      "alt": "餐飲美食社群貼文設計",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/social-design/03.webp",
+      "alt": "美容保養品牌社群圖文",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/social-design/04.webp",
+      "alt": "品牌商品與活動宣傳",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/social-design/05.webp",
+      "alt": "一組內容交付項目",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/social-design/06.webp",
+      "alt": "設計所需素材",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/social-design/07.webp",
+      "alt": "下單數量說明",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/social-design/08.webp",
+      "alt": "設計製作流程",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/social-design/09.webp",
+      "alt": "下單前注意事項",
+      "aspect": "square"
+    }
+  ],
+  "primaryLink": {
+    "href": "https://lin.ee/uOHsP7k",
+    "label": "官方 LINE 諮詢與報價 →"
+  },
+  "links": [
+    {
+      "href": "https://lin.ee/uOHsP7k",
+      "label": "官方 LINE 諮詢與報價（@153yhemn） →"
+    },
+    {
+      "href": "https://www.aifeiler-design.com/works/catalog/social-content-design/",
+      "label": "查看社群設計商品及方案 →"
+    }
+  ]
+},
+{
   "id": "service-custom-record-card-20261231",
   "title": "艾飛樂 Aifeiler｜客製化顧客資料卡設計",
   "date": "2026-12-31",

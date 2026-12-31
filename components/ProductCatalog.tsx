@@ -15,7 +15,7 @@ export function CatalogCard({item}: {item: CatalogItem}) {
 export default function ProductCatalog() {
  const items=groupCatalog(CATALOG);
  const seriesOrder = ["內在小孩", ...new Set(items.map(item=>item.series).filter(series=>series!=="內在小孩"))];
- const priorityIds = ["custom-web-design", "line-official-account-design", "custom-record-card"];
+ const priorityIds = ["custom-web-design", "line-official-account-design", "custom-record-card", "social-content-design"];
  const orderedItems = [...priorityIds.flatMap(id=>items.filter(item=>item.id===id)), ...seriesOrder.flatMap(series=>items.filter(item=>item.series===series && !priorityIds.includes(item.id)))];
  return <section className="mx-auto max-w-5xl text-[#3a3564]">
   <div className="relative mb-5 overflow-hidden rounded-[18px] border border-[#d9c6a1]"><Image src={asset("/images/catalog/banner.webp")} alt="艾飛樂限時限定預購新品" width={1200} height={480} className="h-auto w-full" priority/></div>
