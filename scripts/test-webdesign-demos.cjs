@@ -8,7 +8,22 @@ const list=['architecture','coffee','shop','wellness','portfolio','travel'];
 (async()=>{await fs.mkdir(dest,{recursive:true});await new Promise(r=>http.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:true});try{
 for(const [i,s] of list.entries()){
  for(const [k,size] of Object.entries({desktop:{width:1280,height:900},tablet:{width:768,height:1024},mobile:{width:390,height:844}})){
-  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);await p.locator('h1').waitFor();assert.match(await p.locator('.demo-note').textContent(),/網站參考模板作品｜示範網站/);
+  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);
+  // Travel has been redesigned as a separate original template; exercise its current controls.
+  if(s==='travel'){
+    await p.locator('.demo').waitFor();assert.match(await p.locator('.demo').innerText(),/作品網站示意圖/);
+    const skip=p.locator('#intro-skip');if(await skip.isVisible())await skip.click();
+    await p.locator('#intro').waitFor({state:'hidden'});
+    const hero=p.locator('#hero-img');await hero.evaluate(im=>im.decode());assert.ok(await hero.evaluate(im=>im.naturalWidth>0));
+    const counter=p.locator('#counter');const before=await counter.innerText();await p.locator('#next').click();await p.waitForFunction(old=>document.querySelector('#counter').textContent!==old,before);
+    await p.locator('[data-campaign="1"]').click();assert.equal(await p.locator('[data-campaign="1"]').getAttribute('aria-selected'),'true');
+    await p.locator('#trip-grid .trip-card').first().waitFor();
+    await p.locator('#trip-grid .trip-card [data-trip]').first().click();await p.locator('#detail').waitFor({state:'visible'});await p.locator('#detail .close').click();
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    if(k==='desktop'||k==='mobile')await p.screenshot({path:dest+'/'+s+'-'+k+'.png'});
+    await p.close();console.log(s,k,'PASS (new travel template)');continue;
+  }
+  await p.locator('h1').waitFor();assert.match(await p.locator('.demo-note').textContent(),/網站參考模板作品｜示範網站/);
   await p.evaluate(async()=>{await Promise.all([...document.images].filter(x=>x.getAttribute("src")).map(x=>{x.loading="eager";return x.decode().catch(()=>{throw Error("Cannot decode "+x.src)})}));});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,s+' '+k+' overflow');
   if(k==='desktop'||k==='mobile')await p.screenshot({path:dest+'/'+s+'-'+k+'.png',fullPage:true});
@@ -47,7 +62,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const url='http://127.0.0.1:'+http.address().port+'/works/';
  await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
- const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').nth(1).getAttribute('data-article-id'),'service-custom-web-design-20261231');
+ const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').nth(3).getAttribute('data-article-id'),'service-custom-web-design-20261231');
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));
  await p.screenshot({path:dest+'/article-list-'+size+'.png'});
  await card.click();const dialog=p.getByRole('dialog');await dialog.waitFor();assert.match(p.url(),/article=service-custom-web-design-20261231/);
@@ -68,12 +83,12 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  assert.match(await cards.nth(1).textContent(),/NT\$1,000 起跳/);assert.match(await cards.nth(0).textContent(),/NT\$6,500 起跳/);
  for(let i=0;i<2;i++)await cards.nth(i).locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});
  await cards.nth(1).evaluate(x=>x.scrollIntoView({block:'center'}));await p.screenshot({path:dest+'/line-catalog-'+size+'.png'});
- await cards.nth(1).click();await p.waitForURL('**/works/catalog/line-official-account-design/');await p.getByRole('heading',{name:/LINE 官方帳號設計｜艾飛樂 Aifeiler/}).waitFor();
+ await cards.nth(1).click();await p.waitForURL('**/works/catalog/line-official-account-design/');await p.getByRole('heading',{name:/圖文選單設計｜官方帳號選單按鈕/}).waitFor();
  const heading=p.getByRole('heading',{name:'LINE 官方帳號設計方案｜起跳價格'});await heading.waitFor();
  const price=heading.locator('..').locator('dl > div');assert.equal(await price.count(),7);
  const expected=[['圖文選單 1～3 格','NT$1,200 起跳'],['圖文選單 4～6 格','NT$1,800 起跳'],['自動回覆＋關鍵字回覆設定','NT$1,500 起跳'],['官方帳號基礎建置','NT$2,500 起跳'],['圖文選單＋按鈕連結設定','NT$2,990 起跳'],['官方帳號整合設計方案','NT$4,800 起跳'],['客製化服務','NT$1,000 起跳']];
  assert.deepEqual(await price.evaluateAll(rows=>rows.map(x=>[x.querySelector('dt').textContent,x.querySelector('dd').textContent])),expected);
- const line=p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'});assert.equal(await line.getAttribute('href'),'https://lin.ee/uOHsP7k');assert.equal(await p.getByRole('link',{name:'前往蝦皮'}).count(),0);assert.equal(await p.getByRole('button',{name:/前往蝦皮/}).count(),0);
+ const line=p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'});assert.equal(await line.getAttribute('href'),'https://lin.ee/uOHsP7k');assert.ok(await p.locator('a[href="https://s.shopee.tw/1qenaiTW3l"]').count());assert.equal(await p.getByRole('button',{name:/前往蝦皮/}).count(),0);
  assert.equal(await p.getByRole('tabpanel').locator('img').count(),9);for(const img of await p.getByRole('tabpanel').locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/line-detail-'+size+'.png'});
  await heading.evaluate(x=>x.scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-100));await p.screenshot({path:dest+'/line-prices-'+size+'.png'});
@@ -84,12 +99,12 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
  const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});const url='http://127.0.0.1:'+http.address().port+'/works/';
  await p.goto(url+'?category='+encodeURIComponent('服務資訊'),{waitUntil:'networkidle'});
- const card=p.locator('[data-article-id="service-line-official-account-design-20261231"]');await card.waitFor();assert.deepEqual(await p.locator('.article-case-card').evaluateAll(x=>x.slice(0,2).map(a=>a.dataset.articleId)),['service-line-official-account-design-20261231','service-custom-web-design-20261231']);
+ const card=p.locator('[data-article-id="service-line-official-account-design-20261231"]');await card.waitFor();assert.deepEqual(await p.locator('.article-case-card').evaluateAll(x=>x.slice(0,4).map(a=>a.dataset.articleId)),['service-social-content-design-20261231','service-custom-record-card-20261231','service-line-official-account-design-20261231','service-custom-web-design-20261231']);
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));await p.screenshot({path:dest+'/line-article-list-'+size+'.png'});
  await card.click();const dialog=p.getByRole('dialog');await dialog.waitFor();assert.match(p.url(),/article=service-line-official-account-design-20261231/);
  assert.equal(await dialog.locator('img').count(),9);for(const img of await dialog.locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  assert.match(await dialog.textContent(),/你的官方 LINE，不只是一個聊天視窗/);assert.match(await dialog.textContent(),/NT\$1,000 起跳/);assert.match(await dialog.textContent(),/@153yhemn/);
- assert.equal(await dialog.locator('a[href="https://lin.ee/uOHsP7k"]').count(),2);assert.equal(await dialog.locator('a[href="https://www.aifeiler-design.com/works/catalog/line-official-account-design/"]').count(),1);assert.equal(await dialog.locator('a[href*="shopee"]').count(),0);
+ assert.equal(await dialog.locator('a[href="https://lin.ee/uOHsP7k"]').count(),2);assert.equal(await dialog.locator('a[href="https://www.aifeiler-design.com/works/catalog/line-official-account-design/"]').count(),1);assert.equal(await dialog.locator('a[href="https://s.shopee.tw/1qenaiTW3l"]').count(),1);
  await p.screenshot({path:dest+'/line-article-detail-'+size+'.png'});await dialog.evaluate(x=>x.scrollTop=x.scrollHeight);await p.screenshot({path:dest+'/line-article-cta-'+size+'.png'});
  await p.getByRole('button',{name:'關閉文章'}).click();await p.goto(url+'?category='+encodeURIComponent('服務資訊')+'&article=service-line-official-account-design-20261231',{waitUntil:'networkidle'});await p.getByRole('dialog').waitFor();await p.getByRole('button',{name:'關閉文章'}).click();assert.equal(await dialog.count(),0);
  await p.close();console.log('LINE service article',size,'PASS');
@@ -133,5 +148,27 @@ for(const [i,badgeCase] of badgeCases.entries()){
  await p.clock.fastForward(minute);await badge.waitFor({state:'detached'});
  await p.reload({waitUntil:'domcontentloaded'});await p.locator('h1').first().waitFor();
  assert.equal(await badge.count(),0);await p.close();console.log('24h New badge boundary',i,'PASS');
+}
+// User-approved social quote sync: one article, original image and sources.
+{
+ const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const start=Date.parse('2026-12-31T23:06:26+08:00');
+ await p.clock.install({time:new Date(start+24*60*60*1000-60000)});
+ const base='http://127.0.0.1:'+http.address().port;
+ await p.goto(base+'/works/',{waitUntil:'networkidle'});
+ const card=p.locator('[data-article-id="quote-new-year-bloom-20261231"]');
+ await card.waitFor();assert.equal(await p.locator('[data-article-id]').first().getAttribute('data-article-id'),'quote-new-year-bloom-20261231');
+ await card.locator('img').evaluate(im=>im.decode());assert.equal(await card.locator('img').evaluate(im=>im.naturalWidth),720);
+ await card.screenshot({path:dest+'/new-year-quote-card-mobile.png'});
+ await card.click();
+ const dialog=p.locator('[data-article-dialog="quote-new-year-bloom-20261231"]');await dialog.waitFor();
+ assert.match(await dialog.innerText(),/不問花期/);assert.match(await dialog.innerText(),/23:06:26/);
+ assert.equal(await dialog.locator('a[href="https://www.facebook.com/1070211872788119/posts/1074278562381450"]').count(),1);
+ assert.equal(await dialog.locator('a[href="https://www.instagram.com/p/Dhngg7fsZ74/"]').count(),1);
+ await dialog.locator('img').evaluate(im=>im.decode());assert.equal(await dialog.locator('img').evaluate(im=>im.naturalWidth),720);
+ await dialog.screenshot({path:dest+'/new-year-quote-detail-mobile.png'});
+ const badge=dialog.locator('.new-badge');await badge.waitFor();await p.clock.fastForward(60000);await badge.waitFor({state:'detached'});
+ await p.goto(base+'/works/?article=quote-new-year-bloom-20261231',{waitUntil:'networkidle'});await dialog.waitFor();assert.equal(await badge.count(),0);await p.close();
+ console.log('New year quote category, source links, original image, publication time and 24h expiry PASS');
 }
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});

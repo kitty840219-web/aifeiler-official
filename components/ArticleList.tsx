@@ -159,8 +159,8 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
               <div className="article-dialog-meta mb-2 flex shrink-0 flex-col items-center gap-1.5">
                 <NewBadge time={articleTime(selected)} />
                 <TagChip tone="gold">{selected.tag}</TagChip>
-                <time dateTime={selected.date} className="text-xs tabular-nums text-[#514d70]">
-                  {selected.date}
+                <time dateTime={selected.publishedAt ?? selected.date} className="text-xs tabular-nums text-[#514d70]">
+                  {selected.publishedAt ? new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(new Date(selected.publishedAt)) : selected.date}
                 </time>
               </div>
               <h2 id="article-dialog-title" className="article-dialog-title font-serif font-bold text-[#2b2a5c]">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
