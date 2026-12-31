@@ -111,6 +111,17 @@ export default function WebsiteCollaborationPage() {
             <a href={asset("/new-year-2027/")} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">前往作品網站<span aria-hidden="true">↗</span></a>
           </div>
         </article>
+        <article data-forest-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
+          <a href="https://www.aifeiler-design.com/forest-adventure/?game=1&amp;share=2" aria-label="開啟艾飛樂森林冒險">
+            <Image src={asset("/images/forest-game/share-banner-v2.jpg")} alt="艾飛樂家族森林冒險遊戲官方分享主視覺" width={1200} height={630} className="h-auto w-full object-contain" sizes="(max-width: 768px) 100vw, 720px" />
+          </a>
+          <div className="px-5 py-6 text-center sm:px-8">
+            <p className="text-xs font-semibold tracking-[0.2em] text-gold-light">原創互動遊戲作品</p>
+            <h2 className="mt-2 font-serif text-xl font-bold text-paper sm:text-2xl">艾飛樂森林冒險</h2>
+            <p className="mt-3 text-sm leading-relaxed text-paper/75">跟著小艾與家人探索紙藝森林，體驗相撲、森林冒險、五子棋、套圈圈等原創互動遊戲。目前開放第 0 至 7 關測試。</p>
+            <a href="https://www.aifeiler-design.com/forest-adventure/?game=1&amp;share=2" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">前往作品網站<span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
         {DEMO_SITES.filter(item => item.slug === "travel").map(item => <DemoCard key={item.slug} item={item} />)}
       </section>
       <section id="demo-websites" className="relative mx-auto w-full max-w-3xl px-4 pb-20 pt-5 sm:px-6" aria-labelledby="demo-websites-heading">
