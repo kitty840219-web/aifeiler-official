@@ -15,7 +15,7 @@ for(const [i,s] of list.entries()){
     const skip=p.locator('#intro-skip');if(await skip.isVisible())await skip.click();
     await p.locator('#intro').waitFor({state:'hidden'});
     const hero=p.locator('#hero-img');await hero.evaluate(im=>im.decode());assert.ok(await hero.evaluate(im=>im.naturalWidth>0));
-    const counter=p.locator('#counter');const before=await counter.innerText();await p.locator('#next').click();assert.notEqual(await counter.innerText(),before);
+    const counter=p.locator('#counter');const before=await counter.innerText();await p.locator('#next').click();await p.waitForFunction(old=>document.querySelector('#counter').textContent!==old,before);
     await p.locator('[data-campaign="1"]').click();assert.equal(await p.locator('[data-campaign="1"]').getAttribute('aria-selected'),'true');
     await p.locator('#trip-grid .trip-card').first().waitFor();
     await p.locator('#trip-grid .trip-card [data-trip]').first().click();await p.locator('#detail').waitFor({state:'visible'});await p.locator('#detail .close').click();
