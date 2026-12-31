@@ -108,7 +108,8 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
  assert.equal(layout.every((x,i)=>i===0||x.x>=layout[i-1].x+layout[i-1].w-1),true);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  await nav.screenshot({path:dest+'/forest-nav-'+size+'.png'});
- if(size==='mobile'){const forest=nav.locator('a[href="/forest-adventure/"]');await forest.click();await p.waitForURL('**/forest-adventure/');assert.match(p.url(),/\/forest-adventure\/$/);}
+ const social=p.locator('nav[aria-label="浮動快捷連結"]');await social.waitFor();assert.deepEqual(await social.locator('a').evaluateAll(a=>a.map(x=>x.title)),['官方 LINE','Facebook','Instagram','Dcard']);if(size==='mobile') await social.screenshot({path:dest+'/social-rail-mobile.png'});
+ if(size==='mobile'){const forest=nav.locator('a[href="/forest-adventure/"]');await forest.click();await p.waitForURL('**/forest-adventure/');assert.match(p.url(),/\/forest-adventure\/$/);await p.goto('http://127.0.0.1:'+http.address().port+'/works/?category=maintenance',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'系統維護',exact:true}).waitFor();assert.deepEqual(await p.locator('nav[aria-label="浮動快捷連結"] a').evaluateAll(a=>a.map(x=>x.title)),['官方 LINE','Facebook','Instagram','Dcard']);}
  await p.close();console.log('forest nav',size,'PASS');
 }
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
