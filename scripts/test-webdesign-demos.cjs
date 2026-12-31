@@ -9,7 +9,7 @@ const list=['architecture','coffee','shop','wellness','portfolio','travel'];
 for(const [i,s] of list.entries()){
  for(const [k,size] of Object.entries({desktop:{width:1280,height:900},tablet:{width:768,height:1024},mobile:{width:390,height:844}})){
   const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);await p.locator('h1').waitFor();
-  await p.evaluate(async()=>{await Promise.all([...document.images].map(x=>{x.loading='eager';return x.decode()}));});
+  await p.evaluate(async()=>{await Promise.all([...document.images].filter(x=>x.getAttribute("src")).map(x=>{x.loading="eager";return x.decode().catch(()=>{throw Error("Cannot decode "+x.src)})}));});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,s+' '+k+' overflow');
   if(k==='desktop'||k==='mobile')await p.screenshot({path:dest+'/'+s+'-'+k+'.png',fullPage:true});
   if(k==='mobile'){await p.getByRole('button',{name:'展開選單'}).click();assert.equal(await p.locator('nav').isVisible(),true);await p.getByRole('button',{name:'展開選單'}).click();}
