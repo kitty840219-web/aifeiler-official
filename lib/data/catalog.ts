@@ -17,7 +17,7 @@ export const CATALOG: CatalogItem[] = [
     "/images/catalog/web-design/05.webp",
     "/images/catalog/web-design/06.webp"
   ],
-  "description": "品牌形象官網、一頁式活動網站、個人作品集、商品型錄／展示、線上預約與互動網站規劃，提供 RWD 響應式網頁設計。以上圖片皆為網站設計示意，非特定客戶成品。",
+  "description": "品牌形象官網、一頁式活動網站、個人作品集、商品型錄／展示、線上預約與互動網站規劃，提供 RWD 響應式網頁設計。",
   "intro": "每個品牌、創作者或服務都有不同需求。請先透過蝦皮聊聊確認用途、功能、預算與交期，再依確認報價下單。所有方案標價均為起跳價格。",
   "priceOptions": [
     {
