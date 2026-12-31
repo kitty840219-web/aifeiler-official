@@ -19,8 +19,8 @@ html,body{width:100%;overflow-x:clip}.stage{container-type:inline-size;width:min
 .snow i{position:absolute;top:-8%;left:var(--sx);width:var(--size);height:var(--size);background:#fff9e8;border-radius:50%;box-shadow:0 0 3px #fff8;animation:snowfall var(--time) linear infinite;animation-delay:var(--sd);opacity:var(--o)}
 .stage[data-state=dawn] .snow,.stage[data-state=crystal] .snow,.stage[data-state=gift] .snow{opacity:.20}
 @keyframes snowfall{0%{transform:translate(0,-5vh)}100%{transform:translate(var(--drift),108vh)}}
-/* Keep Taipei 101 unobstructed: the moon is in the upper-right sky, CTA in the left sky. */
-.scene[data-id=intro] .crystal-btn{top:19%;bottom:auto;left:auto;right:3%;transform:none;width:clamp(58px,19cqw,88px)}
+/* Keep Taipei 101 unobstructed: the moon sits above the CTA in the left sky. */
+.scene[data-id=intro] .crystal-btn{top:auto;bottom:64.2%;left:7%;right:auto;transform:none;width:clamp(50px,16.5cqw,82px)}
 .scene[data-id=intro] .card-cta{top:37%;bottom:auto;left:4%;transform:none;width:34%;min-width:0;max-width:176px;white-space:normal;font-size:clamp(12px,3.5cqw,15px);line-height:1.45;padding:10px 8px}
 .scene[data-id=intro] .card-cta:active{transform:translateY(3px)}
 .scene[data-id=fire]{padding-top:clamp(19px,4svh,38px)}
@@ -28,7 +28,8 @@ html,body{width:100%;overflow-x:clip}.stage{container-type:inline-size;width:min
 .scene[data-id=fire] .celebrate{font-size:clamp(47px,14cqw,69px)!important;margin-top:0!important;line-height:1.05}
 .scene[data-id=fire] .cheertext{font-size:clamp(25px,7.2cqw,36px)!important;line-height:1.18}
 .scene[data-id=fire] p{margin-top:3px;font-size:clamp(12px,3.2cqw,16px);line-height:1.4}
-.scene[data-id=count] .countlabel{top:24%}
+.scene[data-id=count] .count{top:4%;font-size:clamp(88px,min(33cqw,18svh),155px)}
+.scene[data-id=count] .countlabel{top:24.5%}
 .scene[data-id=gift]{padding-top:clamp(25px,4svh,38px)}
 .scene[data-id=gift] .label{padding:3px;margin-bottom:4px;font-size:10px}
 .scene[data-id=gift] .warm{margin-top:7px;line-height:1.55;padding:7px 12px;font-size:clamp(12px,3.55cqw,16px)}
