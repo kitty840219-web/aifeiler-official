@@ -24,7 +24,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/website-collaboration/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href'),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
  await p.getByRole('heading',{name:'示範網站',exact:true}).waitFor();
  assert.equal(await p.locator('[data-demo-card]').count(),6);
@@ -45,7 +45,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
  const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/';
- await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href'),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
  const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').first().getAttribute('data-article-id'),'service-custom-web-design-20261231');
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));
