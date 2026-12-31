@@ -16,6 +16,83 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "service-custom-record-card-20261231",
+  "title": "艾飛樂 Aifeiler｜客製化顧客資料卡設計",
+  "date": "2026-12-31",
+  "tag": "服務資訊",
+  "image": "/images/catalog/custom-record-card/01.webp",
+  "heroImage": "/images/catalog/custom-record-card/01.webp",
+  "excerpt": "讓每一次服務，都留下有質感的專業紀錄。客製化顧客資料卡，設計費 NT$500 起跳。",
+  "body": [
+    "讓每一次服務，都留下有質感的專業紀錄。",
+    "打造專屬顧客資料卡，讓顧客基本資料、服務確認及客製化紀錄更有條理，也能呈現店家的品牌質感。",
+    "✦ 半永久紋繡顧客資料卡\n✦ 除毛顧客資料卡\n✦ 美業通用施作紀錄表\n✦ 客製化品牌顧客資料卡",
+    "・A4 正反面客製設計\n・可加入店名、Logo、QR Code\n・可調整配色、版型、文字及表格欄位\n・提供高解析度完稿，印刷紙材與數量可另行討論",
+    "設計費 NT$500 起跳，實體印刷依紙材與數量另行報價。以上設計商品不含印刷費。",
+    "歡迎洽詢官方 LINE：@153yhemn"
+  ],
+  "galleryImages": [
+    {
+      "src": "/images/catalog/custom-record-card/02.webp",
+      "alt": "大理石半永久紋繡顧客資料卡",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/custom-record-card/03.webp",
+      "alt": "霧藍除毛顧客資料卡",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/custom-record-card/04.webp",
+      "alt": "美業通用藕粉施作表格",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/custom-record-card/05.webp",
+      "alt": "鼠尾草綠客製化資料卡",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/custom-record-card/06.webp",
+      "alt": "紙材與印刷選擇",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/custom-record-card/07.webp",
+      "alt": "A4 資料卡手持合成示意",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/custom-record-card/08.webp",
+      "alt": "客製化服務先聊聊討論",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/custom-record-card/09.webp",
+      "alt": "客製化資料卡注意事項",
+      "aspect": "square"
+    }
+  ],
+  "primaryLink": {
+    "href": "https://lin.ee/uOHsP7k",
+    "label": "官方 LINE 諮詢與報價 →"
+  },
+  "links": [
+    {
+      "href": "https://lin.ee/uOHsP7k",
+      "label": "官方 LINE 諮詢與報價（@153yhemn） →"
+    },
+    {
+      "href": "https://www.aifeiler-design.com/works/catalog/custom-record-card/",
+      "label": "查看客製化資料卡商品及方案 →"
+    },
+    {
+      "href": "https://s.shopee.tw/5qAwM2flmV",
+      "label": "前往蝦皮商品頁 →"
+    }
+  ]
+},
+{
   "id": "service-line-official-account-design-20261231",
   "title": "艾飛樂 Aifeiler｜LINE 官方帳號客製化設計",
   "date": "2026-12-31",
@@ -86,6 +163,10 @@ export const ARTICLES: Article[] = [
     {
       "href": "https://www.aifeiler-design.com/works/catalog/line-official-account-design/",
       "label": "查看 LINE 官方帳號設計商品與方案 →"
+    },
+    {
+      "href": "https://s.shopee.tw/1qenaiTW3l",
+      "label": "前往蝦皮商品頁 →"
     }
   ]
 },

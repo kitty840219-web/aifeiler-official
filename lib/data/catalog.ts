@@ -58,12 +58,12 @@ export const CATALOG: CatalogItem[] = [
 },
 {
   "id": "line-official-account-design",
-  "name": "LINE 官方帳號設計｜艾飛樂 Aifeiler",
+  "name": "圖文選單設計｜官方帳號選單按鈕｜客製化商家預約選單｜官方設計｜艾飛樂 Aifeiler",
   "category": "客製設計服務",
   "series": "LINE 官方帳號設計",
   "image": "/images/catalog/line-official-account/01.webp",
   "price": "NT$1,000 起跳",
-  "shopeeUrl": null,
+  "shopeeUrl": "https://s.shopee.tw/1qenaiTW3l",
   "digitalService": true,
   "gallery": [
     "/images/catalog/line-official-account/01.webp",
@@ -114,6 +114,59 @@ export const CATALOG: CatalogItem[] = [
     "服務流程：官方 LINE 諮詢需求 → 確認規格、報價與交期 → 設計與校稿 → 完稿交付。",
     "本商品為客製設計服務，採數位交付，無實體寄送。所有價格均為起跳價格。"
   ]
+},
+{
+  "id": "custom-record-card",
+  "name": "客製化顧客資料卡｜艾飛樂 Aifeiler",
+  "category": "客製設計服務",
+  "series": "客製化顧客資料卡",
+  "image": "/images/catalog/custom-record-card/01.webp",
+  "price": "NT$500 起跳",
+  "shopeeUrl": "https://s.shopee.tw/5qAwM2flmV",
+  "digitalService": true,
+  "gallery": [
+    "/images/catalog/custom-record-card/01.webp",
+    "/images/catalog/custom-record-card/02.webp",
+    "/images/catalog/custom-record-card/03.webp",
+    "/images/catalog/custom-record-card/04.webp",
+    "/images/catalog/custom-record-card/05.webp",
+    "/images/catalog/custom-record-card/06.webp",
+    "/images/catalog/custom-record-card/07.webp",
+    "/images/catalog/custom-record-card/08.webp",
+    "/images/catalog/custom-record-card/09.webp"
+  ],
+  "description": "打造專屬顧客資料卡，讓顧客基本資料、服務確認及客製化紀錄更有條理，也能呈現店家的品牌質感。",
+  "intro": "適用半永久紋繡、除毛、施作紀錄與客製化品牌資料卡。請先透過官方 LINE 確認需求、報價及交期；設計費與印刷費分開，以上設計商品不含印刷費。",
+  "priceOptions": [
+    {
+      "label": "通用施作表格",
+      "price": "NT$500 起跳"
+    },
+    {
+      "label": "既有款式文字／配色客製",
+      "price": "NT$800 起跳"
+    },
+    {
+      "label": "標準 A4 雙面客製設計",
+      "price": "NT$1,200 起跳"
+    },
+    {
+      "label": "全新品牌專屬版型",
+      "price": "NT$1,800 起跳"
+    },
+    {
+      "label": "客製化印刷／設計",
+      "price": "NT$2,000 起跳"
+    }
+  ],
+  "features": [
+    "A4 正反面客製設計",
+    "可加入店名、Logo、QR Code",
+    "可調整配色、版型、文字及表格欄位",
+    "提供高解析度完稿，印刷紙材與數量可另行討論",
+    "下單前請先確認需求與報價，以上設計商品不含印刷費。"
+  ],
+  "size": "A4（210 × 297 mm）正反面"
 },
   {
     "id": "notebook",
