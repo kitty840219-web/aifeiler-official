@@ -69,6 +69,7 @@ export default function RootLayout({
             knowsAbout: ["插畫設計", "LINE 貼圖設計", "社群視覺", "客製周邊", "品牌合作"],
           })}
         </Script>
+        <Script id="aifeiler-anonymous-analytics" src={asset("/analytics.js")} strategy="afterInteractive" />
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
