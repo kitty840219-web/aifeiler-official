@@ -10,10 +10,78 @@ export type Article = {
   youtubeId?: string;
   galleryImages?: Array<{ src: string; alt: string; aspect?: "portrait" | "landscape" | "square" }>;
   link?: { href: string; label: string };
+  primaryLink?: { href: string; label: string };
   links?: Array<{ href: string; label: string }>;
 };
 
 export const ARTICLES: Article[] = [
+{
+  "id": "service-custom-web-design-20261231",
+  "title": "艾飛樂 Aifeiler｜客製化網頁設計服務",
+  "date": "2026-12-31",
+  "tag": "服務資訊",
+  "image": "/images/catalog/web-design/01.webp",
+  "heroImage": "/images/catalog/web-design/01.webp",
+  "excerpt": "想擁有一個專屬於自己品牌的網站嗎？艾飛樂網頁設計服務 NT$6,500 起跳，歡迎諮詢與報價。",
+  "body": [
+    "想擁有一個專屬於自己品牌的網站嗎？",
+    "從品牌形象、視覺設計到網站建置，艾飛樂依照您的需求打造兼具美感與實用性的專屬網站，讓更多人看見您的品牌與作品。",
+    "網頁設計服務 NT$6,500 起跳。",
+    "服務項目：\n一頁式活動網站、品牌形象官網、個人作品集網站、商品型錄網站、內容管理後台網站、線上預約與客製化互動網站。",
+    "採用 RWD 響應式網頁設計，手機、平板與電腦都能舒適瀏覽。",
+    "每個品牌都有自己的故事，讓我們一起把您的想法，變成真正可以使用的網站。",
+    "官方 LINE 諮詢與報價：@153yhemn"
+  ],
+  "galleryImages": [
+    {
+      "src": "/images/catalog/web-design/02.webp",
+      "alt": "艾飛樂品牌形象網站服務原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/web-design/03.webp",
+      "alt": "艾飛樂商品型錄網站服務原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/web-design/04.webp",
+      "alt": "艾飛樂預約服務網站服務原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/web-design/05.webp",
+      "alt": "艾飛樂個人作品集網站服務原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/web-design/06.webp",
+      "alt": "艾飛樂互動式網站設計服務原創商品圖",
+      "aspect": "square"
+    }
+  ],
+  "primaryLink": {
+    "href": "https://lin.ee/uOHsP7k",
+    "label": "官方 LINE 諮詢與報價 →"
+  },
+  "links": [
+    {
+      "href": "https://lin.ee/uOHsP7k",
+      "label": "官方 LINE 諮詢與報價（@153yhemn） →"
+    },
+    {
+      "href": "https://www.aifeiler-design.com/works/catalog/custom-web-design/",
+      "label": "查看商品資訊與方案 →"
+    },
+    {
+      "href": "https://s.shopee.tw/5VY5ivbMpd",
+      "label": "蝦皮商品｜聊聊洽詢 →"
+    },
+    {
+      "href": "https://www.aifeiler-design.com/website-collaboration/",
+      "label": "觀看網站作品與六款示範 →"
+    }
+  ]
+},
 {
   "id": "quote-sorrow-seed",
   "title": "將昨日的悲傷縫進口袋",
