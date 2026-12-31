@@ -62,7 +62,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const url='http://127.0.0.1:'+http.address().port+'/works/';
  await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
- const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').nth(1).getAttribute('data-article-id'),'service-custom-web-design-20261231');
+ const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').nth(3).getAttribute('data-article-id'),'service-custom-web-design-20261231');
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));
  await p.screenshot({path:dest+'/article-list-'+size+'.png'});
  await card.click();const dialog=p.getByRole('dialog');await dialog.waitFor();assert.match(p.url(),/article=service-custom-web-design-20261231/);
@@ -83,12 +83,12 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  assert.match(await cards.nth(1).textContent(),/NT\$1,000 起跳/);assert.match(await cards.nth(0).textContent(),/NT\$6,500 起跳/);
  for(let i=0;i<2;i++)await cards.nth(i).locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});
  await cards.nth(1).evaluate(x=>x.scrollIntoView({block:'center'}));await p.screenshot({path:dest+'/line-catalog-'+size+'.png'});
- await cards.nth(1).click();await p.waitForURL('**/works/catalog/line-official-account-design/');await p.getByRole('heading',{name:/LINE 官方帳號設計｜艾飛樂 Aifeiler/}).waitFor();
+ await cards.nth(1).click();await p.waitForURL('**/works/catalog/line-official-account-design/');await p.getByRole('heading',{name:/圖文選單設計｜官方帳號選單按鈕/}).waitFor();
  const heading=p.getByRole('heading',{name:'LINE 官方帳號設計方案｜起跳價格'});await heading.waitFor();
  const price=heading.locator('..').locator('dl > div');assert.equal(await price.count(),7);
  const expected=[['圖文選單 1～3 格','NT$1,200 起跳'],['圖文選單 4～6 格','NT$1,800 起跳'],['自動回覆＋關鍵字回覆設定','NT$1,500 起跳'],['官方帳號基礎建置','NT$2,500 起跳'],['圖文選單＋按鈕連結設定','NT$2,990 起跳'],['官方帳號整合設計方案','NT$4,800 起跳'],['客製化服務','NT$1,000 起跳']];
  assert.deepEqual(await price.evaluateAll(rows=>rows.map(x=>[x.querySelector('dt').textContent,x.querySelector('dd').textContent])),expected);
- const line=p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'});assert.equal(await line.getAttribute('href'),'https://lin.ee/uOHsP7k');assert.equal(await p.getByRole('link',{name:'前往蝦皮'}).count(),0);assert.equal(await p.getByRole('button',{name:/前往蝦皮/}).count(),0);
+ const line=p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'});assert.equal(await line.getAttribute('href'),'https://lin.ee/uOHsP7k');assert.ok(await p.locator('a[href="https://s.shopee.tw/1qenaiTW3l"]').count());assert.equal(await p.getByRole('button',{name:/前往蝦皮/}).count(),0);
  assert.equal(await p.getByRole('tabpanel').locator('img').count(),9);for(const img of await p.getByRole('tabpanel').locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/line-detail-'+size+'.png'});
  await heading.evaluate(x=>x.scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-100));await p.screenshot({path:dest+'/line-prices-'+size+'.png'});
@@ -99,12 +99,12 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
  const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});const url='http://127.0.0.1:'+http.address().port+'/works/';
  await p.goto(url+'?category='+encodeURIComponent('服務資訊'),{waitUntil:'networkidle'});
- const card=p.locator('[data-article-id="service-line-official-account-design-20261231"]');await card.waitFor();assert.deepEqual(await p.locator('.article-case-card').evaluateAll(x=>x.slice(0,2).map(a=>a.dataset.articleId)),['service-line-official-account-design-20261231','service-custom-web-design-20261231']);
+ const card=p.locator('[data-article-id="service-line-official-account-design-20261231"]');await card.waitFor();assert.deepEqual(await p.locator('.article-case-card').evaluateAll(x=>x.slice(0,4).map(a=>a.dataset.articleId)),['service-social-content-design-20261231','service-custom-record-card-20261231','service-line-official-account-design-20261231','service-custom-web-design-20261231']);
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));await p.screenshot({path:dest+'/line-article-list-'+size+'.png'});
  await card.click();const dialog=p.getByRole('dialog');await dialog.waitFor();assert.match(p.url(),/article=service-line-official-account-design-20261231/);
  assert.equal(await dialog.locator('img').count(),9);for(const img of await dialog.locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  assert.match(await dialog.textContent(),/你的官方 LINE，不只是一個聊天視窗/);assert.match(await dialog.textContent(),/NT\$1,000 起跳/);assert.match(await dialog.textContent(),/@153yhemn/);
- assert.equal(await dialog.locator('a[href="https://lin.ee/uOHsP7k"]').count(),2);assert.equal(await dialog.locator('a[href="https://www.aifeiler-design.com/works/catalog/line-official-account-design/"]').count(),1);assert.equal(await dialog.locator('a[href*="shopee"]').count(),0);
+ assert.equal(await dialog.locator('a[href="https://lin.ee/uOHsP7k"]').count(),2);assert.equal(await dialog.locator('a[href="https://www.aifeiler-design.com/works/catalog/line-official-account-design/"]').count(),1);assert.equal(await dialog.locator('a[href="https://s.shopee.tw/1qenaiTW3l"]').count(),1);
  await p.screenshot({path:dest+'/line-article-detail-'+size+'.png'});await dialog.evaluate(x=>x.scrollTop=x.scrollHeight);await p.screenshot({path:dest+'/line-article-cta-'+size+'.png'});
  await p.getByRole('button',{name:'關閉文章'}).click();await p.goto(url+'?category='+encodeURIComponent('服務資訊')+'&article=service-line-official-account-design-20261231',{waitUntil:'networkidle'});await p.getByRole('dialog').waitFor();await p.getByRole('button',{name:'關閉文章'}).click();assert.equal(await dialog.count(),0);
  await p.close();console.log('LINE service article',size,'PASS');
