@@ -175,7 +175,7 @@ export const CATALOG: CatalogItem[] = [
   "series": "社群圖文設計",
   "image": "/images/catalog/social-design/01.webp",
   "price": "NT$700 起跳",
-  "shopeeUrl": null,
+  "shopeeUrl": "https://s.shopee.tw/50bpQQpxno",
   "digitalService": true,
   "gallery": [
     "/images/catalog/social-design/01.webp",

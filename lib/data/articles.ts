@@ -86,6 +86,10 @@ export const ARTICLES: Article[] = [
     {
       "href": "https://www.aifeiler-design.com/works/catalog/social-content-design/",
       "label": "查看社群設計商品及方案 →"
+    },
+    {
+      "href": "https://s.shopee.tw/50bpQQpxno",
+      "label": "前往蝦皮商品頁 →"
     }
   ]
 },
