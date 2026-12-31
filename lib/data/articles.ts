@@ -16,6 +16,80 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
 {
+  "id": "service-line-official-account-design-20261231",
+  "title": "艾飛樂 Aifeiler｜LINE 官方帳號客製化設計",
+  "date": "2026-12-31",
+  "tag": "服務資訊",
+  "image": "/images/catalog/line-official-account/01.webp",
+  "heroImage": "/images/catalog/line-official-account/01.webp",
+  "excerpt": "你的官方 LINE，不只是一個聊天視窗，更是顧客認識品牌的第一個入口。客製化服務 NT$1,000 起跳。",
+  "body": [
+    "你的官方 LINE，不只是一個聊天視窗，更是顧客認識品牌的第一個入口。",
+    "讓預約、商品、服務與聯絡資訊一鍵就能找到。艾飛樂依照不同品牌的需求，為你打造具有質感、清楚好操作的專屬 LINE 圖文選單。",
+    "✦ 客製化圖文選單設計\n✦ 商家預約、商品購物選單\n✦ 官方帳號基礎建置\n✦ 按鈕連結、歡迎訊息設定\n✦ 自動回覆與關鍵字回覆設定",
+    "適合美容美業、餐飲店家、電商品牌、個人工作室及各類商家。",
+    "💰 客製化服務 NT$1,000 起跳\n依實際設計需求及功能另行報價。",
+    "想讓你的官方 LINE 更有品牌特色嗎？歡迎透過官方 LINE 諮詢，我們一起打造適合你的品牌選單！",
+    "官方 LINE @153yhemn"
+  ],
+  "galleryImages": [
+    {
+      "src": "/images/catalog/line-official-account/02.webp",
+      "alt": "LINE 美業預約 原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/line-official-account/03.webp",
+      "alt": "LINE 餐飲訂位 原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/line-official-account/04.webp",
+      "alt": "LINE 商品購物 原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/line-official-account/05.webp",
+      "alt": "LINE 品牌服務 原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/line-official-account/06.webp",
+      "alt": "LINE 選單版型 原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/line-official-account/07.webp",
+      "alt": "LINE 案例分享 原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/line-official-account/08.webp",
+      "alt": "LINE 製作方法 原創商品圖",
+      "aspect": "square"
+    },
+    {
+      "src": "/images/catalog/line-official-account/09.webp",
+      "alt": "LINE 高質感圖文選單 原創商品圖",
+      "aspect": "square"
+    }
+  ],
+  "primaryLink": {
+    "href": "https://lin.ee/uOHsP7k",
+    "label": "官方 LINE 諮詢與報價 →"
+  },
+  "links": [
+    {
+      "href": "https://lin.ee/uOHsP7k",
+      "label": "官方 LINE 諮詢與報價（@153yhemn） →"
+    },
+    {
+      "href": "https://www.aifeiler-design.com/works/catalog/line-official-account-design/",
+      "label": "查看 LINE 官方帳號設計商品與方案 →"
+    }
+  ]
+},
+{
   "id": "service-custom-web-design-20261231",
   "title": "艾飛樂 Aifeiler｜客製化網頁設計服務",
   "date": "2026-12-31",

@@ -56,6 +56,65 @@ export const CATALOG: CatalogItem[] = [
     "本商品為客製網頁設計服務，無實體寄送。"
   ]
 },
+{
+  "id": "line-official-account-design",
+  "name": "LINE 官方帳號設計｜艾飛樂 Aifeiler",
+  "category": "客製設計服務",
+  "series": "LINE 官方帳號設計",
+  "image": "/images/catalog/line-official-account/01.webp",
+  "price": "NT$1,000 起跳",
+  "shopeeUrl": null,
+  "digitalService": true,
+  "gallery": [
+    "/images/catalog/line-official-account/01.webp",
+    "/images/catalog/line-official-account/02.webp",
+    "/images/catalog/line-official-account/03.webp",
+    "/images/catalog/line-official-account/04.webp",
+    "/images/catalog/line-official-account/05.webp",
+    "/images/catalog/line-official-account/06.webp",
+    "/images/catalog/line-official-account/07.webp",
+    "/images/catalog/line-official-account/08.webp",
+    "/images/catalog/line-official-account/09.webp"
+  ],
+  "description": "LINE 官方帳號圖文選單設計、帳號基礎建置、自動回覆與關鍵字回覆設定，依品牌需求提供客製化設計與整合服務。",
+  "intro": "每個品牌與服務都有不同需求。請先透過艾飛樂官方 LINE 諮詢，確認圖文選單格數、連結、自動回覆、所需功能及交期。所有方案皆為起跳價格，實際依需求報價。",
+  "priceOptions": [
+    {
+      "label": "圖文選單 1～3 格",
+      "price": "NT$1,200 起跳"
+    },
+    {
+      "label": "圖文選單 4～6 格",
+      "price": "NT$1,800 起跳"
+    },
+    {
+      "label": "自動回覆＋關鍵字回覆設定",
+      "price": "NT$1,500 起跳"
+    },
+    {
+      "label": "官方帳號基礎建置",
+      "price": "NT$2,500 起跳"
+    },
+    {
+      "label": "圖文選單＋按鈕連結設定",
+      "price": "NT$2,990 起跳"
+    },
+    {
+      "label": "官方帳號整合設計方案",
+      "price": "NT$4,800 起跳"
+    },
+    {
+      "label": "客製化服務",
+      "price": "NT$1,000 起跳"
+    }
+  ],
+  "features": [
+    "圖文選單可依品牌需求選擇 1～6 格，搭配品牌色彩、功能與按鈕連結。",
+    "可依需求規劃自動回覆、關鍵字回覆、官方帳號基礎建置及整合設計。",
+    "服務流程：官方 LINE 諮詢需求 → 確認規格、報價與交期 → 設計與校稿 → 完稿交付。",
+    "本商品為客製設計服務，採數位交付，無實體寄送。所有價格均為起跳價格。"
+  ]
+},
   {
     "id": "notebook",
     "name": "線圈筆記本（大）| 你走得慢也沒關係 X 艾飛樂202612",
