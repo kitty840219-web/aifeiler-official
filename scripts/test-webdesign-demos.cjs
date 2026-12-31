@@ -43,8 +43,14 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
  await p.getByRole('heading',{name:'示範網站',exact:true}).waitFor();
  assert.equal(await p.locator('[data-demo-card]').count(),6);
- const cardSequence=await p.locator('[data-new-year-card], [data-demo-card], [data-enterprise-case]').evaluateAll(els=>els.map(el=>el.hasAttribute('data-new-year-card')?'new-year':el.dataset.demoCard||'enterprise'));
- assert.deepEqual(cardSequence,['new-year','travel','architecture','coffee','shop','wellness','portfolio','enterprise']);
+ const cardSequence=await p.locator('[data-new-year-card], [data-forest-card], [data-demo-card], [data-enterprise-case]').evaluateAll(els=>els.map(el=>el.hasAttribute('data-new-year-card')?'new-year':el.hasAttribute('data-forest-card')?'forest':el.dataset.demoCard||'enterprise'));
+ assert.deepEqual(cardSequence,['new-year','forest','travel','architecture','coffee','shop','wellness','portfolio','enterprise']);
+ const forestCard=p.locator('[data-forest-card]');assert.equal(await forestCard.count(),1);
+ assert.match(await forestCard.innerText(),/原創互動遊戲作品/);assert.match(await forestCard.innerText(),/第 0 至 7 關測試/);
+ const forestLinks=forestCard.locator('a');assert.equal(await forestLinks.count(),2);assert.deepEqual(await forestLinks.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),Array(2).fill('https://www.aifeiler-design.com/forest-adventure/?game=1&share=2'));
+ const forestImg=forestCard.locator('img');await forestImg.evaluate(im=>im.decode());assert.match(await forestImg.getAttribute('src'),/share-banner-v2\.jpg$/);assert.equal(await forestImg.evaluate(im=>im.naturalWidth),1200);assert.equal(await forestImg.evaluate(im=>im.naturalHeight),630);
+ if(size==='mobile')await forestCard.screenshot({path:dest+'/forest-case-mobile.png'});
+ await forestCard.getByRole('link',{name:'前往作品網站'}).click({trial:true});
  const travelCard=p.locator('[data-demo-card="travel"]');
  assert.match(await travelCard.innerText(),/AIFEILER TRAVEL｜艾飛樂旅行社/);assert.match(await travelCard.innerText(),/網站參考模板作品/);
  const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-aifeiler\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);
