@@ -8,7 +8,22 @@ const list=['architecture','coffee','shop','wellness','portfolio','travel'];
 (async()=>{await fs.mkdir(dest,{recursive:true});await new Promise(r=>http.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:true});try{
 for(const [i,s] of list.entries()){
  for(const [k,size] of Object.entries({desktop:{width:1280,height:900},tablet:{width:768,height:1024},mobile:{width:390,height:844}})){
-  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);await p.locator('h1').waitFor();assert.match(await p.locator('.demo-note').textContent(),/網站參考模板作品｜示範網站/);
+  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);
+  // Travel has been redesigned as a separate original template; exercise its current controls.
+  if(s==='travel'){
+    await p.locator('.demo').waitFor();assert.match(await p.locator('.demo').innerText(),/作品網站示意圖/);
+    const skip=p.locator('#intro-skip');if(await skip.isVisible())await skip.click();
+    await p.locator('#intro').waitFor({state:'hidden'});
+    const hero=p.locator('#hero-img');await hero.evaluate(im=>im.decode());assert.ok(await hero.evaluate(im=>im.naturalWidth>0));
+    const counter=p.locator('#counter');const before=await counter.innerText();await p.locator('#next').click();assert.notEqual(await counter.innerText(),before);
+    await p.locator('[data-campaign="1"]').click();assert.equal(await p.locator('[data-campaign="1"]').getAttribute('aria-selected'),'true');
+    await p.locator('#trip-grid .trip-card').first().waitFor();
+    await p.locator('#trip-grid .trip-card [data-trip]').first().click();await p.locator('#detail').waitFor({state:'visible'});await p.locator('#detail .close').click();
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    if(k==='desktop'||k==='mobile')await p.screenshot({path:dest+'/'+s+'-'+k+'.png'});
+    await p.close();console.log(s,k,'PASS (new travel template)');continue;
+  }
+  await p.locator('h1').waitFor();assert.match(await p.locator('.demo-note').textContent(),/網站參考模板作品｜示範網站/);
   await p.evaluate(async()=>{await Promise.all([...document.images].filter(x=>x.getAttribute("src")).map(x=>{x.loading="eager";return x.decode().catch(()=>{throw Error("Cannot decode "+x.src)})}));});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,s+' '+k+' overflow');
   if(k==='desktop'||k==='mobile')await p.screenshot({path:dest+'/'+s+'-'+k+'.png',fullPage:true});
