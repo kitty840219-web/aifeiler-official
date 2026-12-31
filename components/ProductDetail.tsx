@@ -6,6 +6,26 @@ import Image from "next/image";
 import { asset } from "@/lib/basePath";
 import { CATALOG, catalogGroupKey, groupCatalog, type CatalogItem } from "@/lib/data/catalog";
 import { CatalogCard } from "@/components/ProductCatalog";
+
+const WEB_DESIGN_DEMOS: Readonly<Record<string, { slug: string; label: string }>> = {
+  "/images/catalog/web-design/01.webp": { slug: "architecture", label: "建築空間" },
+  "/images/catalog/web-design/02.webp": { slug: "coffee", label: "咖啡品牌" },
+  "/images/catalog/web-design/03.webp": { slug: "shop", label: "商品型錄" },
+  "/images/catalog/web-design/04.webp": { slug: "wellness", label: "預約服務" },
+  "/images/catalog/web-design/05.webp": { slug: "portfolio", label: "個人作品集" },
+  "/images/catalog/web-design/06.webp": { slug: "travel", label: "旅行主題" },
+};
+
+function ProductDemoLink({ demo }: { demo: { slug: string; label: string } }) {
+  return <div className="flex justify-center px-3 py-4">
+    <a href={`https://www.aifeiler-design.com/demo/web-design/${demo.slug}/`}
+       target="_blank" rel="noopener noreferrer"
+       aria-label={`商品範本連結：${demo.label}（另開視窗）`}
+       className="inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-xl border border-[#d9c6a1] bg-[#3a3564] px-4 py-3 text-center text-sm font-bold text-[#fffdf8] shadow-sm transition-colors hover:bg-[#514a78] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3a3564]">
+      <span aria-hidden="true">🔗</span> 商品範本連結 <span aria-hidden="true">↗</span>
+    </a>
+  </div>;
+}
 export default function ProductDetail({item:initialItem}:{item:CatalogItem}) {
  const variants=CATALOG.filter(i=>catalogGroupKey(i)===catalogGroupKey(initialItem));
  const [selected,setSelected]=useState(initialItem.id);
@@ -31,12 +51,13 @@ export default function ProductDetail({item:initialItem}:{item:CatalogItem}) {
  {item.priceOptions?.length ? <section className="border-b border-[#e3d7bf] bg-[#fffdf8] px-5 py-5"><h2 className="mb-3 font-serif text-xl font-bold">網頁設計方案｜起跳價格</h2><dl className="divide-y divide-[#e3d7bf] rounded-xl border border-[#e3d7bf] px-3">{item.priceOptions.map(option=><div key={option.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"><dt className="text-sm font-semibold">{option.label}</dt><dd className="text-sm font-bold text-[#a97c30]">{option.price}</dd></div>)}</dl><p className="mt-3 text-sm leading-relaxed text-[#786e91]">各方案皆為起跳價格，請先透過蝦皮聊聊確認需求、功能、交期與正式報價後再下單。</p></section> : null}
  <div role="tablist" className="sticky top-0 z-20 flex border-b border-[#e3d7bf] bg-[#fffdf8]">{(["product","delivery"] as const).map(t=><button key={t} type="button" role="tab" aria-selected={tab===t} onClick={()=>setTab(t)} className={`flex-1 border-b-[3px] py-4 text-sm font-bold ${tab===t?"border-[#3a3564]":"border-transparent text-[#786e91]"}`}>{t==="product"?"商品資訊":item.digitalService?"交付資訊":"配送資訊"}</button>)}</div>
  <div role="tabpanel" className="bg-[#fffdf8] p-5 text-sm leading-relaxed">
- {tab==="product"?<><h2 className="mb-3 font-serif text-xl font-bold">商品詳情</h2>{item.gallery?.length ? <div className="mb-6 overflow-hidden">{item.gallery.map((src,i)=><Image key={src+i} src={src.startsWith("https://") ? src : asset(src)} alt={`${item.variantName || item.name} 介紹DM ${i+1}`} width={1024} height={1024} className="block h-auto w-full" loading="lazy"/>)}</div> : null}<h2 className="mb-3 font-serif text-xl font-bold">商品介紹</h2><p className="mb-3 whitespace-pre-line text-base">{item.description || "完整商品介紹整理中。"}</p>{item.intro && <p className="mb-4 text-base leading-7">{item.intro}</p>}{item.features?.length ? <ul className="mb-4 space-y-2 text-base leading-7">{item.features.map(f=><li key={f}>★ {f}</li>)}</ul>:null}<dl className="space-y-2">{[["商品名稱",item.name],["插畫系列",item.series],["商品分類",item.category],["商品款式",variants.length>1 && !selectionMade?variants.map(v=>v.variantName).join("、"):item.variantName],["尺寸",item.size],["材質",item.material]].filter(([,v])=>v).map(([k,v])=><div className="grid grid-cols-[84px_1fr] gap-2 border-t border-[#e3d7bf] pt-2" key={k}><dt className="text-[#786e91]">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></>:<><h2 className="mb-3 font-serif text-xl font-bold">{item.digitalService?"交付資訊":"配送資訊"}</h2><p>{item.digitalService?"本服務採數位交付，無實體寄送。確認需求、報價與交期後設計製作，校稿完成後依雙方確認的內容數位交付。":"運費、配送方式、預計出貨時間、退換貨規則，請以蝦皮商品頁及結帳畫面為準。"}</p></>}
+ {tab==="product"?<><h2 className="mb-3 font-serif text-xl font-bold">商品詳情</h2>{item.gallery?.length ? <div className="mb-6 overflow-hidden">{item.gallery.map((src,i)=><div key={src+i}><Image src={src.startsWith("https://") ? src : asset(src)} alt={`${item.variantName || item.name} 介紹DM ${i+1}`} width={1024} height={1024} className="block h-auto w-full" loading="lazy"/>{item.id==="custom-web-design" && WEB_DESIGN_DEMOS[src] ? <ProductDemoLink demo={WEB_DESIGN_DEMOS[src]} /> : null}</div>)}</div> : null}<h2 className="mb-3 font-serif text-xl font-bold">商品介紹</h2><p className="mb-3 whitespace-pre-line text-base">{item.description || "完整商品介紹整理中。"}</p>{item.intro && <p className="mb-4 text-base leading-7">{item.intro}</p>}{item.features?.length ? <ul className="mb-4 space-y-2 text-base leading-7">{item.features.map(f=><li key={f}>★ {f}</li>)}</ul>:null}<dl className="space-y-2">{[["商品名稱",item.name],["插畫系列",item.series],["商品分類",item.category],["商品款式",variants.length>1 && !selectionMade?variants.map(v=>v.variantName).join("、"):item.variantName],["尺寸",item.size],["材質",item.material]].filter(([,v])=>v).map(([k,v])=><div className="grid grid-cols-[84px_1fr] gap-2 border-t border-[#e3d7bf] pt-2" key={k}><dt className="text-[#786e91]">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></>:<><h2 className="mb-3 font-serif text-xl font-bold">{item.digitalService?"交付資訊":"配送資訊"}</h2><p>{item.digitalService?"本服務採數位交付，無實體寄送。確認需求、報價與交期後設計製作，校稿完成後依雙方確認的內容數位交付。":"運費、配送方式、預計出貨時間、退換貨規則，請以蝦皮商品頁及結帳畫面為準。"}</p></>}
  </div>
  <section className="p-4"><h2 className="mb-3 font-serif text-xl font-bold">更多推薦商品</h2><div className="grid grid-cols-2 gap-3">{recommended.map(i=><CatalogCard key={i.id} item={i}/>)}</div></section>
- <div className="fixed bottom-0 left-1/2 z-[70] flex w-full max-w-[430px] -translate-x-1/2 items-center gap-3 border-t border-[#e3d7bf] bg-[#fdf9f0] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg">
+ <div className={`fixed bottom-0 left-1/2 z-[70] flex w-full max-w-[430px] -translate-x-1/2 items-center border-t border-[#e3d7bf] bg-[#fdf9f0] pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg ${item.id==="custom-web-design"?"gap-2 px-3":"gap-3 px-4"}`}>
  <button type="button" aria-label={saved?"取消收藏":"收藏商品"} aria-pressed={saved} onClick={()=>setSaved(s=>!s)} className="min-w-[48px] text-center"><span className="block text-2xl">{saved?"♥":"♡"}</span><span className="block text-[11px]">{saved?"已收藏":"收藏"}</span></button>
- {item.shopeeUrl?<a className="flex-1 rounded-xl bg-[#3a3564] py-3.5 text-center text-base font-bold text-white" href={item.shopeeUrl} target="_blank" rel="noopener noreferrer">前往蝦皮</a>:<button disabled className="flex-1 rounded-xl bg-[#3a3564] py-3 text-base font-bold text-white opacity-65">前往蝦皮<span className="block text-[11px] font-normal text-[#f3dfa7]">連結待上架</span></button>}
+ {item.shopeeUrl?<a className={`flex-1 rounded-xl bg-[#3a3564] text-center font-bold text-white ${item.id==="custom-web-design"?"flex min-h-[58px] items-center justify-center px-2 text-sm":"py-3.5 text-base"}`} href={item.shopeeUrl} target="_blank" rel="noopener noreferrer">前往蝦皮</a>:<button disabled className="flex-1 rounded-xl bg-[#3a3564] py-3 text-base font-bold text-white opacity-65">前往蝦皮<span className="block text-[11px] font-normal text-[#f3dfa7]">連結待上架</span></button>}
+ {item.id==="custom-web-design" ? <a aria-label="官方 LINE 諮詢與報價 @153yhemn" href="https://lin.ee/uOHsP7k" target="_blank" rel="noopener noreferrer" className="flex min-h-[58px] flex-[1.18] flex-col items-center justify-center rounded-xl bg-[#176e49] px-2 py-1.5 text-center text-sm font-bold leading-tight text-white transition-colors hover:bg-[#12593c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176e49]"><span>官方 LINE</span><span>諮詢與報價</span><span className="mt-0.5 text-[10px] font-medium">@153yhemn</span></a> : null}
  </div>
  </section>;
 }
