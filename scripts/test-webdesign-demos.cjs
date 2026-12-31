@@ -135,6 +135,28 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
  if(size==='mobile'){const forest=nav.locator('a[href="/forest-adventure/"]');await forest.click();await p.waitForURL(/\/forest-adventure\/?$/,{waitUntil:'domcontentloaded'});await p.locator('.forest-direct').waitFor();assert.match(p.url(),/\/forest-adventure\/?$/);await p.goto('http://127.0.0.1:'+http.address().port+'/works/?category=maintenance',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'系統維護',exact:true}).waitFor();assert.deepEqual(await p.locator('nav[aria-label="浮動快捷連結"] a').evaluateAll(a=>a.map(x=>x.title)),['官方 LINE','Facebook','Instagram','Dcard']);}
  await p.close();console.log('forest nav',size,'PASS');
 }
+// Owner-approved relocation: web-design detail heading and portfolio action share a row.
+for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile:{width:390,height:844},desktop:{width:1280,height:900}})){
+ const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
+ const base='http://127.0.0.1:'+http.address().port;
+ const response=await p.goto(base+'/works/catalog/custom-web-design/',{waitUntil:'networkidle'});assert.equal(response.status(),200);
+ const panel=p.getByRole('tabpanel'),row=panel.locator('[data-product-detail-heading]');
+ const link=panel.getByRole('link',{name:'更多網站作品連結🔗',exact:true});
+ await row.waitFor();assert.equal(await link.count(),1);assert.equal(await row.locator('a').count(),1);
+ assert.equal(await link.getAttribute('href'),'https://www.aifeiler-design.com/website-collaboration/');
+ assert.equal(await link.getAttribute('target'),'_blank');
+ const boxes=await row.evaluate(x=>{const h=x.querySelector('h2'),a=x.querySelector('a'),r=x.getBoundingClientRect(),hr=h.getBoundingClientRect(),ar=a.getBoundingClientRect();return {row:r.toJSON(),heading:hr.toJSON(),link:ar.toJSON(),wrap:getComputedStyle(a).whiteSpace,linkScroll:a.scrollWidth,linkWidth:a.clientWidth,docWidth:document.documentElement.scrollWidth,viewport:innerWidth}});
+ assert.ok(boxes.link.x>=boxes.heading.right-1&&boxes.link.right<=boxes.row.right+1,size+' overlapping or clipped CTA');
+ assert.ok(Math.abs((boxes.heading.y+boxes.heading.height/2)-(boxes.link.y+boxes.link.height/2))<=2,size+' heading/action not same row');
+ assert.equal(boxes.wrap,'nowrap');assert.ok(boxes.linkScroll<=boxes.linkWidth+1);assert.ok(boxes.link.height>=44);assert.ok(boxes.docWidth<=boxes.viewport+1);
+ assert.equal(await panel.locator('img').count(),6);assert.equal(await panel.getByRole('link',{name:/商品範本連結/}).count(),6);
+ await panel.locator('img').first().evaluate(im=>{im.loading='eager';return im.decode()});await row.evaluate(x=>x.scrollIntoView({block:'center'}));
+ await p.screenshot({path:dest+'/webdesign-detail-link-'+size+'.png'});await link.click({trial:true});
+ await p.getByRole('tab',{name:'交付資訊'}).click();assert.equal(await link.count(),0);
+ await p.getByRole('tab',{name:'商品資訊'}).click();assert.equal(await link.count(),1);
+ await p.goto(base+'/works/catalog/line-official-account-design/',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'商品詳情',exact:true}).waitFor();assert.equal(await p.getByRole('link',{name:'更多網站作品連結🔗',exact:true}).count(),0);
+ await p.close();console.log('Web design details heading portfolio link',size,'PASS');
+}
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));
 const productStart=recent.products['line-official-account-design'];
