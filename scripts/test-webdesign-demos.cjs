@@ -42,4 +42,21 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  }
  await p.close();console.log('collaboration',size,'PASS');
 }
+for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
+ const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
+ const url='http://127.0.0.1:'+http.address().port+'/works/';
+ await p.goto(url,{waitUntil:'networkidle'});
+ const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
+ const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').first().getAttribute('data-article-id'),'service-custom-web-design-20261231');
+ await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));
+ await p.screenshot({path:dest+'/article-list-'+size+'.png'});
+ await card.click();const dialog=p.getByRole('dialog');await dialog.waitFor();assert.match(p.url(),/article=service-custom-web-design-20261231/);
+ assert.equal(await dialog.locator('img').count(),6);for(const img of await dialog.locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
+ assert.match(await dialog.textContent(),/NT\$6,500 起跳/);assert.match(await dialog.textContent(),/RWD 響應式網頁設計/);assert.match(await dialog.textContent(),/@153yhemn/);
+ for(const href of ['https://lin.ee/uOHsP7k','https://www.aifeiler-design.com/works/catalog/custom-web-design/','https://s.shopee.tw/5VY5ivbMpd','https://www.aifeiler-design.com/website-collaboration/'])assert.ok(await dialog.locator('a[href="'+href+'"]').count());
+ await p.screenshot({path:dest+'/article-detail-'+size+'.png'});await dialog.evaluate(x=>x.scrollTop=x.scrollHeight);await p.screenshot({path:dest+'/article-cta-'+size+'.png'});
+ await p.getByRole('button',{name:'關閉文章'}).click();assert.equal(await dialog.count(),0);assert.ok(!p.url().includes('article='));
+ await p.goto(url+'?category='+encodeURIComponent('服務資訊')+'&article=service-custom-web-design-20261231',{waitUntil:'networkidle'});await p.getByRole('dialog').waitFor();await p.getByRole('button',{name:'關閉文章'}).click();assert.equal(await dialog.count(),0);
+ await p.close();console.log('service article',size,'PASS');
+}
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});

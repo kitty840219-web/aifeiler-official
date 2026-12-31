@@ -12,8 +12,20 @@ import { asset } from "@/lib/basePath";
 import { ARTICLE_THUMBNAILS } from "@/lib/data/imageThumbnails";
 
 export default function ArticleList({ articles }: { articles: Article[] }) {
-  const [selected, setSelected] = useState<Article | null>(null);
   const searchParams = useSearchParams();
+  const [selected, setSelected] = useState<Article | null>(() => articles.find(article => article.id === searchParams.get("article")) ?? null);
+  function openArticle(article: Article) {
+    setSelected(article);
+    const url = new URL(window.location.href);
+    url.searchParams.set("article", article.id);
+    window.history.replaceState(null, "", url);
+  }
+  function closeArticle() {
+    setSelected(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("article");
+    window.history.replaceState(null, "", url);
+  }
   const preferredCategories = ["最新活動", "最新語錄", "最新短片", "最新MV", "工具小幫手", "服務資訊", "系統維護"];
   const updates = categoryUpdates(articles);
   const articleTags = Array.from(new Set(articles.map((article) => article.tag)));
@@ -71,7 +83,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
           <button
             key={a.id}
             type="button"
-            onClick={() => setSelected(a)}
+            onClick={() => openArticle(a)}
             className="maintenance-title-row block w-full px-2 py-4 text-center text-[#2b2a5c] transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514368] sm:px-4"
             style={{ gridColumn: "1 / -1" }}
           >
@@ -81,7 +93,8 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
           <button
             key={a.id}
             type="button"
-            onClick={() => setSelected(a)}
+            onClick={() => openArticle(a)}
+            data-article-id={a.id}
             className="article-case-card group self-start bg-white text-center transition hover:-translate-y-1"
           >
             <div className="article-case-image relative overflow-hidden bg-paper">
@@ -131,18 +144,18 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
       {selected && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 pt-8"
-          onClick={() => setSelected(null)}
+          onClick={closeArticle}
         >
           <div className="relative h-full max-h-[85svh] w-full max-w-[430px]" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              onClick={() => setSelected(null)}
+              onClick={closeArticle}
               aria-label="關閉文章"
               className="absolute -right-2 -top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-gold text-xl font-bold text-night-dark shadow-soft transition hover:bg-gold-light"
             >
               ✕
             </button>
-            <div className="flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] border border-gold/30 bg-white p-6 text-[#2b2a5c] shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div role="dialog" aria-modal="true" aria-labelledby="article-dialog-title" data-article-dialog={selected.id} className="flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] border border-gold/30 bg-white p-6 text-[#2b2a5c] shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <div className="article-dialog-meta mb-2 flex shrink-0 flex-col items-center gap-1.5">
                 <NewBadge time={articleTime(selected)} />
                 <TagChip tone="gold">{selected.tag}</TagChip>
@@ -150,7 +163,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
                   {selected.date}
                 </time>
               </div>
-              <h2 className="article-dialog-title font-serif font-bold text-[#2b2a5c]">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
+              <h2 id="article-dialog-title" className="article-dialog-title font-serif font-bold text-[#2b2a5c]">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
               {selected.youtubeId && (
                 <div className="relative mx-auto mt-4 aspect-[9/16] w-full max-w-[320px] shrink-0 overflow-hidden rounded-2xl bg-black">
                   <iframe
@@ -167,6 +180,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
                   <Image src={asset(selected.heroImage)} alt={`${selected.title}主題插畫`} fill className="object-contain" sizes="398px" />
                 </div>
               )}
+              {selected.primaryLink && <Link href={selected.primaryLink.href} className="mt-4 block shrink-0 rounded-full bg-gold px-4 py-3 text-center text-sm font-semibold text-night-dark transition hover:bg-gold-light">{selected.primaryLink.label}</Link>}
               {selected.galleryImages?.map((image) => (
                 <div
                   key={image.src}
