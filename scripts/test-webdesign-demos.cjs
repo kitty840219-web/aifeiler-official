@@ -107,7 +107,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/line-detail-'+size+'.png'});
  await heading.evaluate(x=>x.scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-100));await p.screenshot({path:dest+'/line-prices-'+size+'.png'});
  const slider=p.getByRole('button',{name:'第 9 張商品DM'});await slider.evaluate(x=>x.scrollIntoView({block:'center'}));await slider.click();const picture=p.getByAltText(/商品圖 9$/);await picture.waitFor();await picture.evaluate(async x=>await x.decode());
- await p.getByRole('link',{name:'‹ 商品型錄'}).evaluate(x=>x.scrollIntoView({block:'center'}));await p.getByRole('link',{name:'‹ 商品型錄'}).click();await p.waitForURL('**/works/catalog/');await group.waitFor();assert.match(await cards.nth(1).getAttribute('href'),/\/line-official-account-design\/$/);
+ await p.getByRole('link',{name:'‹ 商品型錄'}).evaluate(x=>x.scrollIntoView({block:'center'}));await p.getByRole('link',{name:'‹ 商品型錄'}).click();await p.waitForURL(/\/works\/catalog\/?$/);await group.waitFor();assert.match(await cards.nth(1).getAttribute('href'),/\/line-official-account-design\/$/);
  await p.close();console.log('LINE catalog',size,'PASS');
 }
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
@@ -157,7 +157,7 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile
  assert.equal(boxes.wrap,'nowrap');assert.ok(boxes.linkScroll<=boxes.linkWidth+1);assert.ok(boxes.link.height>=44);assert.ok(boxes.docWidth<=boxes.viewport+1);
  assert.equal(await panel.locator('img').count(),6);assert.equal(await panel.getByRole('link',{name:/商品範本連結/}).count(),6);
  await panel.locator('img').first().evaluate(im=>{im.loading='eager';return im.decode()});await row.evaluate(x=>x.scrollIntoView({block:'center'}));
- await p.screenshot({path:dest+'/webdesign-detail-link-'+size+'.png'});await link.click({trial:true});
+ await link.click({trial:true});await row.screenshot({path:dest+'/webdesign-detail-link-'+size+'.png'});
  await p.getByRole('tab',{name:'交付資訊'}).click();assert.equal(await link.count(),0);
  await p.getByRole('tab',{name:'商品資訊'}).click();assert.equal(await link.count(),1);
  await p.goto(base+'/works/catalog/line-official-account-design/',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'商品詳情',exact:true}).waitFor();assert.equal(await p.getByRole('link',{name:'更多網站作品連結🔗',exact:true}).count(),0);
