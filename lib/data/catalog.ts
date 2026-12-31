@@ -1,5 +1,61 @@
-export interface CatalogItem { id: string; name: string; category: string; series: string; image: string; price: string | null; shopeeUrl: string | null; description?: string; variantName?: string; variantPrice?: string; groupCover?: string; gallery?: string[]; intro?: string; features?: string[]; size?: string; material?: string; }
+export interface CatalogItem { id: string; name: string; category: string; series: string; image: string; price: string | null; shopeeUrl: string | null; description?: string; variantName?: string; variantPrice?: string; groupCover?: string; gallery?: string[]; intro?: string; features?: string[]; size?: string; material?: string; digitalService?: boolean; priceOptions?: { label: string; price: string }[]; }
 export const CATALOG: CatalogItem[] = [
+{
+  "id": "custom-web-design",
+  "name": "客製化網頁設計｜艾飛樂 Aifeiler",
+  "category": "客製設計服務",
+  "series": "客製化網頁設計",
+  "image": "/images/catalog/web-design/01.webp",
+  "price": "NT$6,500 起跳",
+  "shopeeUrl": "https://s.shopee.tw/5VY5ivbMpd",
+  "digitalService": true,
+  "gallery": [
+    "/images/catalog/web-design/01.webp",
+    "/images/catalog/web-design/02.webp",
+    "/images/catalog/web-design/03.webp",
+    "/images/catalog/web-design/04.webp",
+    "/images/catalog/web-design/05.webp",
+    "/images/catalog/web-design/06.webp"
+  ],
+  "description": "品牌形象官網、一頁式活動網站、個人作品集、商品型錄／展示、線上預約與互動網站規劃，提供 RWD 響應式網頁設計。以上圖片皆為網站設計示意，非特定客戶成品。",
+  "intro": "每個品牌、創作者或服務都有不同需求。請先透過蝦皮聊聊確認用途、功能、預算與交期，再依確認報價下單。所有方案標價均為起跳價格。",
+  "priceOptions": [
+    {
+      "label": "一頁式網站",
+      "price": "NT$6,500 起跳"
+    },
+    {
+      "label": "品牌形象官網",
+      "price": "NT$12,000 起跳"
+    },
+    {
+      "label": "作品集網站",
+      "price": "NT$15,000 起跳"
+    },
+    {
+      "label": "商品型錄網站",
+      "price": "NT$20,000 起跳"
+    },
+    {
+      "label": "內容管理後台網站",
+      "price": "NT$25,000 起跳"
+    },
+    {
+      "label": "預約服務網站",
+      "price": "NT$30,000 起跳"
+    },
+    {
+      "label": "客製化網站",
+      "price": "NT$10,000 起跳"
+    }
+  ],
+  "features": [
+    "基礎方案包含一頁、最多三區塊、基本響應式設計與一次合理修改；客戶提供素材及文案。",
+    "多頁、進階互動、管理後台、金流、網域、主機與第三方服務另行估價。",
+    "服務流程：蝦皮聊聊確認需求與預算 → 確認頁面、功能、報價及交期 → 設計製作 → 校稿 → 數位交付。",
+    "本商品為客製網頁設計服務，無實體寄送。"
+  ]
+},
   {
     "id": "notebook",
     "name": "線圈筆記本（大）| 你走得慢也沒關係 X 艾飛樂202612",
@@ -680,7 +736,7 @@ export const CATALOG: CatalogItem[] = [
     "intro": "內在小孩原創插畫手機殼，適用 iPhone 15 Pro。"
   }
 ];
-export const CATALOG_CATEGORIES = ["全部","生活居家","隨身配件","文具紙品","袋包系列","旅行小物","牌卡桌遊","數位貼圖"];
+export const CATALOG_CATEGORIES = ["全部","生活居家","隨身配件","文具紙品","袋包系列","旅行小物","牌卡桌遊","數位貼圖","客製設計服務"];
 
 export function catalogGroupKey(item: CatalogItem) {
   return item.variantName && item.shopeeUrl ? item.shopeeUrl : item.id;
