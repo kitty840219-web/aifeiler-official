@@ -83,6 +83,19 @@ export default function WebsiteCollaborationPage() {
         </div>
       </section>
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-8 sm:px-6" aria-label="品牌與網站合作案例">
+        <article data-new-year-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
+          <a href={asset("/new-year-2027/")} aria-label="開啟艾飛樂2027新年驚喜">
+            <div className="flex max-h-[440px] items-center justify-center overflow-hidden bg-[#192c43]">
+              <Image src={asset("/new-year-2027/media/share-cover-refined-2027.jpg")} alt="小艾與藍鳥飛向台北101的原創新年賀卡" width={1200} height={1600} className="h-auto max-h-[440px] w-auto max-w-full object-contain" sizes="(max-width: 768px) 84vw, 330px" />
+            </div>
+          </a>
+          <div className="px-5 py-6 text-center sm:px-8">
+            <p className="text-xs font-semibold tracking-[0.2em] text-gold-light">原創互動網站作品</p>
+            <h2 className="mt-2 font-serif text-xl font-bold text-paper sm:text-2xl">艾飛樂送你一份2027新年驚喜</h2>
+            <p className="mt-3 text-sm leading-relaxed text-paper/75">跨年倒數、台北101煙火與元旦曙光，搭配原創插畫角色及可署名分享的新年互動賀卡。</p>
+            <a href={asset("/new-year-2027/")} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">前往作品網站<span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
         {CASES.map(item => (
           <article key={item.url} className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
             <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`查看${item.name}網站`}>
