@@ -8,7 +8,7 @@ const list=['architecture','coffee','shop','wellness','portfolio','travel'];
 (async()=>{await fs.mkdir(dest,{recursive:true});await new Promise(r=>http.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:true});try{
 for(const [i,s] of list.entries()){
  for(const [k,size] of Object.entries({desktop:{width:1280,height:900},tablet:{width:768,height:1024},mobile:{width:390,height:844}})){
-  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);await p.locator('h1').waitFor();
+  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);await p.locator('h1').waitFor();assert.match(await p.locator('.demo-note').textContent(),/網站參考模板作品｜示範網站/);
   await p.evaluate(async()=>{await Promise.all([...document.images].filter(x=>x.getAttribute("src")).map(x=>{x.loading="eager";return x.decode().catch(()=>{throw Error("Cannot decode "+x.src)})}));});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,s+' '+k+' overflow');
   if(k==='desktop'||k==='mobile')await p.screenshot({path:dest+'/'+s+'-'+k+'.png',fullPage:true});
@@ -19,5 +19,27 @@ for(const [i,s] of list.entries()){
   else if(s==='travel'){await p.locator('[data-route]').nth(1).click();assert.equal(await p.locator('.route-panel h3').textContent(),'老街人文線');}
   else{await p.locator('[data-detail]').first().click();assert.equal(await p.locator('dialog').isVisible(),true);await p.locator('dialog .close').click();}
   assert.deepEqual(errors,[]);await p.close();console.log(s,k,'PASS')}
+}
+for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
+ const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
+ const url='http://127.0.0.1:'+http.address().port+'/website-collaboration/';
+ const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
+ await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();
+ await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
+ await p.getByRole('heading',{name:'示範網站',exact:true}).waitFor();
+ assert.equal(await p.locator('[data-demo-card]').count(),6);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ for(const slug of list){
+  const card=p.locator('[data-demo-card="'+slug+'"]');
+  const btn=card.getByRole('link',{name:/開啟.*示範網站/});assert.equal(await btn.getAttribute('href'),'/demo/web-design/'+slug+'/');
+  const img=card.locator('img');await img.evaluate(async x=>{x.loading='eager';await x.decode();});assert.ok(await img.evaluate(x=>x.naturalWidth>0));
+ }
+ await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/collaboration-'+size+'.png',fullPage:true});
+ if(size==='desktop'){
+  const first=p.locator('[data-demo-card="architecture"]').getByRole('link',{name:/開啟.*示範網站/});
+  await first.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const popupPromise=p.waitForEvent('popup');await first.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/demo\/web-design\/architecture\//);assert.match(await popup.locator('.demo-note').textContent(),/網站參考模板作品/);await popup.close();
+ }
+ await p.close();console.log('collaboration',size,'PASS');
 }
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});

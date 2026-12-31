@@ -20,6 +20,57 @@ const CASES = [
   },
 ];
 
+const DEMO_SITES = [
+  {
+    "slug": "architecture",
+    "name": "客製化網頁設計",
+    "brand": "AIFEILER STUDIO",
+    "description": "建築・空間・生活｜以建築作品、品牌形象與空間故事構成的響應式網站。",
+    "image": "/images/website-collaboration/demo-architecture.webp",
+    "url": "/demo/web-design/architecture/"
+  },
+  {
+    "slug": "coffee",
+    "name": "品牌形象網站",
+    "brand": "MOON & BEAN",
+    "description": "咖啡茶飲品牌｜深綠色系、產品故事與品牌風格展示。",
+    "image": "/images/website-collaboration/demo-coffee.webp",
+    "url": "/demo/web-design/coffee/"
+  },
+  {
+    "slug": "shop",
+    "name": "商品型錄網站",
+    "brand": "STILL GOODS",
+    "description": "生活器物｜商品分類、價格展示與示範選物清單。",
+    "image": "/images/website-collaboration/demo-shop.webp",
+    "url": "/demo/web-design/shop/"
+  },
+  {
+    "slug": "wellness",
+    "name": "預約服務網站",
+    "brand": "LUMI WELLNESS",
+    "description": "美容與芳療｜服務項目、日期與時段的預約體驗。",
+    "image": "/images/website-collaboration/demo-wellness.webp",
+    "url": "/demo/web-design/wellness/"
+  },
+  {
+    "slug": "portfolio",
+    "name": "個人作品集網站",
+    "brand": "MORI STUDIO",
+    "description": "視覺與攝影｜作品分類及詳細介紹。",
+    "image": "/images/website-collaboration/demo-portfolio.webp",
+    "url": "/demo/web-design/portfolio/"
+  },
+  {
+    "slug": "travel",
+    "name": "互動式網站設計",
+    "brand": "ISLAND JOURNAL",
+    "description": "旅行日誌｜路線挑選、景點介紹與互動展示。",
+    "image": "/images/website-collaboration/demo-travel.webp",
+    "url": "/demo/web-design/travel/"
+  }
+];
+
 export default function WebsiteCollaborationPage() {
   return (
     <div className="min-h-screen bg-night-dark">
@@ -31,7 +82,7 @@ export default function WebsiteCollaborationPage() {
           <p className="mt-3 text-sm leading-relaxed text-paper/70">合作案例・網站設計作品集</p>
         </div>
       </section>
-      <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-20 sm:px-6" aria-label="品牌與網站合作案例">
+      <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-8 sm:px-6" aria-label="品牌與網站合作案例">
         {CASES.map(item => (
           <article key={item.url} className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
             <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`查看${item.name}網站`}>
@@ -45,6 +96,29 @@ export default function WebsiteCollaborationPage() {
             </div>
           </article>
         ))}
+      </section>
+      <section id="demo-websites" className="relative mx-auto w-full max-w-3xl px-4 pb-20 pt-5 sm:px-6" aria-labelledby="demo-websites-heading">
+        <div className="mb-6 border-t border-paper/15 pt-7 text-center">
+          <p className="text-xs font-semibold tracking-[0.25em] text-gold-light">WEBSITE DEMOS</p>
+          <h2 id="demo-websites-heading" className="mt-2 font-serif text-2xl font-bold text-paper sm:text-3xl">示範網站</h2>
+          <p className="mt-3 text-sm leading-relaxed text-paper/70">網站參考模板作品・六款可實際操作的響應式網站。<br />以下為自主設計展示，並非實際合作客戶。</p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {DEMO_SITES.map(item => (
+            <article key={item.slug} data-demo-card={item.slug} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
+              <a href={asset(item.url)} target="_blank" rel="noopener noreferrer" aria-label={`查看${item.name}示範畫面`}>
+                <Image src={asset(item.image)} alt={`${item.brand} 實際網頁示範首頁`} width={960} height={540} className="h-auto w-full object-contain" sizes="(max-width: 640px) 100vw, 360px" />
+              </a>
+              <div className="flex flex-1 flex-col items-center px-5 py-5 text-center">
+                <p className="text-xs font-semibold tracking-[0.16em] text-gold-light">網站參考模板作品</p>
+                <h3 className="mt-2 font-serif text-xl font-bold text-paper">{item.name}</h3>
+                <p className="mt-1 text-xs font-semibold tracking-wider text-paper/70">{item.brand}</p>
+                <p className="mb-4 mt-3 text-sm leading-relaxed text-paper/75">{item.description}</p>
+                <a href={asset(item.url)} target="_blank" rel="noopener noreferrer" aria-label={`開啟${item.name}示範網站`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟示範網站<span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );
