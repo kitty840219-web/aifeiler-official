@@ -2,6 +2,7 @@ export type Article = {
   id: string;
   title: string;
   date: string;
+  publishedAt?: string;
   tag: string;
   excerpt: string;
   body: string[];
@@ -15,6 +16,32 @@ export type Article = {
 };
 
 export const ARTICLES: Article[] = [
+{
+  "id": "quote-new-year-bloom-20261231",
+  "title": "在自己的季節裡，安靜而自由地盛開",
+  "date": "2026-12-31",
+  "publishedAt": "2026-12-31T23:06:26+08:00",
+  "tag": "最新語錄",
+  "image": "/images/articles/quote-new-year-bloom-20261231.webp",
+  "heroImage": "/images/articles/quote-new-year-bloom-20261231.webp",
+  "excerpt": "讓走過的四季，成為歲月的書籤。",
+  "body": [
+    "讓走過的四季，成為歲月的書籤。",
+    "願在新的日子裡，像一朵不問花期的花，不與風競速，不向時間借答案，只在自己的季節裡，安靜而自由地盛開。",
+    "願往後的每一寸光陰，皆有清風可枕，有星辰可望，有未寫完的詩，也有尚未抵達的遠方。",
+    "讓過往成為養分，讓未知留給想像。"
+  ],
+  "links": [
+    {
+      "href": "https://www.facebook.com/1070211872788119/posts/1074278562381450",
+      "label": "前往 Facebook 原貼文 →"
+    },
+    {
+      "href": "https://www.instagram.com/p/Dhngg7fsZ74/",
+      "label": "前往 Instagram 原貼文 →"
+    }
+  ]
+},
 {
   "id": "service-social-content-design-20261231",
   "title": "艾飛樂 Aifeiler｜社群設計・文案＋圖片一次完成",

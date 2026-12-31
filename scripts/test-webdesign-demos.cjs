@@ -134,4 +134,26 @@ for(const [i,badgeCase] of badgeCases.entries()){
  await p.reload({waitUntil:'domcontentloaded'});await p.locator('h1').first().waitFor();
  assert.equal(await badge.count(),0);await p.close();console.log('24h New badge boundary',i,'PASS');
 }
+// User-approved social quote sync: one article, original image and sources.
+{
+ const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const start=Date.parse('2026-12-31T23:06:26+08:00');
+ await p.clock.install({time:new Date(start+24*60*60*1000-60000)});
+ const base='http://127.0.0.1:'+http.address().port;
+ await p.goto(base+'/works/',{waitUntil:'networkidle'});
+ const card=p.locator('[data-article-id="quote-new-year-bloom-20261231"]');
+ await card.waitFor();assert.equal(await p.locator('[data-article-id]').first().getAttribute('data-article-id'),'quote-new-year-bloom-20261231');
+ await card.locator('img').evaluate(im=>im.decode());assert.equal(await card.locator('img').evaluate(im=>im.naturalWidth),720);
+ await card.screenshot({path:dest+'/new-year-quote-card-mobile.png'});
+ await card.click();
+ const dialog=p.locator('[data-article-dialog="quote-new-year-bloom-20261231"]');await dialog.waitFor();
+ assert.match(await dialog.innerText(),/不問花期/);assert.match(await dialog.innerText(),/23:06:26/);
+ assert.equal(await dialog.locator('a[href="https://www.facebook.com/1070211872788119/posts/1074278562381450"]').count(),1);
+ assert.equal(await dialog.locator('a[href="https://www.instagram.com/p/Dhngg7fsZ74/"]').count(),1);
+ await dialog.locator('img').evaluate(im=>im.decode());assert.equal(await dialog.locator('img').evaluate(im=>im.naturalWidth),720);
+ await dialog.screenshot({path:dest+'/new-year-quote-detail-mobile.png'});
+ const badge=dialog.locator('.new-badge');await badge.waitFor();await p.clock.fastForward(60000);await badge.waitFor({state:'detached'});
+ await p.goto(base+'/works/?article=quote-new-year-bloom-20261231',{waitUntil:'networkidle'});await dialog.waitFor();assert.equal(await badge.count(),0);await p.close();
+ console.log('New year quote category, source links, original image, publication time and 24h expiry PASS');
+}
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -13,8 +13,8 @@ const products: Record<string, number> = (recent as {products?: Record<string, n
 export function productTime(ids: string[]) { return Math.max(0, ...ids.map(id => products[id] || 0)); }
 export function pageTime(href: string) { return pages[href]; }
 
-export function articleTime({ id, tag, date }: Article) {
-  return tag === "系統維護" ? days[date] : uploads[id];
+export function articleTime({ id, tag, date, publishedAt }: Article) {
+  return tag === "系統維護" ? days[date] : publishedAt ? Date.parse(publishedAt) : uploads[id];
 }
 
 export function categoryUpdates(articles: Article[]) {
