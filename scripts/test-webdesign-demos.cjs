@@ -111,4 +111,26 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
  if(size==='mobile'){const forest=nav.locator('a[href="/forest-adventure/"]');await forest.click();await p.waitForURL('**/forest-adventure/');assert.match(p.url(),/\/forest-adventure\/$/);}
  await p.close();console.log('forest nav',size,'PASS');
 }
+// Badge age uses real generated commit timestamps; simulate only the browser's clock.
+const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));
+const productStart=recent.products['line-official-account-design'];
+const articleStart=recent.articles['service-line-official-account-design-20261231'];
+const pageStart=recent.pages['/works/catalog'];
+assert.ok(productStart>0&&articleStart>0&&pageStart>0);
+const day=24*60*60*1000,minute=60*1000;
+const badgeCases=[
+ {path:'/works/catalog/',start:productStart,locator:'a[href="/works/catalog/line-official-account-design/"] .new-badge',old:'a[href="/works/catalog/pencil/"] .new-badge'},
+ {path:'/works/catalog/',start:pageStart,locator:'nav[aria-label="主要導覽"] a[href="/works/catalog/"] .new-badge'},
+ {path:'/works/?category='+encodeURIComponent('服務資訊')+'&article=service-line-official-account-design-20261231',start:articleStart,locator:'[data-article-dialog] .new-badge'}
+];
+for(const [i,badgeCase] of badgeCases.entries()){
+ const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ await p.clock.install({time:new Date(badgeCase.start+day-minute)});
+ await p.goto('http://127.0.0.1:'+http.address().port+badgeCase.path,{waitUntil:'domcontentloaded'});
+ const badge=p.locator(badgeCase.locator);await badge.waitFor();
+ if(badgeCase.old)assert.equal(await p.locator(badgeCase.old).count(),0);
+ await p.clock.fastForward(minute);await badge.waitFor({state:'detached'});
+ await p.reload({waitUntil:'domcontentloaded'});await p.locator('h1').first().waitFor();
+ assert.equal(await badge.count(),0);await p.close();console.log('24h New badge boundary',i,'PASS');
+}
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});
