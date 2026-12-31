@@ -99,15 +99,15 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await cards.nth(1).evaluate(x=>x.scrollIntoView({block:'center'}));await p.screenshot({path:dest+'/line-catalog-'+size+'.png'});
  await cards.nth(1).click();await p.waitForURL('**/works/catalog/line-official-account-design/');await p.getByRole('heading',{name:/圖文選單設計｜官方帳號選單按鈕/}).waitFor();
  const heading=p.getByRole('heading',{name:'LINE 官方帳號設計方案｜起跳價格'});await heading.waitFor();
- const price=heading.locator('..').locator('dl > div');assert.equal(await price.count(),7);
+ const price=heading.locator('..').locator('[data-service-plan-options] button');assert.equal(await price.count(),7);
  const expected=[['圖文選單 1～3 格','NT$1,200 起跳'],['圖文選單 4～6 格','NT$1,800 起跳'],['自動回覆＋關鍵字回覆設定','NT$1,500 起跳'],['官方帳號基礎建置','NT$2,500 起跳'],['圖文選單＋按鈕連結設定','NT$2,990 起跳'],['官方帳號整合設計方案','NT$4,800 起跳'],['客製化服務','NT$1,000 起跳']];
- assert.deepEqual(await price.evaluateAll(rows=>rows.map(x=>[x.querySelector('dt').textContent,x.querySelector('dd').textContent])),expected);
+ assert.deepEqual(await price.evaluateAll(rows=>rows.map(x=>[x.querySelector('[data-plan-label]').textContent,x.querySelector('[data-plan-price]').textContent])),expected);
  const line=p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'});assert.equal(await line.getAttribute('href'),'https://lin.ee/uOHsP7k');assert.ok(await p.locator('a[href="https://s.shopee.tw/1qenaiTW3l"]').count());assert.equal(await p.getByRole('button',{name:/前往蝦皮/}).count(),0);
  assert.equal(await p.getByRole('tabpanel').locator('img').count(),9);for(const img of await p.getByRole('tabpanel').locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/line-detail-'+size+'.png'});
  await heading.evaluate(x=>x.scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-100));await p.screenshot({path:dest+'/line-prices-'+size+'.png'});
  const slider=p.getByRole('button',{name:'第 9 張商品DM'});await slider.evaluate(x=>x.scrollIntoView({block:'center'}));await slider.click();const picture=p.getByAltText(/商品圖 9$/);await picture.waitFor();await picture.evaluate(async x=>await x.decode());
- await p.getByRole('link',{name:'‹ 商品型錄'}).evaluate(x=>x.scrollIntoView({block:'center'}));await p.getByRole('link',{name:'‹ 商品型錄'}).click();await p.waitForURL('**/works/catalog/');await group.waitFor();assert.match(await cards.nth(1).getAttribute('href'),/\/line-official-account-design\/$/);
+ await p.getByRole('link',{name:'‹ 商品型錄'}).evaluate(x=>x.scrollIntoView({block:'center'}));await p.getByRole('link',{name:'‹ 商品型錄'}).click();await p.waitForURL(/\/works\/catalog\/?$/);await group.waitFor();assert.match(await cards.nth(1).getAttribute('href'),/\/line-official-account-design\/$/);
  await p.close();console.log('LINE catalog',size,'PASS');
 }
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
@@ -157,11 +157,54 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile
  assert.equal(boxes.wrap,'nowrap');assert.ok(boxes.linkScroll<=boxes.linkWidth+1);assert.ok(boxes.link.height>=44);assert.ok(boxes.docWidth<=boxes.viewport+1);
  assert.equal(await panel.locator('img').count(),6);assert.equal(await panel.getByRole('link',{name:/商品範本連結/}).count(),6);
  await panel.locator('img').first().evaluate(im=>{im.loading='eager';return im.decode()});await row.evaluate(x=>x.scrollIntoView({block:'center'}));
- await p.screenshot({path:dest+'/webdesign-detail-link-'+size+'.png'});await link.click({trial:true});
+ await link.click({trial:true});await row.screenshot({path:dest+'/webdesign-detail-link-'+size+'.png'});
  await p.getByRole('tab',{name:'交付資訊'}).click();assert.equal(await link.count(),0);
  await p.getByRole('tab',{name:'商品資訊'}).click();assert.equal(await link.count(),1);
  await p.goto(base+'/works/catalog/line-official-account-design/',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'商品詳情',exact:true}).waitFor();assert.equal(await p.getByRole('link',{name:'更多網站作品連結🔗',exact:true}).count(),0);
  await p.close();console.log('Web design details heading portfolio link',size,'PASS');
+}
+// Four service products: all originally published options, prices and CTA links remain.
+const servicePlans=[
+ {slug:'custom-web-design',price:'NT$6,500 起跳',shopee:'https://s.shopee.tw/5VY5ivbMpd',photos:6,options:[['一頁式網站','NT$6,500 起跳'],['品牌形象官網','NT$12,000 起跳'],['作品集網站','NT$15,000 起跳'],['商品型錄網站','NT$20,000 起跳'],['內容管理後台網站','NT$25,000 起跳'],['預約服務網站','NT$30,000 起跳'],['客製化網站','NT$10,000 起跳']]},
+ {slug:'line-official-account-design',price:'NT$1,000 起跳',shopee:'https://s.shopee.tw/1qenaiTW3l',photos:9,options:[['圖文選單 1～3 格','NT$1,200 起跳'],['圖文選單 4～6 格','NT$1,800 起跳'],['自動回覆＋關鍵字回覆設定','NT$1,500 起跳'],['官方帳號基礎建置','NT$2,500 起跳'],['圖文選單＋按鈕連結設定','NT$2,990 起跳'],['官方帳號整合設計方案','NT$4,800 起跳'],['客製化服務','NT$1,000 起跳']]},
+ {slug:'custom-record-card',price:'NT$500 起跳',shopee:'https://s.shopee.tw/5qAwM2flmV',photos:9,options:[['通用施作表格','NT$500 起跳'],['既有款式文字／配色客製','NT$800 起跳'],['標準 A4 雙面客製設計','NT$1,200 起跳'],['全新品牌專屬版型','NT$1,800 起跳'],['客製化印刷／設計','NT$2,000 起跳']]},
+ {slug:'social-content-design',price:'NT$700 起跳',shopee:'https://s.shopee.tw/50bpQQpxno',photos:9,options:[['單組（1圖＋1文案）','NT$700 起跳'],['雙組（2圖＋2文案）','NT$1,300 起跳'],['三組（3圖＋3文案）','NT$1,800 起跳'],['五組（5圖＋5文案）','NT$2,900 起跳'],['客製化長期合作','NT$2,000 起跳'],['客製化短期合作','NT$2,000 起跳']]}
+];
+for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile:{width:390,height:844},desktop:{width:1280,height:900}})){
+ for(const service of servicePlans){
+ const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
+ const url='http://127.0.0.1:'+http.address().port+'/works/catalog/'+service.slug+'/';
+ const response=await p.goto(url,{waitUntil:'networkidle'});assert.equal(response.status(),200);
+ const group=p.getByRole('group',{name:'服務方案選項'}),price=p.locator('[data-product-price]'),summary=p.locator('[data-selected-plan]');
+ await group.waitFor();assert.equal(await group.locator('button').count(),service.options.length);assert.equal(await group.locator('img').count(),0);
+ assert.deepEqual(await group.locator('button').evaluateAll(a=>a.map(e=>[e.querySelector('[data-plan-label]').textContent,e.querySelector('[data-plan-price]').textContent])),service.options);
+ assert.equal(await price.textContent(),service.price);assert.equal(await group.locator('button[aria-pressed=true]').count(),0);
+ assert.equal(await p.getByRole('tabpanel').locator('img').count(),service.photos);
+ assert.equal(await p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'}).getAttribute('href'),'https://lin.ee/uOHsP7k');
+ assert.equal(await p.getByRole('link',{name:'前往蝦皮',exact:true}).getAttribute('href'),service.shopee);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ for(const i of [1,service.options.length-1]){
+  const btn=group.locator('button').nth(i);await btn.click();
+  assert.equal(await btn.getAttribute('aria-pressed'),'true');assert.equal(await group.locator('button[aria-pressed=true]').count(),1);
+  assert.equal(await price.textContent(),service.options[i][1]);assert.equal(await summary.textContent(),'已選擇：'+service.options[i].join('｜'));
+  await p.waitForFunction(x=>getComputedStyle(x).borderColor==='rgb(169, 124, 48)' && getComputedStyle(x).boxShadow!=='none',await btn.elementHandle());
+  const box=await btn.evaluate(x=>({w:x.clientWidth,scroll:x.scrollWidth,h:x.offsetHeight,border:getComputedStyle(x).borderColor,shadow:getComputedStyle(x).boxShadow}));
+  assert.ok(box.h>=44&&box.scroll<=box.w+1);assert.equal(box.border,'rgb(169, 124, 48)');assert.notEqual(box.shadow,'none');
+ }
+ const fits=await group.locator('button').evaluateAll(buttons=>buttons.every(x=>x.scrollWidth<=x.clientWidth+1&&x.querySelector('[data-plan-label]').scrollWidth<=x.querySelector('[data-plan-label]').clientWidth+1));
+ assert.equal(fits,true,service.slug+' '+size+' clip');
+ if(size==='mobile'||size==='desktop'){await group.locator('..').screenshot({path:dest+'/service-options-'+service.slug+'-'+size+'.png'});}
+ await p.getByRole('tab',{name:'交付資訊'}).click();await p.getByRole('tab',{name:'商品資訊'}).click();assert.equal(await group.locator('button[aria-pressed=true]').count(),1);assert.equal(await price.textContent(),service.options.at(-1)[1]);
+ await p.close();console.log('Service options',service.slug,size,'PASS');
+ }
+}
+{
+ const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ await p.goto('http://127.0.0.1:'+http.address().port+'/works/catalog/key-leather/',{waitUntil:'networkidle'});
+ assert.equal(await p.locator('[data-service-plan-options]').count(),0);
+ const variant=p.getByRole('button',{name:'圓形亞加力鑰匙圈',exact:true});await variant.waitFor();await variant.click();
+ assert.equal(await variant.getAttribute('aria-pressed'),'true');assert.equal(await p.locator('[data-product-price]').textContent(),'NT$308');await p.close();
+ console.log('Physical keyring variant remains functional PASS');
 }
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));
