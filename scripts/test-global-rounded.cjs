@@ -50,6 +50,23 @@ async function platforms(cdp,selector){
     if(info.headingFont){assert.match(info.headingFont,/^"Aifeiler Round"/,name+' heading font');const fonts=await platforms(cdp,'[data-font-qa-heading="true"]');assert.ok(fonts.some(x=>/GenSenRounded/i.test(x.familyName+' '+x.postScriptName)),name+' actual heading platform not rounded: '+JSON.stringify(fonts));assert.ok(!fonts.some(x=>/Noto Serif|Songti/i.test(x.familyName+' '+x.postScriptName)),name+' unexpected serif glyphs')}
     if(name!=='catalog-detail'||info.nav.length){assert.equal(info.nav.length,7,name+' seven-nav');assert.ok(info.nav.every(x=>x.rounded&&x.fit),name+' navigation label clipping: '+JSON.stringify(info.nav));}
     if(info.social)assert.ok(info.social.left>=0&&info.social.right<=info.w+1,name+' right rail bounds');
+    // Footer is shared by ordinary official pages, but the purple story close is independent.
+    if(name==='story'){
+     const storyFooter=p.locator('footer.story-ending-footer');await storyFooter.waitFor();assert.equal(await storyFooter.getByText('重新觀看開場畫面',{exact:true}).count(),0);
+     assert.equal(await storyFooter.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(81, 74, 103)':'rgb(40, 36, 61)');
+    }else{
+     const footer=p.locator('footer.site-ordinary-footer');await footer.waitFor();assert.equal(await footer.getByText('重新觀看開場畫面',{exact:true}).count(),0);assert.match(await footer.locator('.site-ordinary-footer-copy').innerText(),/©\s*20\d{2}\s*艾飛樂語錄/);
+     assert.equal(await footer.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(253, 249, 240)':'rgb(24, 21, 66)');
+     assert.equal(await p.locator('main.site-content').evaluate(m=>parseFloat(getComputedStyle(m).paddingBottom)),0);
+     if(name!=='home'){
+      await p.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await p.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res))));
+      const geometry=await footer.evaluate(f=>{const r=f.getBoundingClientRect(),copy=f.querySelector('.site-ordinary-footer-copy').getBoundingClientRect(),nav=document.querySelector('nav[aria-label="主要導覽"]')?.getBoundingClientRect();return{topInset:copy.top-r.top,copyBottom:copy.bottom,navTop:nav?.top??null,footBottom:r.bottom,viewport:innerHeight}});
+      assert.ok(geometry.topInset<=14&&geometry.topInset>=0,name+' copyright not moved up '+JSON.stringify(geometry));
+      if(geometry.navTop!==null)assert.ok(geometry.copyBottom<=geometry.navTop-3&&geometry.navTop-geometry.copyBottom<=45,name+' copyright blocked or excessive gap '+JSON.stringify(geometry));
+      if(width===390&&['articles','contact'].includes(name))await p.screenshot({path:path.join(outDir,'ordinary-footer-'+name+'-'+theme+'.png')});
+      await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+     }
+    }
     if(width===390&&['story','articles','contact','portfolio','catalog','soul'].includes(name))await p.screenshot({path:path.join(outDir,name+'-'+width+'-'+theme+'.png')});
     count++; console.log('ORDINARY ROUNDED',name,width,theme,'PASS');
    }

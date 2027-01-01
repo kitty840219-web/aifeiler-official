@@ -101,3 +101,31 @@
  :global(html[data-view-mode="mobile"]) .lineCard,:global(html[data-view-mode="mobile"]) .fields,:global(html[data-view-mode="mobile"]) .options,:global(html[data-view-mode="mobile"]) .details dl{grid-template-columns:1fr}
  :global(html[data-view-mode="mobile"]) .option{min-height:58px}
 }
+
+
+/* A vertically stacked introduction, centered on the same true centerline
+   as the paper-card frames below. Preserve all controls' safe insets. */
+.page .hero{grid-template-columns:minmax(0,1fr);padding-inline:0;gap:6px;justify-items:center;max-width:860px}
+.hero .titleBlock{grid-column:1;grid-row:1;text-align:center;padding:5px 8px 0}
+.hero .art{grid-column:1;grid-row:2;width:180px;height:145px;max-width:100%;margin:0 auto;justify-self:center}
+.hero .intro{grid-column:1;grid-row:3;border:0;outline:0;box-shadow:none;background:transparent;padding-inline:8px;text-align:center;justify-self:center;width:100%;max-width:680px;margin:0 auto 4px}
+@media(max-width:800px){
+ .page .hero{padding-inline:0;gap:5px}
+ .hero .art{width:118px;height:104px}
+ .hero .titleBlock{padding:4px 4px 0}
+}
+@media(max-width:360px){
+ .hero .art{width:108px;height:91px}
+}
+
+/* Each actual form/QR/control group remains centered within the wide frame;
+   symmetric clearance prevents the floating shortcuts from intercepting controls. */
+@media(max-width:800px){
+ .page :is(.lineCard,.letter,.details){padding-inline:54px}
+}
+@media(max-width:360px){
+ .page :is(.lineCard,.letter,.details){padding-inline:59px}
+}
+@media(min-width:801px){
+ :global(html[data-view-mode="mobile"]) .page :is(.lineCard,.letter,.details){padding-inline:54px}
+}

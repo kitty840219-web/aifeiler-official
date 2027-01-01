@@ -15,18 +15,17 @@ export default function ContactPage() {
   return (
     <div className={styles.page} data-contact-editorial>
       <header className={styles.hero} aria-labelledby="contact-title">
-        <div className={styles.art}>
-          <Image src={asset("/images/contact/contact-collaboration-cutout.webp")} alt="小艾帶著筆記本，聆聽你的想法" fill priority sizes="(min-width: 801px) 220px, 100px" className="object-contain" />
-        </div>
         <div className={styles.titleBlock}>
           <p className={styles.eyebrow}>A NOTE TO AIFEILER</p>
           <h1 id="contact-title">聯絡我們</h1>
           <p className={styles.lead}>讓你的想法，慢慢成形。</p>
         </div>
-        <div className={styles.intro}>
-          <p>每一份創作，都從一次對話開始。</p>
-          <p>無論你已經有明確的想法，還是正在尋找創作方向，都歡迎與我分享。</p>
-          <p>讓我們一起探索更多設計的可能。</p>
+        <div className={styles.art}>
+          <Image src={asset("/images/contact/contact-collaboration-cutout.webp")} alt="小艾帶著筆記本，聆聽你的想法" fill priority sizes="(min-width: 801px) 180px, 118px" className="object-contain" />
+        </div>
+        <div className={styles.intro} data-contact-intro>
+          <p>每一份創作，<br />都從一次對話開始。</p>
+          <p>無論你已經有明確的想法，<br />還是正在尋找創作的方向，<br />都歡迎與我分享。<br />讓我們一起探索更多的設計可能性。</p>
         </div>
       </header>
 

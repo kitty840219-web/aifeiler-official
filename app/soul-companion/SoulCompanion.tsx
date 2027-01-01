@@ -47,7 +47,7 @@ export default function SoulCompanion() {
     <div className="soul-companion" data-soul-companion>
       <header className="soul-intro">
         <div className="soul-intro-content">
-          <div className="soul-intro-art"><Image src={asset("/images/nav/nav-horoscope.webp")} width={128} height={128} alt="艾飛樂原創小艾插畫" priority /></div>
+          <div className="soul-intro-art"><Image src={asset("/images/horoscope/horoscope-guide-cutout.webp")} width={667} height={1000} alt="艾飛樂原創小艾完整插畫：仰望星空" priority /></div>
           <div className="soul-intro-copy">
             <p className="soul-kicker">THE QUIET CORNER</p>
             <h1>心靈陪伴</h1>
