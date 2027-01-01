@@ -47,15 +47,21 @@ for key,(url,source,label) in SOURCES.items():
  # Download through the official link; no login nor credentials.
  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'AifeilerScheduleReader/1.0'}),timeout=40) as f:
   raw=f.read(10_000_001)
+ retrieved_at=datetime.datetime.now(ZoneInfo('Asia/Taipei')).isoformat(timespec='seconds')
  if len(raw)>10_000_000:raise ValueError('oversized source')
  rows=normalize(key,raw); sha=hashlib.sha256(raw).hexdigest()
  file=ROOT/('schedule-'+key+'.json')
  # Same raw dataset: preserve original checked timestamp and avoid pointless deployment.
  if file.exists():
   try:
-   if json.loads(file.read_text())['sourceHash']==sha: print(key,'unchanged',len(rows));continue
+   old=json.loads(file.read_text())
+   if old['sourceHash']==sha:
+    if not old.get('retrievedAt'):
+     old['retrievedAt']=retrieved_at;old['retrievedDate']=retrieved_at[:10];file.write_text(json.dumps(old,ensure_ascii=False,separators=(',',':'))+'\n');print(key,'unchanged, added verified retrieval timestamp',retrieved_at)
+    else: print(key,'unchanged',len(rows))
+    continue
   except (ValueError,KeyError):pass
  packed=base64.b64encode(gzip.compress(json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode(),mtime=0)).decode()
- meta={'version':1,'key':key,'source':source,'label':label,'license':'政府資料開放授權條款第1版','sourceHash':sha,'retrievedDate':today,'start':min(x[6] for x in rows),'end':max(x[7] for x in rows),'count':len(rows),'encoding':'gzip-base64','data':packed}
+ meta={'version':1,'key':key,'source':source,'label':label,'license':'政府資料開放授權條款第1版','sourceHash':sha,'retrievedDate':retrieved_at[:10],'retrievedAt':retrieved_at,'start':min(x[6] for x in rows),'end':max(x[7] for x in rows),'count':len(rows),'encoding':'gzip-base64','data':packed}
  file.write_text(json.dumps(meta,ensure_ascii=False,separators=(',',':'))+'\n')
  print(key,len(rows),meta['start'],meta['end'],file.stat().st_size)

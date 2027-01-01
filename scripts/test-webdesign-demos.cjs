@@ -287,6 +287,23 @@ for(const [i,badgeCase] of badgeCases.entries()){
   const failures=[];p.on('pageerror',e=>failures.push(e.message));
   await p.clock.install({time:new Date(sampleDate+'T02:00:00Z')});
   await p.goto(base+'/travel-planner/#home',{waitUntil:'networkidle'});
+  await p.locator('#fxPanel').waitFor({state:'visible'});await p.locator('#fxCompare [data-fx-bank="land"]').waitFor();
+  assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),3);
+  assert.match(await p.locator('#fxLastUpdate').innerText(),/最後檢查/);
+  assert.equal(await p.locator('#fxBank').inputValue(),'land');
+  assert.equal(await p.locator('#fxResult strong').innerText(),'48,077 JPY');
+  await p.locator('#fxSwap').click();assert.equal(await p.locator('#fxResult strong').innerText(),'1,963 TWD');
+  await p.locator('#fxSwap').click();await p.locator('#fxBank').selectOption('bot');
+  assert.match(await p.locator('#fxCompare [data-fx-bank="bot"]').innerText(),/自動取值暫停/);
+  await p.locator('#fxBank').selectOption('land');await p.locator('#fxTo').selectOption('KRW');assert.equal(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('#fxTo').selectOption('JPY');await p.locator('#fxFrom').selectOption('USD');await p.locator('#fxMode').selectOption('spot');assert.match(await p.locator('#fxFormula').innerText(),/交叉試算/);
+  assert.notEqual(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('#fxFrom').selectOption('JPY');assert.equal(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('#fxFrom').selectOption('TWD');await p.locator('#fxMode').selectOption('cash');
+  if(size.width===390||size.width===1280)await p.locator('#fxPanel').screenshot({path:dest+'/travel-fx-'+size.width+'.png'});
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'fx overflow '+size.width);
+
+
   assert.equal(await p.locator('.campaign-card img').count(),4);
   await p.locator('.campaign-card img').evaluateAll(async imgs=>Promise.all(imgs.map(im=>im.decode())));
   for(const view of ['home','explore','lodging','planner','saved','flights']){
@@ -375,6 +392,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
   if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-lodging-'+size.width+'.png',fullPage:true});
   await p.locator('#stayCards [data-stay]').first().click();await p.locator('#planner').waitFor({state:'visible'});assert.match(await p.locator('#dayItems').innerText(),/住宿待確認/);
   await p.goto(base+'/travel-planner/#flights');
+  await p.locator('#flightDataStatus p').first().waitFor();assert.match(await p.locator('#flightDataStatus').innerText(),/有效期間/);assert.match(await p.locator('#flightDataStatus').innerText(),/最後擷取/);
   await p.locator('#flightType').selectOption('單程');await p.locator('#flightDest').selectOption('KIX');await p.locator('#depart').fill(sampleDate);
   await p.locator('#flightForm button[type=submit]').click();
   await p.locator('#scheduleResults [data-booking]').first().waitFor();
@@ -385,6 +403,27 @@ for(const [i,badgeCase] of badgeCases.entries()){
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'schedule results overflow '+size.width);assert.deepEqual(failures,[]);
   await p.close();console.log('Free-travel planner layout, editable route, CSV, lodging, flight details',size.width,'PASS');
  }
+}
+/* Exercise production hostname data fallback with deterministic network failure. */
+{
+ const base='http://127.0.0.1:'+http.address().port;
+ const p=await safePage(b,{viewport:{width:390,height:844},acceptDownloads:true});
+ const fxUrl='https://raw.githubusercontent.com/kitty840219-web/aifeiler-official/travel-rate-data/public/travel-planner/data/fx-rates.json';
+ await p.route('https://www.aifeiler-design.com/**',async route=>{const u=new URL(route.request().url());const response=await p.request.get(base+u.pathname+u.search);await route.fulfill({response})});
+ let attempts=0;await p.route(fxUrl,async route=>{attempts++;await route.abort()});
+ await p.goto('https://www.aifeiler-design.com/travel-planner/#home');
+ await p.locator('#fxCompare [data-fx-bank="land"]').waitFor();
+ await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
+ assert.ok(attempts>0,'public raw snapshot lookup attempted');
+ assert.match(await p.locator('#fxLastUpdate').innerText(),/站內備份/);
+ assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),3);
+ assert.equal(await p.locator('#fxResult strong').innerText(),'48,077 JPY');
+ await p.unroute(fxUrl);
+ const seed=await fs.readFile(path.join(root,'travel-planner','data','fx-rates.json'),'utf8');
+ await p.route(fxUrl,route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:seed}));
+ await p.locator('#fxRefresh').click();await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
+ assert.doesNotMatch(await p.locator('#fxLastUpdate').innerText(),/站內備份/);
+ await p.close();console.log('FX public snapshot and local fallback behaviour PASS');
 }
 for(const width of [390,1280]) {
  const p=await safePage(b,{viewport:{width,height:900},acceptDownloads:true});
