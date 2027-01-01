@@ -489,3 +489,9 @@ html:not([data-theme="light"]) .brand-story-v6 #history .timeline article:nth-ch
 .brand-story-v6 #history .timeline article p{max-width:560px;margin:10px auto 0}
 
 .brand-story-v6 .hero-copy>.eyebrow span{display:block;text-align:center;line-height:1.55}
+
+.brand-story-v6 .hero-copy>.eyebrow{font-size:clamp(16px,1.7cqw,22px);color:var(--accent-mauve);font-weight:700;letter-spacing:.13em}
+.brand-story-v6 .hero-copy>.eyebrow span{display:block;text-align:center;line-height:1.65}
+.brand-story-v6 .hero-copy .hero-marquee{border-top:0;border-bottom:0}
+@container brand-story (max-width: 640px){.brand-story-v6 .hero-copy>.eyebrow{font-size:16px}}
+@container brand-story (max-width: 340px){.brand-story-v6 .hero-copy>.eyebrow{font-size:14px}}
