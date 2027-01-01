@@ -129,3 +129,20 @@
 @media(min-width:801px){
  :global(html[data-view-mode="mobile"]) .page :is(.lineCard,.letter,.details){padding-inline:54px}
 }
+
+/* Use the official portfolio's starry heading language. The contact card
+   surfaces, original artwork, text and form safe insets remain unchanged. */
+:global(html:not([data-theme="light"])) .page{background:rgb(var(--color-night-dark))}
+.page .hero{position:relative;isolation:isolate;text-align:center;border:0;outline:0;box-shadow:none}
+.heroStars{z-index:-1}
+.hero .headingEyebrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;color:rgb(var(--color-gold-light))}
+.hero .headingEyebrow p{font-size:12px;font-weight:600;letter-spacing:.3em;color:inherit;line-height:1.5;margin:0}
+.page .hero h1{font-size:30px;line-height:1.2;letter-spacing:0;font-weight:700;margin:0 0 12px;color:rgb(var(--color-paper))}
+.hero .lead{color:rgb(var(--color-paper))}
+.hero .intro{color:rgb(var(--color-paper) / .88)}
+@media(min-width:640px){
+ .hero .headingEyebrow p{font-size:14px}
+ .page .hero h1{font-size:36px}
+}
+:global(html[data-view-mode="mobile"]) .page .hero h1{font-size:30px}
+:global(html[data-view-mode="mobile"]) .hero .headingEyebrow p{font-size:12px}

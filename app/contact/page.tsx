@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Star from "@/components/Star";
 import ContactInquiryForm from "@/components/ContactInquiryForm";
 import GoogleReviews from "@/components/GoogleReviews";
 import { LINKS, SITE } from "@/lib/data/site";
@@ -14,9 +15,14 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className={styles.page} data-contact-editorial>
-      <header className={styles.hero} aria-labelledby="contact-title">
+      <header className={styles.hero} aria-labelledby="contact-title" data-contact-portfolio-header>
+        <div className={`${styles.heroStars} bg-stars pointer-events-none absolute inset-0 opacity-30`} aria-hidden="true" />
         <div className={styles.titleBlock}>
-          <p className={styles.eyebrow}>A NOTE TO AIFEILER</p>
+          <div className={styles.headingEyebrow} data-contact-eyebrow>
+            <Star className="h-3 w-3 text-gold-light" />
+            <p>A NOTE TO AIFEILER</p>
+            <Star className="h-3 w-3 text-gold-light" delay="1s" />
+          </div>
           <h1 id="contact-title">聯絡我們</h1>
           <p className={styles.lead}>讓你的想法，慢慢成形。</p>
         </div>
