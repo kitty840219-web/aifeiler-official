@@ -81,8 +81,10 @@ async function measureEntry(b,base,saveData,index){
     assert.equal(await p.evaluate(()=>window.__musicTest.activeIntro),false);
     if(index===0)await p.screenshot({path:'webdesign-demo-screens/entry-loading-mobile.png'});
   }
-  await p.getByRole('heading',{name:'艾飛樂的故事',exact:true}).waitFor();
-  await p.waitForFunction(()=>{const h=[...document.querySelectorAll('main h1')].find(x=>x.textContent==='艾飛樂的故事');const wrapper=document.querySelector('[data-page-transition]');return h&&wrapper&&!document.querySelector('[data-enter-site]')&&h.getBoundingClientRect().height>0&&h.getBoundingClientRect().top>=0&&h.getBoundingClientRect().top<innerHeight&&getComputedStyle(wrapper).animationName==='none'});
+  const heading=p.locator('main .brand-story-v6 h1.hero-thought');await heading.waitFor({state:'visible'});
+  assert.equal((await heading.textContent()).replace(/\s/g,''),'從一張畫、一句話，到一間寫下共鳴的工作室。','approved redesigned brand heading');
+  assert.equal((await p.locator('main .brand-story-v6 .hero-copy > .eyebrow').innerText()).replace(/\s/g,''),'艾飛樂的故事AIFEILERJOURNEY','approved brand identity');
+  await p.waitForFunction(()=>{const h=document.querySelector('main .brand-story-v6 h1.hero-thought');const wrapper=document.querySelector('[data-page-transition]');return h&&wrapper&&!document.querySelector('[data-enter-site]')&&h.getBoundingClientRect().height>0&&h.getBoundingClientRect().top>=0&&h.getBoundingClientRect().top<innerHeight&&getComputedStyle(wrapper).animationName==='none'});
   const elapsed=Math.round(performance.now()-start);
   if(saveData)assert.ok(requests.length>prefetchRequests,'cold navigation must make actual route request');
   assert.equal(await p.evaluate(()=>window.__musicTest.overlaps),0);
