@@ -4,11 +4,13 @@ const dest='webdesign-demo-screens';
 const {createServer}=require('node:http'); const fs=require('node:fs/promises'); const path=require('node:path');
 const root=path.resolve('out');
 const http=createServer(async(req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root))throw Error('invalid');if((await fs.stat(f)).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'})[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f))}catch{res.statusCode=404;res.end('not found')}});
+// Existing UI tests do not need external media or the actual player.
+async function safePage(browser, options){const p=await browser.newPage(options);await p.route('https://www.youtube.com/iframe_api',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* music playback tested separately with mock events */'}));return p;}
 const list=['architecture','coffee','shop','wellness','portfolio','travel'];
 (async()=>{await fs.mkdir(dest,{recursive:true});await new Promise(r=>http.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:true});try{
 for(const [i,s] of list.entries()){
  for(const [k,size] of Object.entries({desktop:{width:1280,height:900},tablet:{width:768,height:1024},mobile:{width:390,height:844}})){
-  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);
+  const p=await safePage(b,{viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);
   if(['architecture','coffee','shop','wellness'].includes(s)){const banner=p.locator('.has-approved-banner .hero-photo img');await banner.evaluate(im=>im.decode());assert.ok((await banner.getAttribute('src')).endsWith('-banner.svg'));assert.ok(await banner.evaluate(im=>im.naturalWidth>0));}
   // Travel has been redesigned as a separate original template; exercise its current controls.
   if(s==='travel'){
@@ -39,7 +41,7 @@ for(const [i,s] of list.entries()){
   assert.deepEqual(errors,[]);await p.close();console.log(s,k,'PASS')}
 }
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
- const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/website-collaboration/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
  await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
@@ -91,7 +93,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.close();console.log('collaboration',size,'PASS');
 }
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
- const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/';
  await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
@@ -108,7 +110,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.close();console.log('service article',size,'PASS');
 }
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
- const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/catalog/';
  await p.goto(url,{waitUntil:'networkidle'});const group=p.getByRole('group',{name:'商品一覽'});await group.waitFor();const cards=group.locator(':scope > a');
  assert.match(await cards.nth(0).getAttribute('href'),/\/custom-web-design\/$/);
@@ -130,7 +132,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.close();console.log('LINE catalog',size,'PASS');
 }
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
- const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});const url='http://127.0.0.1:'+http.address().port+'/works/';
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});const url='http://127.0.0.1:'+http.address().port+'/works/';
  await p.goto(url+'?category='+encodeURIComponent('服務資訊'),{waitUntil:'networkidle'});
  const card=p.locator('[data-article-id="service-line-official-account-design-20261231"]');await card.waitFor();assert.deepEqual(await p.locator('.article-case-card').evaluateAll(x=>x.slice(0,4).map(a=>a.dataset.articleId)),['service-social-content-design-20261231','service-custom-record-card-20261231','service-line-official-account-design-20261231','service-custom-web-design-20261231']);
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));await p.screenshot({path:dest+'/line-article-list-'+size+'.png'});
@@ -143,7 +145,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.close();console.log('LINE service article',size,'PASS');
 }
 for(const [size,viewport] of Object.entries({small:{width:320,height:740},compact:{width:360,height:800},mobile:{width:390,height:844},large:{width:430,height:932},desktop:{width:1280,height:900}})){
- const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/catalog/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
  const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),8);
@@ -162,7 +164,7 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
 }
 // Owner-approved relocation: web-design detail heading and portfolio action share a row.
 for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile:{width:390,height:844},desktop:{width:1280,height:900}})){
- const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
  const base='http://127.0.0.1:'+http.address().port;
  const response=await p.goto(base+'/works/catalog/custom-web-design/',{waitUntil:'networkidle'});assert.equal(response.status(),200);
  const panel=p.getByRole('tabpanel'),row=panel.locator('[data-product-detail-heading]');
@@ -191,7 +193,7 @@ const servicePlans=[
 ];
 for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile:{width:390,height:844},desktop:{width:1280,height:900}})){
  for(const service of servicePlans){
- const p=await b.newPage({viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/catalog/'+service.slug+'/';
  const response=await p.goto(url,{waitUntil:'networkidle'});assert.equal(response.status(),200);
  const group=p.getByRole('group',{name:'服務方案選項'}),price=p.locator('[data-product-price]'),summary=p.locator('[data-selected-plan]');
@@ -218,7 +220,7 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile
  }
 }
 {
- const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  await p.goto('http://127.0.0.1:'+http.address().port+'/works/catalog/key-leather/',{waitUntil:'networkidle'});
  assert.equal(await p.locator('[data-service-plan-options]').count(),0);
  const variant=p.getByRole('button',{name:'圓形亞加力鑰匙圈',exact:true});await variant.waitFor();await variant.click();
@@ -238,7 +240,7 @@ const badgeCases=[
  {path:'/works/?category='+encodeURIComponent('服務資訊')+'&article=service-line-official-account-design-20261231',start:articleStart,locator:'[data-article-dialog] .new-badge'}
 ];
 for(const [i,badgeCase] of badgeCases.entries()){
- const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  await p.clock.install({time:new Date(badgeCase.start+day-minute)});
  await p.goto('http://127.0.0.1:'+http.address().port+badgeCase.path,{waitUntil:'domcontentloaded'});
  const badge=p.locator(badgeCase.locator);await badge.waitFor();
@@ -249,7 +251,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
 }
 // User-approved social quote sync: one article, original image and sources.
 {
- const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const p=await safePage(b,{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  const start=Date.parse('2026-12-31T23:06:26+08:00');
  await p.clock.install({time:new Date(start+24*60*60*1000-60000)});
  const base='http://127.0.0.1:'+http.address().port;
@@ -281,7 +283,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
  assert.ok(sampleDate<=route[7],'sample date within schedule');
  for(const size of [{width:320,height:780},{width:390,height:844},{width:1280,height:900}]){
   const mobile=size.width<711;
-  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',acceptDownloads:true});
+  const p=await safePage(b,{viewport:size,deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',acceptDownloads:true});
   const failures=[];p.on('pageerror',e=>failures.push(e.message));
   await p.clock.install({time:new Date(sampleDate+'T02:00:00Z')});
   await p.goto(base+'/travel-planner/#home',{waitUntil:'networkidle'});
@@ -301,6 +303,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
   if(size.width===390||size.width===1280)await p.locator('#fxPanel').screenshot({path:dest+'/travel-fx-'+size.width+'.png'});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'fx overflow '+size.width);
 
+
   assert.equal(await p.locator('.campaign-card img').count(),4);
   await p.locator('.campaign-card img').evaluateAll(async imgs=>Promise.all(imgs.map(im=>im.decode())));
   for(const view of ['home','explore','lodging','planner','saved','flights']){
@@ -308,7 +311,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'planner '+view+' '+size.width+' overflow');
   }
   await p.goto(base+'/travel-planner/#explore');
-  await p.locator('#durationFilter').selectOption('short');assert.match(await p.locator('#resultCount').innerText(),/個旅行提案/);assert.equal(await p.locator('#destinationCards [data-plan="kyoto"]').count(),0);await p.locator('#durationFilter').selectOption('');await p.locator('#destinationCards [data-plan="singapore"]').locator('xpath=ancestor::article').locator('img').evaluate(im=>im.decode());
+  await p.locator('#durationFilter').selectOption('short');assert.match(await p.locator('#resultCount').innerText(),/個旅行提案/);assert.equal(await p.locator('#destinationCards [data-plan="kyoto"]').count(),0);await p.locator('#durationFilter').selectOption('');const singaporeImg=p.locator('#destinationCards [data-plan="singapore"]').locator('xpath=ancestor::article').locator('img');assert.match(await singaporeImg.getAttribute('src'),/media\/v5-singapore\.png$/);await singaporeImg.evaluate(im=>{im.loading='eager'});await singaporeImg.scrollIntoViewIfNeeded();await p.waitForFunction(()=>{const button=document.querySelector('#destinationCards [data-plan="singapore"]');const im=button?.closest('article')?.querySelector('img');return im?.complete&&im.naturalWidth>0});await singaporeImg.evaluate(im=>im.decode());
   await p.locator('#destinationCards [data-plan="iceland-paris"]').click();await p.locator('#suggestedTripDialog').waitFor();assert.equal(await p.locator('#detailDest').inputValue(),'KEF');assert.equal(await p.locator('#detailReturnOrigin').inputValue(),'CDG');assert.match(await p.locator('.multi-note').innerText(),/KEF.*CDG/);await p.locator('#detailDate').fill(sampleDate);await p.locator('#detailFlightForm button[type=submit]').click();await p.locator('#detailSchedule h3').first().waitFor();assert.match(await p.locator('#detailSchedule').innerText(),/KEF → CDG/);assert.match(await p.locator('#detailSchedule').innerText(),/CDG → TPE/);await p.locator('#suggestedTripDialog [data-close]').click();await p.locator('#destSearch').fill('京都');
   await p.locator('#destinationCards [data-plan="kyoto"]').click();
   await p.locator('#suggestedTripDialog').waitFor({state:'visible'});
@@ -404,7 +407,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
 /* Exercise production hostname data fallback with deterministic network failure. */
 {
  const base='http://127.0.0.1:'+http.address().port;
- const p=await b.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+ const p=await safePage(b,{viewport:{width:390,height:844},acceptDownloads:true});
  const fxUrl='https://raw.githubusercontent.com/kitty840219-web/aifeiler-official/travel-rate-data/public/travel-planner/data/fx-rates.json';
  await p.route('https://www.aifeiler-design.com/**',async route=>{const u=new URL(route.request().url());const response=await p.request.get(base+u.pathname+u.search);await route.fulfill({response})});
  let attempts=0;await p.route(fxUrl,async route=>{attempts++;await route.abort()});
@@ -423,7 +426,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
  await p.close();console.log('FX public snapshot and local fallback behaviour PASS');
 }
 for(const width of [390,1280]) {
- const p=await b.newPage({viewport:{width,height:900},acceptDownloads:true});
+ const p=await safePage(b,{viewport:{width,height:900},acceptDownloads:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const base='http://127.0.0.1:'+http.address().port+'/demo/web-design/freight/';
  await p.goto(base);await p.locator('#front').waitFor();await p.locator('.approved-banner img').evaluate(im=>im.decode());assert.ok(await p.locator('.approved-banner img').evaluate(im=>im.naturalWidth>0));assert.match(await p.locator('#notice').innerText(),/作品集示範/);

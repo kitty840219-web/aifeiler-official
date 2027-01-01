@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 const PLAYLIST_IDS = [
@@ -13,6 +13,8 @@ const PLAYLIST_IDS = [
 ];
 const DEFAULT_VOLUME = 8;
 const VOLUME_KEY = "aifeiler.music.volume.v2";
+const INTENT_KEY = "aifeiler.music.intent.v1";
+let memoryIntent = true;
 
 type YTPlayer = {
   playVideo: () => void;
@@ -36,6 +38,8 @@ declare global {
           events: {
             onReady: (e: { target: YTPlayer }) => void;
             onStateChange?: (e: { target: YTPlayer; data: number }) => void;
+            onAutoplayBlocked?: () => void;
+            onError?: () => void;
           };
         }
       ) => YTPlayer;
@@ -51,8 +55,6 @@ function BackgroundMusicInner() {
   const embedded = searchParams.get("embed") === "1";
   const [playing, setPlaying] = useState(false);
   const [requested, setRequested] = useState(false);
-  const pendingPlay = useRef(false);
-  const pendingTrack = useRef<number | null>(null);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [showVolume, setShowVolume] = useState(false);
   const [showPlaylist, setShowPlaylist] = useState(false);
@@ -62,21 +64,51 @@ function BackgroundMusicInner() {
   const playerRef = useRef<YTPlayer | null>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const volumeRef = useRef(DEFAULT_VOLUME);
+  const intentRef = useRef(true);
+  const readyRef = useRef(false);
+  const needsGesture = useRef(true);
+  const actualPlaying = useRef(false);
+  const articleSuspended = useRef(false);
+  const pendingTrack = useRef<number | null>(null);
+
+  const rememberIntent = useCallback((enabled: boolean) => {
+    intentRef.current = enabled;
+    memoryIntent = enabled;
+    try { window.sessionStorage.setItem(INTENT_KEY, enabled ? "on" : "off"); } catch { /* in-memory choice remains */ }
+  }, []);
+
+  const attemptPlayback = useCallback((player = playerRef.current) => {
+    if (!player || !readyRef.current || !intentRef.current || articleSuspended.current || document.hidden || document.querySelector("[data-aifeiler-article-media]")) return;
+    needsGesture.current = true;
+    try {
+      if (pendingTrack.current !== null) {
+        player.setShuffle(false);
+        player.setLoop(true);
+        player.playVideoAt(pendingTrack.current);
+        pendingTrack.current = null;
+      } else {
+        player.playVideo();
+      }
+    } catch { /* the visible control remains available to retry */ }
+  }, []);
 
   useEffect(() => {
     if (embedded) return;
+    let active = true;
     try {
       const saved = window.localStorage.getItem(VOLUME_KEY);
       if (saved) {
         const v = Math.min(100, Math.max(0, parseInt(saved, 10)));
         if (!isNaN(v)) {
           volumeRef.current = v;
-          queueMicrotask(() => setVolume(v));
+          queueMicrotask(() => { if (active) setVolume(v); });
         }
       }
-    } catch {
-      // localStorage unavailable, use default volume
-    }
+    } catch { /* volume storage unavailable */ }
+    try { const remembered = window.sessionStorage.getItem(INTENT_KEY); intentRef.current = remembered === null ? memoryIntent : remembered !== "off"; } catch { intentRef.current = memoryIntent; }
+    articleSuspended.current = Boolean(document.querySelector("[data-aifeiler-article-media]"));
+    if (intentRef.current) queueMicrotask(() => { if (active) setRequested(true); });
+    return () => { active = false; };
   }, [embedded]);
 
   useEffect(() => {
@@ -97,93 +129,168 @@ function BackgroundMusicInner() {
         }))
       );
     });
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [embedded, showPlaylist]);
 
   useEffect(() => {
     if (embedded || !requested) return;
-
     let disposed = false;
+    const host = mountRef.current;
+    if (!host) return;
+    const previous = window.onYouTubeIframeAPIReady;
     function createPlayer() {
-      if (disposed || playerRef.current || !mountRef.current || !window.YT) return;
-      playerRef.current = new window.YT.Player(mountRef.current, {
+      if (disposed || playerRef.current || !host || !window.YT?.Player) return;
+      // The iframe API replaces its child mount; React owns only this stable host.
+      const node = document.createElement("div");
+      host.replaceChildren(node);
+      playerRef.current = new window.YT.Player(node, {
         videoId: PLAYLIST_IDS[0],
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          loop: 1,
-          playlist: PLAYLIST_IDS.slice(1).join(","),
-        },
+        playerVars: { autoplay: 0, controls: 0, playsinline: 1, loop: 1, playlist: PLAYLIST_IDS.slice(1).join(",") },
         events: {
           onReady: (e) => {
+            if (disposed) return;
+            readyRef.current = true;
             e.target.setVolume(volumeRef.current);
             e.target.setShuffle(true);
             e.target.setLoop(true);
-            if (pendingTrack.current !== null) { e.target.setShuffle(false); e.target.playVideoAt(pendingTrack.current); pendingTrack.current = null; setPlaying(true); }
-            else if (pendingPlay.current) { pendingPlay.current = false; e.target.playVideo(); setPlaying(true); }
+            attemptPlayback(e.target);
           },
           onStateChange: (e) => {
+            if (disposed) return;
             const idx = e.target.getPlaylistIndex();
             if (idx >= 0) setCurrentIndex(idx);
+            if (e.data === 1) {
+              if (!intentRef.current || articleSuspended.current || document.querySelector("[data-aifeiler-article-media]")) {
+                e.target.pauseVideo();
+                actualPlaying.current = false;
+                setPlaying(false);
+                return;
+              }
+              actualPlaying.current = true;
+              needsGesture.current = false;
+              setPlaying(true);
+            } else {
+              actualPlaying.current = false;
+              setPlaying(false);
+              if (e.data === 3) needsGesture.current = false; // buffering, not blocked
+              if (e.data === -1 || e.data === 5 || e.data === 2) needsGesture.current = true;
+            }
+          },
+          onAutoplayBlocked: () => {
+            if (disposed) return;
+            needsGesture.current = true;
+            actualPlaying.current = false;
+            setPlaying(false);
+          },
+          onError: () => {
+            if (disposed) return;
+            needsGesture.current = false;
+            actualPlaying.current = false;
+            setPlaying(false);
           },
         },
       });
     }
-
-    if (window.YT?.Player) {
+    const apiReady = () => {
+      previous?.();
       createPlayer();
-    } else {
-      const prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        prev?.();
-        createPlayer();
-      };
-      if (!document.getElementById("youtube-iframe-api")) {
-        const tag = document.createElement("script");
+    };
+    let tag: HTMLScriptElement | null = null;
+    const apiError = () => {
+      if (disposed) return;
+      tag?.remove();
+      needsGesture.current = false;
+      setRequested(false); // explicit play can retry loading the API
+    };
+    if (window.YT?.Player) createPlayer();
+    else {
+      window.onYouTubeIframeAPIReady = apiReady;
+      tag = document.getElementById("youtube-iframe-api") as HTMLScriptElement | null;
+      if (!tag) {
+        tag = document.createElement("script");
         tag.id = "youtube-iframe-api";
         tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        tag.addEventListener("error", apiError);
         document.body.appendChild(tag);
-      }
+      } else tag.addEventListener("error", apiError);
     }
     return () => {
       disposed = true;
+      readyRef.current = false;
+      actualPlaying.current = false;
+      needsGesture.current = true;
+      tag?.removeEventListener("error", apiError);
+      if (window.onYouTubeIframeAPIReady === apiReady) window.onYouTubeIframeAPIReady = previous;
       try { playerRef.current?.pauseVideo(); playerRef.current?.destroy?.(); } catch { /* player may be unloading */ }
       playerRef.current = null;
+      host.replaceChildren();
     };
+  }, [embedded, requested, attemptPlayback]);
 
-  }, [embedded, requested]);
+  useEffect(() => {
+    if (embedded) return;
+    const activate = (event: Event) => {
+      if (!event.isTrusted || !intentRef.current || !needsGesture.current || actualPlaying.current || articleSuspended.current) return;
+      if (event.target instanceof Element && event.target.closest("[data-music-control]")) return;
+      attemptPlayback();
+    };
+    const articleMedia = (event: Event) => {
+      const open = (event as CustomEvent<boolean>).detail;
+      articleSuspended.current = open;
+      if (open) {
+        playerRef.current?.pauseVideo();
+      } else if (intentRef.current) {
+        // React removes the independent iframe before resuming.
+        queueMicrotask(() => attemptPlayback());
+      }
+    };
+    const leave = () => { playerRef.current?.pauseVideo(); };
+    const restore = () => { if (intentRef.current && !actualPlaying.current) attemptPlayback(); };
+    document.addEventListener("click", activate);
+    document.addEventListener("keydown", activate);
+    window.addEventListener("aifeiler-article-media-change", articleMedia);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      document.removeEventListener("click", activate);
+      document.removeEventListener("keydown", activate);
+      window.removeEventListener("aifeiler-article-media-change", articleMedia);
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, [embedded, attemptPlayback]);
 
   if (embedded) return null;
+
+  function stopMusic() {
+    rememberIntent(false);
+    pendingTrack.current = null;
+    needsGesture.current = false;
+    try { playerRef.current?.pauseVideo(); } catch { /* still initializing */ }
+  }
 
   function handleVolumeChange(v: number) {
     setVolume(v);
     volumeRef.current = v;
-    playerRef.current?.setVolume(v);
-    try {
-      window.localStorage.setItem(VOLUME_KEY, String(v));
-    } catch {
-      // localStorage unavailable, skip persisting
-    }
+    try { playerRef.current?.setVolume(v); } catch { /* set on ready */ }
+    try { window.localStorage.setItem(VOLUME_KEY, String(v)); } catch { /* storage unavailable */ }
   }
 
   function handleListenTrack(index: number) {
-    const player = playerRef.current;
-    if (!player) { pendingTrack.current = index; setRequested(true); setShowMv(false); setShowPlaylist(false); return; }
-    player.setShuffle(false);
-    player.setLoop(true);
-    player.playVideoAt(index);
-    setPlaying(true);
+    rememberIntent(true);
+    pendingTrack.current = index;
+    setRequested(true);
     setCurrentIndex(index);
     setShowMv(false);
     setShowPlaylist(false);
+    attemptPlayback();
   }
 
   function handleWatchTrack(index: number) {
-    const player = playerRef.current;
-    player?.pauseVideo();
-    setPlaying(false);
+    // Explicitly watching a separate MV stops background music. Closing the
+    // MV does not override that choice.
+    stopMusic();
     setCurrentIndex(index);
     setShowPlaylist(true);
     setShowMv(true);
@@ -191,10 +298,10 @@ function BackgroundMusicInner() {
 
   return (
     <>
-      <div ref={mountRef} className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
+      <div ref={mountRef} data-background-music className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
 
       {showPlaylist && (
-        <div className="absolute right-0 top-[calc(100%+10px)] z-50 max-h-[78vh] w-80 overflow-y-auto rounded-2xl border border-gold/30 bg-night p-2 shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-96">
+        <div data-music-control className="absolute right-0 top-[calc(100%+10px)] z-50 max-h-[78vh] w-80 overflow-y-auto rounded-2xl border border-gold/30 bg-night p-2 shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-96">
           <div className="flex items-center justify-between px-2 py-1.5">
             <span className="text-xs font-semibold text-gold-light">播放清單</span>
             <button
@@ -261,7 +368,7 @@ function BackgroundMusicInner() {
       )}
 
       {showVolume && (
-        <div className="absolute right-0 top-[calc(100%+10px)] z-50 flex h-28 w-8 flex-col items-center gap-2 rounded-full border border-gold/30 bg-night py-3 shadow-soft">
+        <div data-music-control className="absolute right-0 top-[calc(100%+10px)] z-50 flex h-28 w-8 flex-col items-center gap-2 rounded-full border border-gold/30 bg-night py-3 shadow-soft">
           <div className="flex h-20 w-8 shrink-0 items-center justify-center">
             <input
               type="range"
@@ -285,6 +392,7 @@ function BackgroundMusicInner() {
           setShowPlaylist((v) => !v);
           setShowVolume(false);
         }}
+        data-music-control
         aria-label={showPlaylist ? "關閉播放清單" : "選擇歌曲"}
         aria-expanded={showPlaylist}
         className="flex h-9 w-8 items-center justify-center transition hover:bg-night-light"
@@ -308,7 +416,8 @@ function BackgroundMusicInner() {
             setShowMv(false);
             setShowPlaylist(false);
           }}
-          aria-label={showVolume ? "關閉音量調整" : "調整音量"}
+          data-music-control
+        aria-label={showVolume ? "關閉音量調整" : "調整音量"}
           aria-expanded={showVolume}
           className="flex h-9 w-8 items-center justify-center transition hover:bg-night-light"
         >
@@ -323,14 +432,18 @@ function BackgroundMusicInner() {
         <button
           type="button"
           onClick={() => {
-            const player = playerRef.current;
-            if (!player) { pendingPlay.current = true; setRequested(true); return; }
             setShowMv(false);
-            if (playing) player.pauseVideo();
-            else player.playVideo();
-            setPlaying(!playing);
+            if (playing) stopMusic();
+            else {
+              rememberIntent(true);
+              needsGesture.current = true;
+              setRequested(true);
+              attemptPlayback();
+            }
           }}
+          data-music-control
           aria-label={playing ? "關閉背景音樂" : "播放背景音樂"}
+          aria-pressed={playing}
           className="flex h-9 w-9 items-center justify-center rounded-r-full transition hover:bg-night-light"
         >
           {playing ? (

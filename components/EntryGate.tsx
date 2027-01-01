@@ -31,102 +31,84 @@ function InstagramIcon() {
 
 function IntroVideo({ src, poster }: { src: string; poster: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [sound, setSound] = useState<"starting" | "blocked" | "on" | "off">("starting");
-
-  // A late autoplay rejection must never override a newer user gesture.
-  const request = useRef(0);
-
-  function enableSound() {
-    const video = ref.current;
-    if (!video) return;
-    const id = ++request.current;
-    video.muted = false;
-    void video.play().then(() => {
-      if (id === request.current) setSound("on");
-    }).catch(() => {
-      if (id !== request.current) return;
-      setSound("blocked");
-      // Keep the visual background moving if the browser requires a tap.
-      video.muted = true;
-      void video.play().catch(() => {});
-    });
-  }
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    // Stop decoding frames as soon as the page is left or hidden.
-    if (!video.getAttribute("src")) video.src = src;
+    let request = 0;
+    let blocked = true;
+    let leaving = false;
+    let attempting = false;
+
+    function enableSound(gesture = false) {
+      if (leaving || document.hidden || (attempting && !gesture)) return;
+      const id = ++request;
+      attempting = true;
+      video!.muted = false;
+      void video!.play().then(() => {
+        if (id === request && !leaving) { blocked = false; attempting = false; }
+      }).catch(() => {
+        if (id !== request || leaving) return;
+        blocked = true;
+        attempting = false;
+        // Browsers may prohibit audible autoplay. Retain the visual carousel.
+        video!.muted = true;
+        void video!.play().catch(() => {});
+      });
+    }
+
+    function stop() {
+      request++;
+      attempting = false;
+      video!.muted = true;
+      video!.pause();
+    }
+    function exit() { leaving = true; stop(); }
+    function release() { stop(); video!.removeAttribute("src"); video!.load(); }
+    function resume() {
+      if (leaving || document.hidden) return;
+      if (!video!.getAttribute("src")) video!.src = src;
+      enableSound();
+    }
+    function visibility() { if (document.hidden) stop(); else resume(); }
+    function activate(event: Event) {
+      if (!event.isTrusted || leaving || (!blocked && !video!.muted)) return;
+      // Entering the site hands sound off to the interior player instead.
+      if (event.target instanceof Element && event.target.closest("[data-enter-site]")) return;
+      enableSound(true);
+    }
+
     enableSound();
-    const pause = () => { request.current++; video.pause(); };
-    const release = () => { pause(); video.removeAttribute("src"); video.load(); };
-    const resume = () => { if (!video.getAttribute("src")) video.src = src; if (!document.hidden) void video.play().catch(() => {}); };
-    const visibility = () => { if (document.hidden) pause(); else resume(); };
+    window.addEventListener("aifeiler-intro-exit", exit);
     window.addEventListener("pagehide", release);
     window.addEventListener("pageshow", resume);
     document.addEventListener("visibilitychange", visibility);
+    document.addEventListener("click", activate);
+    document.addEventListener("keydown", activate);
     return () => {
+      leaving = true;
+      window.removeEventListener("aifeiler-intro-exit", exit);
       window.removeEventListener("pagehide", release);
       window.removeEventListener("pageshow", resume);
       document.removeEventListener("visibilitychange", visibility);
+      document.removeEventListener("click", activate);
+      document.removeEventListener("keydown", activate);
       release();
     };
   }, [src]);
 
-  useEffect(() => {
-    if (sound !== "blocked" && sound !== "starting") return;
-    function activate(event: Event) {
-      if (event.target instanceof Element && event.target.closest("button, a")) return;
-      enableSound();
-    }
-    document.addEventListener("touchend", activate, { passive: true });
-    document.addEventListener("click", activate);
-    document.addEventListener("keydown", activate);
-    return () => {
-      document.removeEventListener("touchend", activate);
-      document.removeEventListener("click", activate);
-      document.removeEventListener("keydown", activate);
-    };
-  }, [sound]);
-
-  function toggleSound() {
-    const video = ref.current;
-    if (!video) return;
-    if (sound !== "on" || video.muted || video.paused) return enableSound();
-    request.current++;
-    video.muted = true;
-    setSound("off");
-  }
-
-  const audible = sound === "on";
   return (
-    <>
-      <video
-        ref={ref}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-        poster={poster}
-        src={src}
-        autoPlay
-        preload="metadata"
-        playsInline
-        loop
-        onPlaying={event => { if (!event.currentTarget.muted) setSound("on"); }}
-        onPause={() => setSound(current => current === "on" ? "blocked" : current)}
-        aria-hidden="true"
-      />
-      <button
-        type="button"
-        onClick={toggleSound}
-        aria-label={audible ? "關閉影片原聲" : "開啟影片原聲"}
-        className="absolute right-4 top-5 z-10 flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/50 bg-black/50 px-3 text-white backdrop-blur-sm"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 9h4l5-4v14l-5-4H3z" />
-          <path d={audible ? "M16 9q3 3 0 6M19 6q6 6 0 12" : "m16 10 5 5m0-5-5 5"} />
-        </svg>
-        {sound === "blocked" && <span className="text-sm font-semibold">點一下開啟原聲</span>}
-      </button>
-    </>
+    <video
+      ref={ref}
+      data-intro-video
+      className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+      poster={poster}
+      src={src}
+      preload="metadata"
+      playsInline
+      loop
+      aria-hidden="true"
+    />
   );
 }
 
@@ -188,7 +170,8 @@ function HomeCarousel() {
         <Link
           href="/story"
           prefetch={false}
-          onClick={(event) => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); window.location.assign(event.currentTarget.href); } }}
+          data-enter-site
+          onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) window.dispatchEvent(new Event("aifeiler-intro-exit")); }}
           className="mt-6 inline-flex min-w-52 items-center justify-center rounded-full bg-[#5d554e]/95 px-7 py-4 text-base font-bold tracking-[0.2em] text-white shadow-[0_8px_20px_rgba(12,9,27,0.32)] transition hover:-translate-y-0.5 hover:bg-[#756a60]"
         >
           瞭解更多

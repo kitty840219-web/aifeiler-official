@@ -54,6 +54,9 @@ jobs:
           name: accounting-screen-verification
           path: accounting-screenshots/
           if-no-files-found: ignore
+      - name: Verify homepage and background music flow without retrieving music
+        if: github.event_name == 'pull_request'
+        run: node scripts/test-music-ui.cjs
       - name: Verify six responsive design demo websites
         if: github.event_name == 'pull_request'
         run: node scripts/test-webdesign-demos.cjs

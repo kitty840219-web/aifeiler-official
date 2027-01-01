@@ -47,6 +47,13 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
     ? newestFirst.filter((article) => article.tag !== "系統維護")
     : newestFirst.filter((article) => article.tag === category);
 
+  const articleVideoOpen = Boolean(selected?.youtubeId);
+  useEffect(() => {
+    if (!articleVideoOpen) return;
+    window.dispatchEvent(new CustomEvent("aifeiler-article-media-change", { detail: true }));
+    return () => { window.dispatchEvent(new CustomEvent("aifeiler-article-media-change", { detail: false })); };
+  }, [articleVideoOpen]);
+
   useEffect(() => {
     if (!selected) return;
     const prevOverflow = document.body.style.overflow;
@@ -167,6 +174,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
               {selected.youtubeId && (
                 <div className="relative mx-auto mt-4 aspect-[9/16] w-full max-w-[320px] shrink-0 overflow-hidden rounded-2xl bg-black">
                   <iframe
+                    data-aifeiler-article-media
                     title={selected.title}
                     src={`https://www.youtube.com/embed/${selected.youtubeId}?playsinline=1`}
                     className="absolute inset-0 h-full w-full border-0"
