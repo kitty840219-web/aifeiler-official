@@ -1,10 +1,11 @@
 "use client";
 /* Approved editorial preview, ported to the official shared site layout. */
 import Image from "next/image";
-import { useState, useRef, useEffect, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from "react";
 import StoryReader from "@/components/StoryReader";
-import PortfolioMiniReader from "@/components/PortfolioMiniReader";
-import AifeilerBookMiniReader from "@/components/AifeilerBookMiniReader";
+import portfolioManifest from "@/lib/data/portfolioManifest.json";
+import { PORTFOLIO_VIEW_URL } from "@/lib/data/portfolio";
+import { BOOK_TOTAL_PAGES, bookImage } from "@/lib/data/book";
 import ShortsCarousel from "@/components/ShortsCarousel";
 import { CHAPTERS } from "@/lib/data/story";
 import { asset } from "@/lib/basePath";
@@ -15,9 +16,14 @@ export default function BrandStoryEditorial() {
  const [tab,setTab] = useState<"story"|"ivy">("story");
  const [reader,setReader] = useState<Reader|null>(null);
  const panelRef = useRef<HTMLDivElement>(null);
+ const portfolioTrigger = useRef<HTMLButtonElement>(null);
+ const bookTrigger = useRef<HTMLButtonElement>(null);
+ const closePortfolio = useCallback(()=>setReader(null),[]);
+ const returnPortfolioFocus = useCallback(()=>portfolioTrigger.current?.focus({preventScroll:true}),[]);
+ const returnBookFocus = useCallback(()=>bookTrigger.current?.focus({preventScroll:true}),[]);
  const switchTab = (next: "story"|"ivy") => {setTab(next);document.getElementById(next === "story" ? "tab-story":"tab-ivy")?.focus({preventScroll:true});};
  function onTabKey(e: KeyboardEvent<HTMLButtonElement>) {if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();switchTab(e.key==="Home"?"story":e.key==="End"?"ivy":tab==="story"?"ivy":"story");}}
- useEffect(()=>{if(reader) panelRef.current?.scrollIntoView({block:"start",behavior:"auto"});},[reader]);
+ useEffect(()=>{if(reader && reader !== "portfolio" && reader !== "book") panelRef.current?.scrollIntoView({block:"start",behavior:"auto"});},[reader]);
  useEffect(()=>{ const activateHash=()=>{const hash=window.location.hash; if(hash==="#about-author")setReader("book");else if(hash==="#story-portfolio")setReader("portfolio");}; const frame=requestAnimationFrame(activateHash); window.addEventListener("hashchange",activateHash); return()=>{cancelAnimationFrame(frame);window.removeEventListener("hashchange",activateHash);};},[]);
  return <div className="brand-story-container">
 <div className="brand-story-v6">
@@ -90,43 +96,44 @@ export default function BrandStoryEditorial() {
 <p className="story-chapter-name">02　第二章</p>
 <h3>讓一句話，成為一顆星。</h3>
 <div className="story-chapter-copy">
-<p>最初，創作只是我安放情緒的一種方式。</p>
-<p>我將那些說不出口的心事，化成一張張插畫、寫成一句句語錄，收藏在自己的創作世界裡。</p>
-<p>後來，這些文字不再只屬於我。它們走進了不同人的生活，在某個不經意的時刻，成為一份<span className="accent accent-sage">理解與陪伴</span>。</p>
-<p>我希望艾飛樂就像夜空裡的一顆小小星星，不必照亮整片天空，只願在某個人的夜晚，留下一點光。</p>
+<p>最初，創作只是我<span className="accent accent-mauve">安放情緒</span>的一種方式。我將那些說不出口的心事，化成一張張插畫、寫成一句句語錄，收藏在自己的創作世界裡。</p>
+<p>後來，這些文字不再只屬於我。它們走進了不同人的生活，在某個不經意的時刻，成為一份<span className="accent accent-sage">理解與陪伴</span>。我希望艾飛樂就像夜空裡的一顆小小星星，不必照亮整片天空，只願在某個人的夜晚，<span className="accent accent-gold">留下一點光</span>。</p>
 </div>
 </article>
 <article className="story-chapter">
 <p className="story-chapter-name">03　第三章</p>
 <h3>讓創作，走進日常</h3>
 <div className="story-chapter-copy">
-<p>2023 年，艾飛樂再次受邀接受 Podcast 專訪，也迎來更多品牌合作與創作的機會。</p>
-<p>從六月初一 8結蛋捲禮盒設計，到 MOSSERY 聯名手帳《星塵下的你》，並透過 Pop Up Asia 亞洲手創展，讓更多人認識我的作品。</p>
-<p>隨著創作逐漸累積，我也陸續與 PENKER、創客好友數位印刷及 KUSDOM 等品牌與創作夥伴合作，將插畫延伸至服飾、客製化商品、LINE 貼圖及更多生活用品。</p>
-<p>那些原本停留在螢幕上的插畫與文字，開始有了不同的模樣，成為能夠收藏、使用，也能帶在身邊的溫柔陪伴。</p>
-<p>每一次合作與嘗試，也讓我更確定自己想走的方向。</p>
+<p>2023 年，艾飛樂再次受邀接受 Podcast 專訪，也迎來更多品牌合作與創作的機會。從<span className="accent accent-mauve">六月初一 8結蛋捲禮盒設計</span>，到 <span className="accent accent-gold">MOSSERY 聯名手帳《星塵下的你》</span>，並透過 Pop Up Asia 亞洲手創展，讓更多人認識我的作品。</p>
+<p>隨著創作逐漸累積，我也陸續與 PENKER、創客好友數位印刷及 KUSDOM 等品牌與創作夥伴合作，將插畫延伸至服飾、客製化商品、LINE 貼圖及更多生活用品。那些原本停留在螢幕上的插畫與文字，開始有了不同的模樣，成為能夠收藏、使用，也能帶在身邊的<span className="accent accent-sage">溫柔陪伴</span>。</p>
+<p>每一次合作與嘗試，</p>
+<p>也讓我更確定<span className="accent accent-gold">自己想走的方向</span>。</p>
 </div>
 </article>
 <article className="story-chapter">
 <p className="story-chapter-name">04　第四章</p>
-<h3>小艾誕生，陪伴有了形狀。</h3>
+<h3>小艾誕生，陪伴有了形狀</h3>
 <div className="story-chapter-copy">
-<p>2024 年，艾飛樂迎來第一個原創 IP 角色「小艾」。戴著草帽、綁著雙辮、帶著微笑的她，總有一隻藍鳥陪在身旁。她承載著艾飛樂的創作理念，也成為語錄作品中最熟悉的身影。</p>
-<p>隨著小艾誕生，創作逐漸延伸至故事書、電子書《遺落在風中的信》、紙本作品、LINE 貼圖及生活周邊，讓原本只能透過螢幕感受到的溫柔，有了可以收藏的模樣。</p>
+<p>2024 年，艾飛樂迎來第一個<span className="accent accent-sage">原創 IP</span> 角色「<span className="accent accent-mauve">小艾</span>」。戴著草帽、綁著雙辮、帶著微笑的她，總有一隻藍鳥陪在身旁。她承載著艾飛樂的創作理念，也成為語錄作品中最熟悉的身影。</p>
+<p>隨著小艾誕生，創作逐漸延伸至故事書、電子書<span className="accent accent-gold">《遺落在風中的信》</span>、紙本作品、LINE 貼圖及生活周邊，讓原本只能透過螢幕感受到的溫柔，有了可以收藏的模樣。</p>
 <p>2025 年，艾飛樂建立官方 LINE 與 Google 商家，並透過 YouTube 開始創作動畫 MV，也逐漸探索塔羅占卜與更多不同的創作領域。</p>
-<p>我希望小艾不只是一個插畫角色，更是一份陪伴大家走過生活不同時刻的溫柔存在。</p>
+<p className="chapter-four-closing">
+<span>我希望小艾不只是一個插畫角色，</span>
+<span>更是一份陪伴大家走過生活</span>
+<span>不同時刻的<span className="accent accent-gold">溫柔存在</span>。</span>
+</p>
 </div>
 </article>
 <article className="story-chapter">
 <p className="story-chapter-name">05　第五章</p>
 <h3>打造屬於艾飛樂的創作世界</h3>
 <div className="story-chapter-copy">
-<p>2026 年，艾飛樂迎來全新的真人風格 AI 原創角色「施晏妤 Abby」。我把工作、職涯與生活裡的故事改編成短劇與影像，讓真實的感受有了新的表達方式。</p>
+<p>2026 年，艾飛樂迎來兩位真人風格 AI 原創角色「<span className="accent accent-mauve">思野與艾比</span>」。我把工作、職涯與生活裡的故事改編成短劇與影像，讓真實的感受有了新的表達方式。</p>
 <p>同年，我開始打造艾飛樂網站，希望替分散在不同平台的作品，留下一個能被完整收藏、閱讀與分享的空間。網站收進品牌故事、最新文章、插畫語錄與影音作品，也延伸出艾飛樂森林冒險、每日一句、星座運勢、塔羅占卜與聯絡頁面。</p>
 <p>森林冒險把家人化成故事角色，將回憶與想像放進遊戲；每日一句延續語錄的初心，希望大家能下載喜歡的圖文，放在手機桌面，讓一句話陪伴日常。星座運勢與塔羅占卜，則提供另一種整理心情、探索生活的方式。</p>
-<p>隨著 AI 工具越來越多，我也開始學習與運用不同的工具。但要讓產出的結果貼近心裡的畫面，仍需要不斷溝通、磨合與調整。</p>
+<p>隨著 AI 工具越來越多，我也開始學習與運用不同的工具。但要讓產出的結果貼近<span className="accent accent-sage">心裡的畫面</span>，仍需要不斷<span className="accent accent-gold">溝通、磨合與調整</span>。</p>
 <p>我會用文字、參考圖，甚至直接圈出畫面來表達；從插畫風格、人物細節、文字大小、色彩，到網站排版、動畫與操作流程，每個看似簡單的畫面，背後都經過修改、測試與重做。有時結果離想像很遠，就得重新開始。</p>
-<p>正是這些反覆的嘗試，讓我逐漸找到自己的創作方式。科技帶來更多可能，作品的方向與溫度，仍來自創作者的想法、判斷與堅持。如今大家看見的艾飛樂網站，就是這些溝通、挫折、修改與堅持，慢慢累積而成的作品。</p>
+<p>正是這些反覆的嘗試，讓我逐漸找到自己的<span className="accent accent-mauve">創作方式</span>。科技帶來更多可能，作品的方向與溫度，仍來自創作者的想法、判斷與堅持。如今大家看見的艾飛樂網站，就是這些溝通、挫折、修改與堅持，慢慢累積而成的作品。</p>
 </div>
 </article>
 <article className="story-chapter">
@@ -137,8 +144,8 @@ export default function BrandStoryEditorial() {
 <p>或許有人不理解，為什麼我要花時間做網站、遊戲和新作品；但對我來說，每一項創作都是實際練習，也是累積經驗、突破自己的方式。</p>
 <p>從社群小編，到能規劃品牌網站、互動遊戲，以及財會、人資等系統雛形，都是成長的記錄。</p>
 <p>未來無論面試、接案，或和品牌、企業合作，我希望不只用言語介紹自己，也能拿出作品，讓人看見我的想法與努力。</p>
-<p>新的一年，我會繼續開發不同的網站企劃與數位作品，讓艾飛樂承載更多經驗、能力和夢想。</p>
-<p>艾飛樂的故事，仍在繼續寫下去。</p>
+<p>新的一年，<br />我會繼續開發不同的網站企劃與數位作品，讓艾飛樂承載更多經驗、能力和夢想。</p>
+<p>艾飛樂的故事，<br />仍在繼續寫下去。</p>
 </div>
 </article>
 </div>
@@ -180,7 +187,7 @@ export default function BrandStoryEditorial() {
 <article className="year-card">
 <b>2022</b>
 <h3>品牌誕生</h3>
-<p>成立艾飛樂，開始 AI 插畫與圖文語錄。</p>
+<p>成立艾飛樂，<br />開始 AI 插畫與圖文語錄。</p>
 </article>
 <article className="year-card">
 <b>2023</b>
@@ -189,8 +196,8 @@ export default function BrandStoryEditorial() {
 </article>
 <article className="year-card">
 <b>2024</b>
-<h3>原創角色誕生</h3>
-<p>小艾登場、MOSSERY 聯名手帳《星塵下的你》。</p>
+<h3>原創 IP 角色誕生</h3>
+<p>IP 人物小艾登場、<br />MOSSERY 聯名手帳《星塵下的你》。</p>
 </article>
 <article className="year-card">
 <b>2025</b>
@@ -200,7 +207,7 @@ export default function BrandStoryEditorial() {
 <article className="year-card">
 <b>2026</b>
 <h3>打造品牌網站</h3>
-<p>施晏妤 Abby、生活短劇、官網與互動遊戲。</p>
+<p>思野與艾比、生活短劇、官網及互動遊戲。</p>
 </article>
 <article className="year-card">
 <b>2027</b>
@@ -219,7 +226,7 @@ export default function BrandStoryEditorial() {
 </div>
 <h3>李宛容 Ivy・個人作品集</h3>
 <p>以圖文、品牌與數位創作，記錄設計歷程。</p>
-<button type="button" onClick={()=>setReader(reader === "portfolio" ? null : "portfolio")} aria-expanded={reader === "portfolio"} className="archive-reader-button">閱讀原有作品集</button>
+<button ref={portfolioTrigger} type="button" onClick={()=>setReader("portfolio")} aria-haspopup="dialog" aria-expanded={reader === "portfolio"} className="archive-reader-button">閱讀原有作品集</button>
 </article>
 <article>
 <div className="archive-img">
@@ -227,7 +234,7 @@ export default function BrandStoryEditorial() {
 </div>
 <h3>《遺落在風中的信》</h3>
 <p>在電子書中，尋找一封寫給自己的信。</p>
-<button type="button" onClick={()=>setReader(reader === "book" ? null : "book")} aria-expanded={reader === "book"} className="archive-reader-button">閱讀原有電子書</button>
+<button ref={bookTrigger} type="button" onClick={()=>setReader("book")} aria-haspopup="dialog" aria-expanded={reader === "book"} className="archive-reader-button">閱讀原有電子書</button>
 </article>
 </div>
 <div className="archives-more">
@@ -256,11 +263,11 @@ export default function BrandStoryEditorial() {
 <Image src={asset("/images/brand/story-outro-new.webp")} width={1536} height={1024} unoptimized alt="全新艾飛樂風格紙藝插畫：小艾與藍鳥飛向晨光" />
 </section>
 </div>
- {reader && <div ref={panelRef} className="brand-story-reader" id={reader==="portfolio"?"story-portfolio":reader==="book"?"about-author":"story-original-media"}>
+ {reader === "portfolio" && <StoryArchiveModal key="portfolio" kind="portfolio" onClose={closePortfolio} returnFocus={returnPortfolioFocus} />}
+ {reader === "book" && <StoryArchiveModal key="book" kind="book" onClose={closePortfolio} returnFocus={returnBookFocus} />}
+ {reader && reader !== "portfolio" && reader !== "book" && <div ref={panelRef} className="brand-story-reader" id="story-original-media">
  <button type="button" className="brand-story-reader-close" onClick={()=>setReader(null)}>返回品牌故事</button>
  {reader==="story" && <StoryReader chapters={CHAPTERS} finish={{label:"返回品牌故事",onClick:()=>setReader(null)}}/>}
- {reader==="portfolio" && <PortfolioMiniReader/>}
- {reader==="book" && <AifeilerBookMiniReader/>}
  {reader==="podcast" && <div className="aspect-video relative overflow-hidden rounded-xl bg-black">
 <iframe title="宅宅出音 Podcast 採訪" src="https://www.youtube.com/embed/RUH_crJE5Es" className="absolute inset-0 h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy"/>
 </div>}
@@ -272,4 +279,30 @@ export default function BrandStoryEditorial() {
 </>}
  </div>}
  </div>;
+}
+
+const BOOK_VIEW_PAGES=Array.from({length:BOOK_TOTAL_PAGES},(_,i)=>bookImage(i+1));
+/** Uses the same original public portfolio and book page assets; no separate website or nested reader. */
+function StoryArchiveModal({kind,onClose,returnFocus}: {kind:"portfolio"|"book";onClose:()=>void;returnFocus:()=>void}) {
+ const dialog=useRef<HTMLDialogElement>(null),closeButton=useRef<HTMLButtonElement>(null);
+ const [page,setPage]=useState(0);
+ const [loaded,setLoaded]=useState(-1);
+ const start=useRef<{x:number;y:number}|null>(null);
+ const isPortfolio=kind === "portfolio";
+ const pages=isPortfolio ? portfolioManifest.pages : BOOK_VIEW_PAGES;
+ const label=isPortfolio ? "作品集" : "電子書";
+ const go=(delta:number)=>setPage(current=>Math.max(0,Math.min(pages.length-1,current+delta)));
+ useEffect(()=>{const el=dialog.current;if(!el)return; const y=window.scrollY;const rootOverflow=document.documentElement.style.overflow,bodyOverflow=document.body.style.overflow;document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";el.showModal();closeButton.current?.focus({preventScroll:true});return()=>{if(el.open)el.close();document.documentElement.style.overflow=rootOverflow;document.body.style.overflow=bodyOverflow;window.scrollTo({top:y,behavior:"instant"});returnFocus();};},[returnFocus]);
+ useEffect(()=>{if(pages[page+1]) {const next=new window.Image();next.src=asset(pages[page+1]);}},[page,pages]);
+ return <dialog ref={dialog} className={`story-portfolio-dialog ${!isPortfolio ? "story-book-dialog" : ""}`} aria-label={isPortfolio ? "李宛容 Ivy 原有作品集簡報" : "《遺落在風中的信》原有電子書"} aria-modal="true" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}} onKeyDown={e=>{if(e.target instanceof HTMLSelectElement)return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();go(e.key==="ArrowRight"?1:-1);}}}>
+  <div className="story-portfolio-panel">
+   <button ref={closeButton} type="button" aria-label={`關閉${label}`} className="story-portfolio-close" onClick={onClose}>×</button>
+   <div className="story-portfolio-slide" onTouchStart={e=>{start.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={e=>{if(!start.current)return;const dx=e.changedTouches[0].clientX-start.current.x,dy=e.changedTouches[0].clientY-start.current.y;start.current=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1);}}>
+    <Image key={page} src={asset(pages[page])} width={isPortfolio ? 1600 : 612} height={isPortfolio ? 900 : 869} unoptimized alt={`原有${label}第 ${page+1} 頁`} onLoad={()=>setLoaded(page)} draggable={false} />
+    {loaded!==page&&<span role="status" className="story-portfolio-loading">載入書頁中…</span>}
+   </div>
+   <div className="story-portfolio-controls"><button type="button" onClick={()=>go(-1)} disabled={page===0} aria-label={`${label}上一頁`}>←</button><span aria-live="polite">{page+1} / {pages.length}</span><button type="button" onClick={()=>go(1)} disabled={page===pages.length-1} aria-label={`${label}下一頁`}>→</button><select aria-label={`跳至${label}頁碼`} value={page} onChange={e=>setPage(Number(e.target.value))}>{pages.map((_,i)=><option key={i} value={i}>第 {i+1} 頁</option>)}</select></div>
+   {isPortfolio && <p className="story-portfolio-source">Canva 原作品定時同步（每小時檢查，完整更新後上線）・<a href={PORTFOLIO_VIEW_URL} target="_blank" rel="noopener noreferrer">查看 Canva 原版 ↗</a></p>}
+  </div>
+ </dialog>;
 }
