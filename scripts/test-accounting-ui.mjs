@@ -40,7 +40,13 @@ try{
   await p.getByRole("heading",{name:"會計小幫手"}).waitFor();
   const mascot=p.getByAltText(/艾飛樂原創角色小艾/);await mascot.waitFor();
   await p.waitForFunction(()=>{const i=document.querySelector('img[alt^="艾飛樂原創角色小艾"]');return i&&i.complete&&i.naturalWidth>0;});
-  await width();await p.screenshot({path:"accounting-screenshots/mobile-home.png",fullPage:true});
+  await width();
+  assert.equal(await p.getByRole("heading",{name:"會計小幫手"}).evaluate(el=>getComputedStyle(el).textAlign),"center");
+  assert.equal(await p.getByRole("button",{name:/接案與報價/}).evaluate(el=>getComputedStyle(el).textAlign),"center");
+  assert.equal(await p.locator('nav[aria-label="浮動快捷連結"]').isVisible(),false);
+  await p.evaluate(()=>scrollTo(0,0));
+  await p.screenshot({path:"accounting-screenshots/mobile-home.png",fullPage:true});
+  await p.screenshot({path:"accounting-screenshots/mobile-home-viewport.png"});
   await p.getByRole("button",{name:/接案與報價/}).click();await p.getByRole("heading",{name:"利潤試算"}).waitFor();
   await p.getByText("NT$ 6,500",{exact:true}).waitFor();await p.getByLabel("接案收入").fill("12000");await p.getByText("NT$ 8,500",{exact:true}).waitFor();
   await p.getByRole("button",{name:"立即試算"}).click();await p.getByRole("button",{name:"儲存這筆試算"}).click();await p.getByRole("status").filter({hasText:"已加入"}).waitFor();
@@ -62,7 +68,7 @@ try{
   await p.getByRole("button",{name:"編輯",exact:true}).click();await p.getByLabel("金額（NT$）").fill("200.50");await p.getByRole("button",{name:"更新這筆紀錄"}).click();await p.getByText("NT$ 200.5",{exact:true}).first().waitFor();
   await p.reload();await p.getByRole("button",{name:/每日記帳/}).click();await p.getByText("測試收入",{exact:true}).waitFor();
   dl=p.waitForEvent("download");await p.getByRole("button",{name:/下載全帳本/}).click();assert.ok((await dl).suggestedFilename().includes("backup"));
-  await width();await p.screenshot({path:"accounting-screenshots/mobile-ledger.png",fullPage:true});assert.equal(requestCount,0);
+  await width();await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:"accounting-screenshots/mobile-ledger.png",fullPage:true});assert.equal(requestCount,0);
   await p.getByRole("button",{name:"刪除",exact:true}).click();await p.getByRole("button",{name:"取消",exact:true}).click();await p.getByText("測試收入",{exact:true}).waitFor();
   await p.getByRole("button",{name:"刪除",exact:true}).click();await p.getByRole("button",{name:"確認刪除"}).click();await p.getByText("這個日期尚無記帳紀錄。").waitFor();
   await back();await p.getByLabel("輸入會計問題").fill("合成測試問題");await p.getByRole("button",{name:"送出",exact:true}).click();await p.getByText("測試回答：預估利潤為600元。").waitFor();await p.getByRole("button",{name:/開啟利潤試算工具/}).click();await p.getByRole("heading",{name:"利潤試算"}).waitFor();
