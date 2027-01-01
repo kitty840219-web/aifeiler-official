@@ -20,9 +20,11 @@ const http=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://loc
    const tabs=p.getByRole('tablist',{name:'心靈陪伴功能'});
    await tabs.waitFor();assert.equal(await tabs.getByRole('tab').count(),3);
    await p.locator('nav[aria-label="主要導覽"] a').first().waitFor(); await p.locator('nav[aria-label="浮動快捷連結"] a').first().waitFor();
-   assert.deepEqual(await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(a=>a.map(x=>x.lastElementChild.textContent)),['品牌故事','最新文章','商品型錄','森林冒險','心靈陪伴','聯絡我們']);
+   assert.deepEqual(await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(a=>a.map(x=>x.lastElementChild.textContent)),['品牌故事','最新文章','商品型錄','網站作品集','森林冒險','心靈陪伴','聯絡我們']);
    assert.equal(await p.locator('nav[aria-label="浮動快捷連結"] a').count(),4);
-   assert.ok(await p.evaluate(()=>document.querySelector('.soul-tabs').getBoundingClientRect().right <= document.querySelector('nav[aria-label="浮動快捷連結"]').getBoundingClientRect().left+1),'social rail overlap '+width+' '+theme);
+   const websiteLink=p.locator('nav[aria-label="主要導覽"] a[href="/website-collaboration/"]');assert.equal(await websiteLink.count(),1);await websiteLink.locator('img').evaluate(im=>im.decode());assert.ok(await websiteLink.locator('img').evaluate(im=>im.naturalWidth>0&&im.naturalHeight>0));
+   assert.ok(await p.evaluate(()=>document.querySelector('.soul-tabs button:last-child').getBoundingClientRect().right <= document.querySelector('nav[aria-label="浮動快捷連結"]').getBoundingClientRect().left+1),'social rail interactive overlap '+width+' '+theme);
+   if(width<701)assert.ok(await p.evaluate(()=>document.querySelector('.soul-tabs').getBoundingClientRect().right>=innerWidth-20),'outer card not wide enough '+width);
    assert.equal(await p.locator('.soul-companion h1').first().textContent(),'心靈陪伴');
    assert.match(await p.locator('.soul-companion').evaluate(el=>getComputedStyle(el).fontFamily),/Aifeiler Round/);
    const q=p.locator('#panel-quote');await q.waitFor();

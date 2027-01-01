@@ -45,7 +45,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/website-collaboration/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
+ await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
  await p.getByRole('heading',{name:'作品集示範網站',exact:true}).waitFor();
  assert.equal(await p.locator('[data-demo-card]').count(),8);assert.deepEqual(await p.locator('#demo-websites [data-demo-card]').evaluateAll(cards=>cards.map(x=>x.dataset.demoCard)),['travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio']);assert.equal(await p.locator('#demo-websites [data-new-year-card],#demo-websites [data-forest-card]').count(),0);
@@ -98,7 +98,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/';
- await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
+ await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
  const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').nth(3).getAttribute('data-article-id'),'service-custom-web-design-20261231');
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));
@@ -151,12 +151,12 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/catalog/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),6);
+ const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),7);
  for(const img of await nav.locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  const layout=await nav.locator('a').evaluateAll(links=>links.map(a=>{const img=a.querySelector('img'),inner=img.parentElement,r=a.getBoundingClientRect(),outer=inner.getBoundingClientRect(),css=getComputedStyle(img);return {href:a.getAttribute('href').replace(/\/$/,''),label:a.lastElementChild.textContent,fit:css.objectFit,overflow:getComputedStyle(inner).overflow,src:img.getAttribute('src'),nw:img.naturalWidth,nh:img.naturalHeight,x:r.x,w:r.width,h:r.height,iconx:outer.x,icony:outer.y+outer.height/2,iconw:inner.offsetWidth,iconh:inner.offsetHeight}}));
- assert.deepEqual(layout.map(x=>[x.href,x.label]),[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
+ assert.deepEqual(layout.map(x=>[x.href,x.label]),[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  assert.equal(layout.every(x=>x.fit==='contain'&&x.nw>0&&x.nh>0&&x.w>0&&x.h>0),true);
- assert.match(layout[3].src,/\/forest-game\/assets\/joy\.webp$/);assert.equal(layout[3].nw,243);assert.equal(layout[3].nh,404);assert.equal(layout[3].overflow,'visible');
+ assert.match(layout[4].src,/\/forest-game\/assets\/joy\.webp$/);assert.equal(layout[4].nw,243);assert.equal(layout[4].nh,404);assert.equal(layout[4].overflow,'visible');
  assert.equal(layout.every(x=>Math.abs(x.icony-layout[0].icony)<3&&Math.abs(x.iconw-layout[0].iconw)<1&&Math.abs(x.iconh-layout[0].iconh)<1),true);
  assert.equal(layout.every((x,i)=>i===0||x.x>=layout[i-1].x+layout[i-1].w-1),true);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
@@ -269,11 +269,11 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  const floatingLine=p.locator('nav[aria-label="浮動快捷連結"] a[title="官方 LINE"]');
  assert.equal(await floatingLine.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
  assert.equal(await p.getByRole('heading',{name:'如何使用官方 LINE',exact:true}).count(),0);
- await p.goto(base+'/shop/',{waitUntil:'networkidle'});await p.locator('#peripheral-shop').waitFor();assert.equal(await p.locator('#collaboration').count(),0);assert.equal(await p.getByRole('heading',{name:'洽談合作',exact:true}).count(),0);assert.ok(await p.locator('a[href*="/phone-cases"]').count());assert.ok(await p.locator('a[href*="line.me/S/shop/sticker/author/1140025/new"]').count());
+ await p.goto(base+'/shop/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/soul-companion'&&url.searchParams.get('tab')==='quote');await p.getByRole('tab',{name:'每日一句'}).waitFor();assert.equal(await p.locator('#peripheral-shop').count(),0);assert.equal(await p.locator('#collaboration').count(),0);assert.equal(await p.getByRole('heading',{name:'洽談合作',exact:true}).count(),0);await p.goto(base+'/works/catalog/',{waitUntil:'domcontentloaded'});await p.locator('a[href="/works/catalog/custom-web-design/"]').first().waitFor();await p.locator('nav[aria-label="主要導覽"] a[href="/works/catalog/"]').waitFor();
  await p.goto(base+'/pricing/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/works/catalog');
  await p.locator('a[href="/works/catalog/custom-web-design/"]').first().waitFor();assert.ok(await p.locator('a[href="/works/catalog/line-official-account-design/"]').count());
  assert.equal(await p.getByRole('heading',{name:/一站服務報價/}).count(),0);
- await p.close();console.log('Retired video, LINE guide, pricing and independent collaboration promo; articles, official LINE, shop, catalog and portfolio retained',size,'PASS');
+ await p.close();console.log('Retired video, LINE guide, pricing and independent collaboration promo; articles, official LINE, soul companion, catalog and portfolio retained',size,'PASS');
 }
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));

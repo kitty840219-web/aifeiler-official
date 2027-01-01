@@ -69,3 +69,18 @@ html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12p
    including the original component modals; never touch shared website chrome. */
 .soul-companion :is(h1,h2,h3,h4,h5,p,button,label,legend,small,span,a,input,select,textarea,dt,dd,li,canvas){font-family:"Aifeiler Round",var(--font-noto-sans-tc),sans-serif!important}
 .soul-companion .soul-moon{font-family:serif!important}
+/* Owner-approved wider outer cards: the paper/segmented backgrounds may extend
+   under the unchanged translucent social rail; readable/clickable contents
+   remain within the safe area. */
+@media(max-width:700px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding:16px 12px 30px}
+ .soul-intro{padding-right:65px}
+ .soul-tabs{padding-right:63px}
+ .soul-panel{border-radius:16px;background:var(--soul-card);padding:12px 59px 16px 8px}
+}
+@media(max-width:359px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding-inline:9px}
+ .soul-intro{padding-right:62px}
+ .soul-tabs{padding-right:61px}
+ .soul-panel{padding-right:56px}
+}
