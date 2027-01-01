@@ -140,9 +140,9 @@ export default function WebsiteCollaborationPage() {
         </article></PortfolioPreview>
       </section>
       <section id="demo-websites" className="relative mx-auto w-full max-w-3xl px-4 pb-20 pt-5 sm:px-6" aria-labelledby="demo-websites-heading">
-        <div className="mb-6 border-t border-paper/15 pt-7 text-center">
-          <p className="text-xs font-semibold tracking-[0.25em] text-gold-light">PORTFOLIO WEBSITE DEMOS</p>
-          <h2 id="demo-websites-heading" className="mt-2 font-serif text-2xl font-bold text-paper sm:text-3xl">作品集示範網站</h2>
+        <div className="mb-6 pt-7 text-center">
+          <h2 id="demo-websites-heading" className="font-serif text-2xl font-bold text-paper sm:text-3xl">網站設計作品集</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-paper/75 sm:text-base">從互動式網站、物流報關系統、企業財會與人資管理系統，到品牌官網、商品型錄、預約服務與個人作品集，依照不同需求，打造合適的網站體驗。</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug === "freight"), ...DEMO_SITES.filter(item => item.slug === "finance-hr"), ...DEMO_SITES.filter(item => !["travel","freight","finance-hr"].includes(item.slug))].map(item => <DemoCard key={item.slug} item={item} />)}
