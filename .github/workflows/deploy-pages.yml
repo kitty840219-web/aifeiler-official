@@ -69,6 +69,9 @@ jobs:
       - name: Verify ordinary-site rounded typography and responsive navigation
         if: github.event_name == 'pull_request'
         run: node scripts/test-global-rounded.cjs
+      - name: Verify dark-mode ordinary-site text contrast
+        if: github.event_name == 'pull_request'
+        run: node scripts/test-dark-contrast.cjs
       - name: Verify six responsive design demo websites
         if: github.event_name == 'pull_request'
         run: node scripts/test-webdesign-demos.cjs

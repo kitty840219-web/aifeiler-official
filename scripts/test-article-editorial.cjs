@@ -17,7 +17,7 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
       for(const width of [320,390,430,1280]){
         const p=await b.newPage({viewport:{width,height:width<500?844:900},deviceScaleFactor:1,isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce'});
         await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.fulfill({status:204,body:''}));
-        await p.addInitScript(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__articleShare=d}}));
+        await p.addInitScript(()=>{if(!localStorage.getItem('aifeiler.theme.v2'))localStorage.setItem('aifeiler.theme.v2','light');Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__articleShare=d}})});
         const failures=[];p.on('pageerror',e=>failures.push(e.message));
         await p.goto(base+'/story/',{waitUntil:'domcontentloaded'});await p.locator('.brand-story-v6 h1').waitFor();
         const story=await p.evaluate(()=>({h:getComputedStyle(document.querySelector('.brand-story-v6 h1')).fontFamily,b:getComputedStyle(document.querySelector('.brand-story-v6')).fontFamily}));
@@ -63,7 +63,7 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-detail-'+width+'.png'});await dialog.locator('.editorial-dialog-prose').scrollIntoViewIfNeeded();if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-prose-'+width+'.png'});
         await dialog.getByRole('button',{name:'分享文章'}).click();await p.waitForFunction(()=>window.__articleShare?.url?.includes('article=quote-new-year-bloom-20261231'));assert.equal((await p.evaluate(()=>window.__articleShare)).url,'https://www.aifeiler-design.com/works/?article=quote-new-year-bloom-20261231');
         await p.getByRole('button',{name:'關閉文章'}).click();assert.equal(await dialog.count(),0);assert.ok(!p.url().includes('article='));
-        await p.getByRole('button',{name:'切換成暗色系'}).click();await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme')&&localStorage.getItem('aifeiler.theme')==='dark');
+        await p.getByRole('button',{name:'切換成暗色系'}).click();await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme')&&localStorage.getItem('aifeiler.theme.v2')==='dark');
         await p.evaluate(()=>window.scrollTo(0,0));if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-dark-'+width+'.png'});
         await p.locator('[data-article-category="服務資訊"]').click();await p.locator('[data-article-id="service-social-content-design-20261231"]').waitFor();await p.evaluate(()=>window.scrollTo(0,0));if(engine==='chromium')await p.screenshot({path:dest+'/article-wide-services-dark-'+width+'.png'});await p.locator('[data-article-category="最新語錄"]').click();
         await card.click();await dialog.waitFor();assert.equal(await dialog.evaluate(d=>getComputedStyle(d).backgroundColor),'rgb(37, 41, 64)');
