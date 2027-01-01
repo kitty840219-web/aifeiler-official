@@ -1,29 +1,28 @@
 "use client";
 /* Approved editorial preview, ported to the official shared site layout. */
 import Image from "next/image";
-import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from "react";
-import StoryReader from "@/components/StoryReader";
+import { useState, useRef, useEffect, useCallback, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import portfolioManifest from "@/lib/data/portfolioManifest.json";
-import { PORTFOLIO_VIEW_URL } from "@/lib/data/portfolio";
 import { BOOK_TOTAL_PAGES, bookImage } from "@/lib/data/book";
 import ShortsCarousel from "@/components/ShortsCarousel";
-import { CHAPTERS } from "@/lib/data/story";
 import { asset } from "@/lib/basePath";
 import "./brand-story-editorial.css";
 
-type Reader = "story" | "portfolio" | "book" | "podcast" | "shorts";
+type MediaReader = "podcast" | "shorts" | "newyear";
+type Reader = "portfolio" | "book" | MediaReader;
 export default function BrandStoryEditorial() {
  const [tab,setTab] = useState<"story"|"ivy">("story");
  const [reader,setReader] = useState<Reader|null>(null);
- const panelRef = useRef<HTMLDivElement>(null);
+ const mediaTriggers = useRef<Record<MediaReader, HTMLButtonElement | null>>({podcast:null,shorts:null,newyear:null});
  const portfolioTrigger = useRef<HTMLButtonElement>(null);
  const bookTrigger = useRef<HTMLButtonElement>(null);
  const closePortfolio = useCallback(()=>setReader(null),[]);
  const returnPortfolioFocus = useCallback(()=>portfolioTrigger.current?.focus({preventScroll:true}),[]);
  const returnBookFocus = useCallback(()=>bookTrigger.current?.focus({preventScroll:true}),[]);
+ const returnMediaFocus = useCallback((kind:MediaReader)=>mediaTriggers.current[kind]?.focus({preventScroll:true}),[]);
+ const openMedia = (kind:MediaReader) => {window.dispatchEvent(new CustomEvent("aifeiler-article-media-change",{detail:true}));setReader(kind);};
  const switchTab = (next: "story"|"ivy") => {setTab(next);document.getElementById(next === "story" ? "tab-story":"tab-ivy")?.focus({preventScroll:true});};
- function onTabKey(e: KeyboardEvent<HTMLButtonElement>) {if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();switchTab(e.key==="Home"?"story":e.key==="End"?"ivy":tab==="story"?"ivy":"story");}}
- useEffect(()=>{if(reader && reader !== "portfolio" && reader !== "book") panelRef.current?.scrollIntoView({block:"start",behavior:"auto"});},[reader]);
+ function onTabKey(e: ReactKeyboardEvent<HTMLButtonElement>) {if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();switchTab(e.key==="Home"?"story":e.key==="End"?"ivy":tab==="story"?"ivy":"story");}}
  useEffect(()=>{ const activateHash=()=>{const hash=window.location.hash; if(hash==="#about-author")setReader("book");else if(hash==="#story-portfolio")setReader("portfolio");}; const frame=requestAnimationFrame(activateHash); window.addEventListener("hashchange",activateHash); return()=>{cancelAnimationFrame(frame);window.removeEventListener("hashchange",activateHash);};},[]);
  return <div className="brand-story-container">
 <div className="brand-story-v6">
@@ -43,14 +42,12 @@ export default function BrandStoryEditorial() {
 <span>從<span className="accent accent-mauve">一張畫</span>、<span className="accent accent-sage">一句話</span>，</span>
 <span>到一間寫下<span className="accent accent-gold">共鳴</span>的工作室。</span>
 </h1>
-<p className="lead belief">艾飛樂相信</p>
-<p className="lead">每個人的生活，都有值得被記住的<span className="accent accent-mauve">故事</span>。</p>
-<p className="lead">我們用<span className="accent accent-sage">插畫</span>記錄心情，用文字留下<span className="accent accent-gold">共鳴</span>，也結合 <span className="accent accent-mauve">AI 與數位設計</span>，為想像找到新的表達方式。</p>
-<p className="lead">希望這些作品，能在平凡的日子裡，陪你找到一點理解、<span className="accent accent-mauve">溫柔</span>，和想繼續前進的<span className="accent accent-sage">勇氣</span>。</p>
-</div>
-<div className="hero-art">
+<figure className="hero-art">
 <Image src={asset("/images/brand/story-hero-new.webp")} width={1536} height={1024} unoptimized alt="全新艾飛樂風格紙藝插畫：翻開書頁，夜空與寓意山丘" />
-<span className="art-mark">艾飛樂原創插畫 · 風格延續近期語錄作品</span>
+<figcaption className="art-mark">艾飛樂原創插畫 · 風格延續近期語錄作品</figcaption>
+</figure>
+<p className="lead belief">艾飛樂相信</p>
+<p className="lead">每個人的生活，都有值得被記住的<span className="accent accent-mauve">故事</span>。我們用<span className="accent accent-sage">插畫</span>記錄心情，用文字留下<span className="accent accent-gold">共鳴</span>，也結合 <span className="accent accent-mauve">AI 與數位設計</span>，為想像找到新的表達方式。希望這些作品，能在平凡的日子裡，陪你找到一點理解、<span className="accent accent-mauve">溫柔</span>，和想繼續前進的<span className="accent accent-sage">勇氣</span>。</p>
 </div>
 </section>
 <section className="manifesto">
@@ -158,7 +155,6 @@ export default function BrandStoryEditorial() {
 </div>
 </article>
 </div>
-<button type="button" className="archive-reader-button" onClick={()=>setReader(reader === "story" ? null : "story")} aria-expanded={reader === "story"}>閱讀原有故事播放器</button>
 </section>
 <section id="creator" className="section creator tab-panel" role="tabpanel" aria-labelledby="tab-ivy" tabIndex={0} hidden={tab !== "ivy"}>
 <div className="portrait-wrap">
@@ -242,18 +238,14 @@ export default function BrandStoryEditorial() {
 </article>
 </div>
 <div className="archives-more">
-<button type="button" onClick={()=>setReader(reader === "podcast" ? null : "podcast")} aria-expanded={reader === "podcast"} className="archive-reader-button">
-<small>INTERVIEW</small>宅宅出音 Podcast 採訪</button>
-<button type="button" onClick={()=>setReader(reader === "shorts" ? null : "shorts")} aria-expanded={reader === "shorts"} className="archive-reader-button">
-<small>FILM</small>艾比與思野・影音創作</button>
-<a href="/new-year-2027/" target="_blank" rel="noopener">
-<small>NEW YEAR 2027</small>新年祝福互動作品</a>
+<button ref={node=>{mediaTriggers.current.podcast=node;}} type="button" onClick={()=>openMedia("podcast")} aria-haspopup="dialog" aria-expanded={reader === "podcast"} className="story-media-trigger"><small>INTERVIEW</small><span>宅宅出音 Podcast 採訪</span></button>
+<button ref={node=>{mediaTriggers.current.shorts=node;}} type="button" onClick={()=>openMedia("shorts")} aria-haspopup="dialog" aria-expanded={reader === "shorts"} className="story-media-trigger"><small>FILM</small><span>思野與艾比影音創作</span></button>
+<button ref={node=>{mediaTriggers.current.newyear=node;}} type="button" onClick={()=>openMedia("newyear")} aria-haspopup="dialog" aria-expanded={reader === "newyear"} className="story-media-trigger"><small>NEW YEAR 2027</small><span>新年祝福互動作品</span></button>
 </div>
 </section>
 </div>
 <section className="cta">
 <div>
-<p className="eyebrow">下一個章節　｜　THE NEXT CHAPTER</p>
 <h2 className="closing-heading">
 <span>讓你的故事，</span>
 <span>也有自己的光。</span>
@@ -269,19 +261,8 @@ export default function BrandStoryEditorial() {
 </div>
  {reader === "portfolio" && <StoryArchiveModal key="portfolio" kind="portfolio" onClose={closePortfolio} returnFocus={returnPortfolioFocus} />}
  {reader === "book" && <StoryArchiveModal key="book" kind="book" onClose={closePortfolio} returnFocus={returnBookFocus} />}
- {reader && reader !== "portfolio" && reader !== "book" && <div ref={panelRef} className="brand-story-reader" id="story-original-media">
- <button type="button" className="brand-story-reader-close" onClick={()=>setReader(null)}>返回品牌故事</button>
- {reader==="story" && <StoryReader chapters={CHAPTERS} finish={{label:"返回品牌故事",onClick:()=>setReader(null)}}/>}
- {reader==="podcast" && <div className="aspect-video relative overflow-hidden rounded-xl bg-black">
-<iframe title="宅宅出音 Podcast 採訪" src="https://www.youtube.com/embed/RUH_crJE5Es" className="absolute inset-0 h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy"/>
-</div>}
- {reader==="shorts" && <>
-<ShortsCarousel videoIds={["iYy-q9ywHaA","h6KQl1rclN4","1hFpZvN0NT0","ONNtQSExMFo","X2LcFcb97O4"]}/>
-<p className="text-center mt-4">
-<a href="/works/?category=%E6%9C%80%E6%96%B0%E7%9F%AD%E7%89%87">更多影音創作</a>
-</p>
-</>}
- </div>}
+ {reader && reader !== "portfolio" && reader !== "book" && <StoryMediaModal key={reader} kind={reader} onClose={closePortfolio} returnFocus={returnMediaFocus} />}
+
  </div>;
 }
 
@@ -312,8 +293,34 @@ function StoryArchiveModal({kind,onClose,returnFocus}: {kind:"portfolio"|"book";
 <select aria-label={`跳至${label}頁碼`} value={page} onChange={e=>setPage(Number(e.target.value))}>{pages.map((_,i)=>
 <option key={i} value={i}>第 {i+1} 頁</option>)}</select>
 </div>
-   {isPortfolio && <p className="story-portfolio-source">Canva 原作品定時同步（每小時檢查，完整更新後上線）・<a href={PORTFOLIO_VIEW_URL} target="_blank" rel="noopener noreferrer">查看 Canva 原版 ↗</a>
-</p>}
+  </div>
+ </dialog>;
+}
+
+// All embedded story works open in place. Their players are mounted only while
+// this native dialog is open, so the existing background track is suspended
+// for the duration and resumes only if the visitor's prior intent was playing.
+const MEDIA_TITLES:Record<MediaReader,string>={podcast:"宅宅出音 Podcast 採訪",shorts:"思野與艾比影音創作",newyear:"新年祝福互動作品"};
+function StoryMediaModal({kind,onClose,returnFocus}:{kind:MediaReader;onClose:()=>void;returnFocus:(kind:MediaReader)=>void}){
+ const dialog=useRef<HTMLDialogElement>(null),close=useRef<HTMLButtonElement>(null),greeting=useRef<HTMLIFrameElement>(null);
+ useEffect(()=>{
+  const el=dialog.current;if(!el)return;
+  const y=window.scrollY,rootOverflow=document.documentElement.style.overflow,bodyOverflow=document.body.style.overflow;
+  document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";
+  el.showModal();close.current?.focus({preventScroll:true});
+  return ()=>{if(el.open)el.close();document.documentElement.style.overflow=rootOverflow;document.body.style.overflow=bodyOverflow;window.scrollTo({top:y,behavior:"instant"});returnFocus(kind);window.dispatchEvent(new CustomEvent("aifeiler-article-media-change",{detail:false}));};
+ },[kind,returnFocus]);
+ // ESC inside the original same-origin greeting also closes the containing
+ // dialog; no interception of its other interactive controls.
+ useEffect(()=>{const frame=greeting.current;if(!frame)return;let doc:Document|null=null;const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();onClose();}};const bind=()=>{try{doc?.removeEventListener("keydown",onKey);doc=frame.contentDocument;doc?.addEventListener("keydown",onKey);}catch{/* Cross-origin external links have their own controls. */}};frame.addEventListener("load",bind);bind();return()=>{frame.removeEventListener("load",bind);doc?.removeEventListener("keydown",onKey);};},[kind,onClose]);
+ return <dialog ref={dialog} className={`story-media-dialog ${kind==="newyear"?"story-media-greeting":""}`} aria-label={MEDIA_TITLES[kind]} aria-modal="true" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+  <div className="story-media-panel">
+   <header className="story-media-head"><h2>{MEDIA_TITLES[kind]}</h2><button ref={close} type="button" className="story-media-close" aria-label="關閉作品視窗" onClick={onClose}>×</button></header>
+   <div className="story-media-content">
+    {kind==="podcast"&&<div className="story-media-video"><iframe title={MEDIA_TITLES.podcast} src="https://www.youtube.com/embed/RUH_crJE5Es" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>}
+    {kind==="shorts"&&<><ShortsCarousel videoIds={["iYy-q9ywHaA","h6KQl1rclN4","1hFpZvN0NT0","ONNtQSExMFo","X2LcFcb97O4"]}/><p className="story-media-more"><a href="/works/?category=%E6%9C%80%E6%96%B0%E7%9F%AD%E7%89%87">更多影音創作</a></p></>}
+    {kind==="newyear"&&<iframe ref={greeting} title="艾飛樂2027新年互動賀卡" className="story-media-newyear" src={asset("/new-year-2027/")} allow="autoplay; fullscreen; web-share" allowFullScreen />}
+   </div>
   </div>
  </dialog>;
 }
