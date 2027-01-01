@@ -15,7 +15,6 @@ const sections = {
   '/contact': /^(app\/contact\/|components\/ContactInquiryForm)/,
   '/phone-cases': /^(app\/phone-cases\/|lib\/data\/phoneCases\.)/,
   '/pricing': /^(app\/pricing\/|lib\/data\/(pricing|quoteCalculator)\.)/,
-  '/line-guide': /^(app\/line-guide\/|components\/LineGuideCarousel)/,
   '/accounting': /^(app|lib)\/accounting\//,
 };
 

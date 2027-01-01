@@ -241,7 +241,8 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  assert.equal(await portfolio.count(),1);assert.equal((await portfolio.getAttribute('href')).replace(/\/$/,''),'/website-collaboration');
  assert.ok((await portfolio.evaluate(a=>a.previousElementSibling?.textContent || '')).includes('商品服務與工具介紹'));
  await nav.getByRole('button',{name:/商品服務與工具介紹/}).click();
- assert.deepEqual(await p.locator('#menu-group-services a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/pricing','/line-guide','/ask']);
+ assert.deepEqual(await p.locator('#menu-group-services a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/pricing','/ask']);
+ assert.equal(await nav.locator('a[href*="/line-guide"]').count(),0);
  assert.equal(await nav.locator('a[href*="/accounting"]').count(),0);
  await nav.getByRole('button',{name:/合作與聯絡/}).click();
  assert.equal(await p.locator('#menu-group-contact a[href*="website-collaboration"]').count(),0);
@@ -253,9 +254,19 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  await p.locator('main h1').first().waitFor();
  // The retired route remains a safe redirect; video and MV articles are retained.
  await p.goto(base+'/videos/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname==='/works/'&&url.searchParams.get('category')==='最新短片');
- await p.getByRole('button',{name:'最新短片',exact:true}).waitFor();await p.getByRole('button',{name:'最新MV',exact:true}).click();await p.waitForURL(url=>url.searchParams.get('category')==='最新MV');
+ await p.getByRole('button',{name:'最新短片',exact:true}).waitFor();
+ const categories=['全部文章','最新活動','最新語錄','最新短片','最新MV','工具小幫手','服務資訊','系統維護'];
+ for(const name of categories)await p.getByRole('button',{name,exact:true}).waitFor();
+ await p.getByRole('button',{name:'最新MV',exact:true}).click();await p.waitForURL(url=>url.searchParams.get('category')==='最新MV');
  assert.equal(await p.getByRole('heading',{name:'影音創作',exact:true}).count(),0);
- await p.close();console.log('Retired video menu and route; existing video article categories and portfolio retained',size,'PASS');
+ await p.goto(base+'/line-guide/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname==='/contact/');
+ await p.getByRole('link',{name:/直接用 LINE 聊聊/}).waitFor();
+ const lineContact=p.getByRole('link',{name:/直接用 LINE 聊聊/});
+ assert.equal(await lineContact.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
+ const floatingLine=p.locator('nav[aria-label="浮動快捷連結"] a[title="官方 LINE"]');
+ assert.equal(await floatingLine.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
+ assert.equal(await p.getByRole('heading',{name:'如何使用官方 LINE',exact:true}).count(),0);
+ await p.close();console.log('Retired video and LINE guide menu and route; existing video article categories, official LINE and portfolio retained',size,'PASS');
 }
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));

@@ -45,7 +45,6 @@ export const NAV = [
   { href: "/forest-adventure", label: "森林冒險" },
   { href: "/phone-cases", label: "手機殼系列" },
   { href: "/pricing", label: "服務報價" },
-  { href: "/line-guide", label: "如何使用LINE" },
   { href: "/accounting", label: "會計小幫手" },
   { href: "/shop#collaboration", label: "洽談合作" },
   { href: "/contact", label: "聯絡我們" },
