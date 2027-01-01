@@ -42,7 +42,7 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         await p.evaluate(()=>window.scrollTo(0,0));await p.evaluate(()=>document.fonts.ready);if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-light-'+width+'.png'});
         const card=p.locator('[data-article-id="quote-new-year-bloom-20261231"]');await card.click();const dialog=p.getByRole('dialog');await dialog.waitFor();assert.match(p.url(),/article=quote-new-year-bloom-20261231/);
         const original=records.find(a=>a.id==='quote-new-year-bloom-20261231');
-        assert.deepEqual(await dialog.locator('.editorial-dialog-prose p').allTextContents(),original.body);
+        assert.deepEqual(await dialog.locator('.editorial-dialog-prose p').allTextContents(),Array.from(original.body));
         const details=await dialog.evaluate(d=>{const p=d.querySelector('.editorial-dialog-prose p'),h=d.querySelector('h2');return{font:getComputedStyle(p).fontFamily,heading:getComputedStyle(h).fontFamily,body:parseFloat(getComputedStyle(p).fontSize),line:parseFloat(getComputedStyle(p).lineHeight),pAlign:getComputedStyle(p).textAlign,hAlign:getComputedStyle(h).textAlign,detailWidth:d.clientWidth,scroll:d.scrollWidth}});
         assert.match(details.font,/Noto Sans TC/);assert.match(details.heading,/Noto Serif TC/);assert.ok(details.body>=16&&details.line/details.body>=1.8&&details.pAlign==='center'&&details.hAlign==='center'&&details.scroll<=details.detailWidth+1,JSON.stringify(details));
         const img=dialog.locator('.editorial-detail-image img').first();await img.evaluate(async x=>{x.loading='eager';await x.decode()});assert.equal(await img.evaluate(x=>getComputedStyle(x).objectFit),'contain');
