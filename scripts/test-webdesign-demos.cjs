@@ -329,6 +329,13 @@ for(const [i,badgeCase] of badgeCases.entries()){
   assert.match(await p.locator('#stayEmbeddedRegion').innerText(),/祇園/);
   await p.locator('#stayMapDialog [data-close]').click();
   assert.equal(await p.locator('#stayMapDialog').isVisible(),false);
+  await p.locator('#stayDest').selectOption('iceland-paris');
+  assert.match(await p.locator('#stayInlineMap').getAttribute('src'),/Reykjavik/);
+  await p.locator('#stayInlineRegions').selectOption('paris');
+  assert.match(await p.locator('#stayInlineMap').getAttribute('src'),/Paris/);
+  assert.match(await p.locator('#stayInlineExact').getAttribute('href'),/google\.com\/maps\/search/);
+  await p.locator('#stayDest').selectOption('kyoto');
+  await p.locator('#stayCustom').fill('清水寺');await p.locator('#findStay').click();
   if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-lodging-'+size.width+'.png',fullPage:true});
   await p.locator('#stayCards [data-stay]').first().click();await p.locator('#planner').waitFor({state:'visible'});assert.match(await p.locator('#dayItems').innerText(),/住宿待確認/);
   await p.goto(base+'/travel-planner/#flights');
