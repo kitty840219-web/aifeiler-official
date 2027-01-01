@@ -45,13 +45,12 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/website-collaboration/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
+ await p.getByRole('heading',{name:'網站作品集',exact:true}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
  const interactiveHeading=p.getByRole('heading',{name:'互動式網站',exact:true});await interactiveHeading.waitFor();assert.equal(await interactiveHeading.evaluate(e=>getComputedStyle(e).textAlign),'center');
- const portfolioHeading=p.getByRole('heading',{name:'網站設計作品集',exact:true});await portfolioHeading.waitFor();assert.equal(await portfolioHeading.evaluate(e=>getComputedStyle(e.parentElement).textAlign),'center');
- await p.getByText('從互動式網站、物流報關系統、企業財會與人資管理系統，到品牌官網、商品型錄、預約服務與個人作品集，依照不同需求，打造合適的網站體驗。',{exact:true}).waitFor();
- assert.equal(await p.getByRole('heading',{name:'作品集示範網站',exact:true}).count(),0);assert.equal(await p.getByText('PORTFOLIO WEBSITE DEMOS',{exact:true}).count(),0);assert.equal(await portfolioHeading.evaluate(e=>parseFloat(getComputedStyle(e.parentElement).borderTopWidth)),0);
- assert.deepEqual(await p.locator('[data-interactive-heading],[data-new-year-card],[data-forest-card],#demo-websites-heading').evaluateAll(es=>es.map(e=>e.hasAttribute('data-interactive-heading')?'heading':e.hasAttribute('data-new-year-card')?'new-year':e.hasAttribute('data-forest-card')?'forest':'templates')),['heading','new-year','forest','templates']);
+ const topDescription=p.locator('.site-page-heading').getByText('從互動式網站、物流報關系統、企業財會與人資管理系統，到品牌官網、商品型錄、預約服務與個人作品集，依照不同需求，打造合適的網站體驗。',{exact:true});await topDescription.waitFor();assert.equal(await topDescription.evaluate(e=>getComputedStyle(e).textAlign),'center');
+ assert.equal(await p.getByText('合作案例・網站設計作品集',{exact:true}).count(),0);assert.equal(await p.getByRole('heading',{name:'作品集示範網站',exact:true}).count(),0);assert.equal(await p.getByRole('heading',{name:'網站設計作品集',exact:true}).count(),0);assert.equal(await p.getByText('PORTFOLIO WEBSITE DEMOS',{exact:true}).count(),0);assert.equal(await p.locator('#demo-websites-heading').count(),0);
+ assert.deepEqual(await p.locator('[data-interactive-heading],[data-new-year-card],[data-forest-card],#demo-websites').evaluateAll(es=>es.map(e=>e.hasAttribute('data-interactive-heading')?'heading':e.hasAttribute('data-new-year-card')?'new-year':e.hasAttribute('data-forest-card')?'forest':'templates')),['heading','new-year','forest','templates']);
  assert.equal(await p.locator('[data-demo-card]').count(),8);assert.deepEqual(await p.locator('#demo-websites [data-demo-card]').evaluateAll(cards=>cards.map(x=>x.dataset.demoCard)),['travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio']);assert.equal(await p.locator('#demo-websites [data-new-year-card],#demo-websites [data-forest-card]').count(),0);
  const cardSequence=await p.locator('[data-new-year-card], [data-forest-card], [data-demo-card], [data-enterprise-case]').evaluateAll(els=>els.map(el=>el.hasAttribute('data-new-year-card')?'new-year':el.hasAttribute('data-forest-card')?'forest':el.dataset.demoCard||'enterprise'));
  assert.deepEqual(cardSequence,['new-year','forest','travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio','enterprise']);
@@ -68,7 +67,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const freightCard=p.locator('[data-demo-card="freight"]');assert.equal(await freightCard.count(),1);assert.match(await freightCard.innerText(),/艾飛樂物流/);assert.equal(await freightCard.locator('[data-portfolio-trigger]').count(),2);await freightCard.locator('img').evaluate(async im=>{im.loading='eager';await im.decode()});assert.ok(await freightCard.locator('img').evaluate(im=>im.naturalWidth>0));
  assert.match(await travelCard.innerText(),/AIFEILER TRAVEL｜艾飛樂旅行社/);assert.match(await travelCard.innerText(),/網站參考模板作品/);
  const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-cover-20270101\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);assert.equal(await travelImg.evaluate(im=>im.naturalHeight),640);assert.match(await travelImg.getAttribute('alt'),/精品旅行網站封面/);
- await p.getByRole('heading',{name:'歷年企業合作作品集',exact:true}).waitFor();assert.equal(await p.locator('[data-enterprise-case] a[href="https://kitty840219-web.github.io/meishulin-website/"]').count(),2);
+ await p.getByRole('heading',{name:'歷年企業合作網站作品集',exact:true}).waitFor();assert.equal(await p.locator('[data-enterprise-case] a[href="https://kitty840219-web.github.io/meishulin-website/"]').count(),2);
  if(size==='mobile'){await travelCard.screenshot({path:dest+'/travel-card-mobile.png'});await p.locator('[aria-labelledby="enterprise-cases-heading"]').screenshot({path:dest+'/enterprise-last-mobile.png'});}
 
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
@@ -255,7 +254,7 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  assert.deepEqual(await p.locator('#menu-group-contact a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/contact']);
  assert.equal(await nav.locator('a[href*="#collaboration"]').count(),0);
  if(size==='mobile')await p.screenshot({path:dest+'/header-menu-website-works-mobile.png'});
- await portfolio.click();await p.waitForURL(/\/website-collaboration\/?$/);await p.getByRole('heading',{name:'品牌與網站合作案例',exact:true}).waitFor();
+ await portfolio.click();await p.waitForURL(/\/website-collaboration\/?$/);await p.getByRole('heading',{name:'網站作品集',exact:true}).waitFor();
  // Old accounting page is deliberately retained as a direct URL.
  assert.equal((await p.goto(base+'/accounting/',{waitUntil:'domcontentloaded'})).status(),200);
  await p.locator('main h1').first().waitFor();
