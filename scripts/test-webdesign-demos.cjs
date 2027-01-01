@@ -103,7 +103,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const heading=p.getByRole('heading',{name:'LINE 官方帳號設計方案｜起跳價格'});await heading.waitFor();
  const price=heading.locator('..').locator('[data-service-plan-options] button');assert.equal(await price.count(),7);
  const expected=[['圖文選單 1～3 格','NT$1,200 起跳'],['圖文選單 4～6 格','NT$1,800 起跳'],['自動回覆＋關鍵字回覆設定','NT$1,500 起跳'],['官方帳號基礎建置','NT$2,500 起跳'],['圖文選單＋按鈕連結設定','NT$2,990 起跳'],['官方帳號整合設計方案','NT$4,800 起跳'],['客製化服務','NT$1,000 起跳']];
- assert.deepEqual(await price.evaluateAll(rows=>rows.map(x=>[x.querySelector('[data-plan-label]').textContent,x.querySelector('[data-plan-price]').textContent])),expected);
+ assert.deepEqual(await price.evaluateAll(rows=>rows.map(x=>x.textContent.trim())),expected.map(x=>x[0]));assert.equal(await price.locator('[data-plan-price]').count(),0);
  const line=p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'});assert.equal(await line.getAttribute('href'),'https://lin.ee/uOHsP7k');assert.ok(await p.locator('a[href="https://s.shopee.tw/1qenaiTW3l"]').count());assert.equal(await p.getByRole('button',{name:/前往蝦皮/}).count(),0);
  assert.equal(await p.getByRole('tabpanel').locator('img').count(),9);for(const img of await p.getByRole('tabpanel').locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/line-detail-'+size+'.png'});
@@ -179,13 +179,13 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile
  const response=await p.goto(url,{waitUntil:'networkidle'});assert.equal(response.status(),200);
  const group=p.getByRole('group',{name:'服務方案選項'}),price=p.locator('[data-product-price]'),summary=p.locator('[data-selected-plan]');
  await group.waitFor();assert.equal(await group.locator('button').count(),service.options.length);assert.equal(await group.locator('img').count(),0);
- assert.deepEqual(await group.locator('button').evaluateAll(a=>a.map(e=>[e.querySelector('[data-plan-label]').textContent,e.querySelector('[data-plan-price]').textContent])),service.options);
+ assert.deepEqual(await group.locator('button').evaluateAll(a=>a.map(e=>e.textContent.trim())),service.options.map(x=>x[0]));assert.equal(await group.locator('[data-plan-price]').count(),0);
  assert.equal(await price.textContent(),service.price);assert.equal(await group.locator('button[aria-pressed=true]').count(),0);
  assert.equal(await p.getByRole('tabpanel').locator('img').count(),service.photos);
  assert.equal(await p.getByRole('link',{name:'官方 LINE 諮詢與報價 @153yhemn'}).getAttribute('href'),'https://lin.ee/uOHsP7k');
  assert.equal(await p.getByRole('link',{name:'前往蝦皮',exact:true}).getAttribute('href'),service.shopee);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
- for(const i of [1,service.options.length-1]){
+ for(const i of service.options.keys()){
   const btn=group.locator('button').nth(i);await btn.click();
   assert.equal(await btn.getAttribute('aria-pressed'),'true');assert.equal(await group.locator('button[aria-pressed=true]').count(),1);
   assert.equal(await price.textContent(),service.options[i][1]);assert.equal(await summary.textContent(),'已選擇：'+service.options[i].join('｜'));
