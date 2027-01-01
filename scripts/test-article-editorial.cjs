@@ -1,0 +1,63 @@
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
+const {createServer}=require('node:http');
+const root=path.resolve('out'),dest='webdesign-demo-screens';
+const MIME={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
+const http=createServer(async(req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root+path.sep)&&f!==root)throw Error('invalid');if((await fs.stat(f)).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',MIME[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f))}catch{res.statusCode=404;res.end('not found')}});
+const CATS=['全部文章','最新活動','最新語錄','最新短片','最新MV','工具小幫手','服務資訊','系統維護'];
+(async()=>{
+  await fs.mkdir(dest,{recursive:true});await new Promise(r=>http.listen(0,'127.0.0.1',r));
+  const base='http://127.0.0.1:'+http.address().port,source=(await fs.readFile('lib/data/articles.ts','utf8'));
+  const moduleObj={exports:{}};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{module:moduleObj,exports:moduleObj.exports});
+  const records=[...moduleObj.exports.ARTICLES,...JSON.parse(await fs.readFile('lib/data/systemMaintenance.json','utf8'))];
+  for (const [engine,type] of [['chromium',chromium],['webkit',webkit]]) {
+    const b=await type.launch({headless:true});
+    try{
+      for(const width of [320,390,430,1280]){
+        const p=await b.newPage({viewport:{width,height:width<500?844:900},deviceScaleFactor:1,isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce'});
+        await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.fulfill({status:204,body:''}));
+        await p.addInitScript(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__articleShare=d}}));
+        const failures=[];p.on('pageerror',e=>failures.push(e.message));
+        await p.goto(base+'/story/',{waitUntil:'domcontentloaded'});await p.locator('.brand-story-v6 h1').waitFor();
+        const story=await p.evaluate(()=>({h:getComputedStyle(document.querySelector('.brand-story-v6 h1')).fontFamily,b:getComputedStyle(document.querySelector('.brand-story-v6')).fontFamily}));
+        await p.goto(base+'/works/',{waitUntil:'domcontentloaded'});await p.locator('.editorial-feature').waitFor();
+        await p.waitForFunction(()=>document.documentElement.dataset.theme);
+        assert.equal(await p.locator('[data-article-category="最新語錄"]').getAttribute('aria-pressed'),'true');
+        for(const c of CATS){
+          await p.locator('[data-article-category="'+c+'"]').click();
+          const expected=records.filter(a=>c==='全部文章'?a.tag!=='系統維護':a.tag===c).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>a.id);
+          await p.waitForFunction(({c,n})=>document.querySelector('[data-article-category="'+c+'"]').getAttribute('aria-pressed')==='true'&&document.querySelectorAll('[data-article-id]').length===n,{c,n:expected.length});
+          const ids=await p.locator('[data-article-id]').evaluateAll(x=>x.map(a=>a.dataset.articleId));assert.deepEqual(ids,expected,engine+' '+width+' '+c);
+          const layout=await p.evaluate(()=>({root:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,buttons:[...document.querySelectorAll('.editorial-filters button')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1),railClear:[...document.querySelectorAll('.editorial-filters button,.editorial-card')].every(x=>{const a=x.getBoundingClientRect(),b=document.querySelector('nav[aria-label="浮動快捷連結"]')?.getBoundingClientRect();return !b||a.right<=b.left+1||a.left>=b.right-1||a.bottom<=b.top+1||a.top>=b.bottom-1}),cards:[...document.querySelectorAll('.editorial-card-title,.editorial-card-excerpt,.editorial-card-meta,.editorial-read')].every(x=>x.scrollWidth<=x.clientWidth+2||getComputedStyle(x).display==='inline')}));
+          assert.equal(layout.root<=layout.viewport+1,true,engine+' '+width+' root overflow '+c);
+          assert.ok(layout.buttons&&layout.cards&&layout.railClear,engine+' '+width+' clipping '+c);
+        }
+        await p.locator('[data-article-category="最新語錄"]').click();await p.locator('.editorial-row').first().waitFor();
+        const fonts=await p.evaluate(()=>{const h=document.querySelector('.editorial-row .editorial-card-title'),body=document.querySelector('.editorial-card-excerpt'),date=document.querySelector('.editorial-card-meta'),cat=document.querySelector('.editorial-filters button'),read=document.querySelector('.editorial-row .editorial-read');return{heading:getComputedStyle(h).fontFamily,body:getComputedStyle(body).fontFamily,headingSize:parseFloat(getComputedStyle(h).fontSize),bodySize:parseFloat(getComputedStyle(body).fontSize),dateSize:parseFloat(getComputedStyle(date).fontSize),catSize:parseFloat(getComputedStyle(cat).fontSize),readSize:parseFloat(getComputedStyle(read).fontSize)}});
+        assert.match(story.h,/Noto Serif TC/);assert.match(story.b,/Noto Sans TC/);
+        assert.match(fonts.heading,/Noto Serif TC/);assert.match(fonts.body,/Noto Sans TC/);
+        assert.ok(fonts.headingSize>=18&&fonts.bodySize>=15&&fonts.dateSize>=13&&fonts.catSize>=14&&fonts.readSize>=14,JSON.stringify(fonts));
+        const hero=p.locator('.editorial-feature img');await hero.evaluate(async x=>{await x.decode()});assert.equal(await hero.evaluate(x=>getComputedStyle(x).objectFit),'contain');
+        await p.evaluate(()=>window.scrollTo(0,0));await p.evaluate(()=>document.fonts.ready);if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-light-'+width+'.png'});
+        const card=p.locator('[data-article-id="quote-new-year-bloom-20261231"]');await card.click();const dialog=p.getByRole('dialog');await dialog.waitFor();assert.match(p.url(),/article=quote-new-year-bloom-20261231/);
+        const original=records.find(a=>a.id==='quote-new-year-bloom-20261231');
+        assert.deepEqual(await dialog.locator('.editorial-dialog-prose p').allTextContents(),Array.from(original.body));
+        const details=await dialog.evaluate(d=>{const p=d.querySelector('.editorial-dialog-prose p'),h=d.querySelector('h2');return{font:getComputedStyle(p).fontFamily,heading:getComputedStyle(h).fontFamily,body:parseFloat(getComputedStyle(p).fontSize),line:parseFloat(getComputedStyle(p).lineHeight),pAlign:getComputedStyle(p).textAlign,hAlign:getComputedStyle(h).textAlign,detailWidth:d.clientWidth,scroll:d.scrollWidth}});
+        assert.match(details.font,/Noto Sans TC/);assert.match(details.heading,/Noto Serif TC/);assert.ok(details.body>=16&&details.line/details.body>=1.8&&details.pAlign==='center'&&details.hAlign==='center'&&details.scroll<=details.detailWidth+1,JSON.stringify(details));
+        const img=dialog.locator('.editorial-detail-image img').first();await img.evaluate(async x=>{x.loading='eager';await x.decode()});assert.equal(await img.evaluate(x=>getComputedStyle(x).objectFit),'contain');
+        if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-detail-'+width+'.png'});await dialog.locator('.editorial-dialog-prose').scrollIntoViewIfNeeded();if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-prose-'+width+'.png'});
+        await dialog.getByRole('button',{name:'分享文章'}).click();await p.waitForFunction(()=>window.__articleShare?.url?.includes('article=quote-new-year-bloom-20261231'));assert.equal((await p.evaluate(()=>window.__articleShare)).url,'https://www.aifeiler-design.com/works/?article=quote-new-year-bloom-20261231');
+        await p.getByRole('button',{name:'關閉文章'}).click();assert.equal(await dialog.count(),0);assert.ok(!p.url().includes('article='));
+        await p.getByRole('button',{name:'切換成暗色系'}).click();await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme')&&localStorage.getItem('aifeiler.theme')==='dark');
+        await p.evaluate(()=>window.scrollTo(0,0));if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-dark-'+width+'.png'});
+        await card.click();await dialog.waitFor();assert.equal(await dialog.evaluate(d=>getComputedStyle(d).backgroundColor),'rgb(37, 41, 64)');
+        await p.getByRole('button',{name:'關閉文章'}).click();
+        await p.goto(base+'/works/?category='+encodeURIComponent('服務資訊')+'&article=service-line-official-account-design-20261231',{waitUntil:'domcontentloaded'});await dialog.waitFor();assert.equal(await dialog.locator('a[href="https://lin.ee/uOHsP7k"]').count(),2);
+        await p.getByRole('button',{name:'關閉文章'}).click();
+        await p.goto(base+'/works/?category=maintenance',{waitUntil:'domcontentloaded'});await p.locator('.editorial-maintenance-row').first().click();await dialog.waitFor();assert.ok(await dialog.locator('ol li').count()>0);await p.getByRole('button',{name:'關閉文章'}).click();
+        assert.deepEqual(failures,[]);console.log('ARTICLE EDITORIAL',engine,width,'PASS',JSON.stringify({fonts,details,counts:Object.fromEntries(CATS.map(c=>[c,records.filter(a=>c==='全部文章'?a.tag!=='系統維護':a.tag===c).length]))}));await p.close();
+      }
+    }finally{await b.close()}
+  }
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>http.close());

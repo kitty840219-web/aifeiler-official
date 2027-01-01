@@ -60,6 +60,9 @@ jobs:
       - name: Verify mobile horizontal viewport and contained music iframe
         if: github.event_name == 'pull_request'
         run: node scripts/test-mobile-overflow.cjs
+      - name: Verify editorial articles in light/dark and phone/desktop layouts
+        if: github.event_name == 'pull_request'
+        run: node scripts/test-article-editorial.cjs
       - name: Verify six responsive design demo websites
         if: github.event_name == 'pull_request'
         run: node scripts/test-webdesign-demos.cjs
