@@ -134,3 +134,6 @@ html[data-view-mode="mobile"] .editorial-card-excerpt{font-size:15px;line-height
   .editorial-feature .editorial-card-meta{justify-content:center}
   .editorial-card-excerpt{overflow-wrap:anywhere}
 }
+
+/* Fixed social rail remains unchanged; give filters the same safe right margin as content. */
+@media(max-width:480px){.article-editorial .editorial-filters{margin-right:54px}.editorial-subtitle{text-wrap:balance}}
