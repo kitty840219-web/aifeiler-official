@@ -17,6 +17,9 @@ async function fixture(browser,width,height,network){
  await p.route('https://noembed.com/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{"title":"測試曲目","author_name":"模擬事件"}'}));
  await p.route('https://img.youtube.com/**',r=>r.abort());
  await p.route('https://i.ytimg.com/**',r=>r.abort());
+ // No media streams from any origin (including forest or newly added media).
+ // Continue the individual mocked metadata/API rules for non-media requests.
+ await p.route('**/*',r=>r.request().resourceType()==='media'?r.abort():r.fallback());
  await p.addInitScript(()=>{
   const t=window.__musicTest={events:[],allowIntro:false,allowYT:false,index:0,players:0,activeIntro:false,activeYT:false,overlaps:0,videoId:null,seconds:0,player:null};
   const log=(name,info={})=>t.events.push({name,...info});
