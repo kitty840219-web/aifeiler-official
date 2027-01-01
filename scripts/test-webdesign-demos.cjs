@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+require('node:child_process').execFileSync(process.execPath, ['scripts/test-soul-companion.cjs'], {stdio:'inherit'});
 const assert=require('node:assert/strict');
 const dest='webdesign-demo-screens';
 const {createServer}=require('node:http'); const fs=require('node:fs/promises'); const path=require('node:path');
@@ -44,9 +45,11 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/website-collaboration/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
+ const interactiveHeading=p.getByRole('heading',{name:'互動式網站',exact:true});await interactiveHeading.waitFor();assert.equal(await interactiveHeading.evaluate(e=>getComputedStyle(e).textAlign),'center');
  await p.getByRole('heading',{name:'作品集示範網站',exact:true}).waitFor();
+ assert.deepEqual(await p.locator('[data-interactive-heading],[data-new-year-card],[data-forest-card],#demo-websites-heading').evaluateAll(es=>es.map(e=>e.hasAttribute('data-interactive-heading')?'heading':e.hasAttribute('data-new-year-card')?'new-year':e.hasAttribute('data-forest-card')?'forest':'templates')),['heading','new-year','forest','templates']);
  assert.equal(await p.locator('[data-demo-card]').count(),8);assert.deepEqual(await p.locator('#demo-websites [data-demo-card]').evaluateAll(cards=>cards.map(x=>x.dataset.demoCard)),['travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio']);assert.equal(await p.locator('#demo-websites [data-new-year-card],#demo-websites [data-forest-card]').count(),0);
  const cardSequence=await p.locator('[data-new-year-card], [data-forest-card], [data-demo-card], [data-enterprise-case]').evaluateAll(els=>els.map(el=>el.hasAttribute('data-new-year-card')?'new-year':el.hasAttribute('data-forest-card')?'forest':el.dataset.demoCard||'enterprise'));
  assert.deepEqual(cardSequence,['new-year','forest','travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio','enterprise']);
@@ -97,7 +100,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/';
- await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
  const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').nth(3).getAttribute('data-article-id'),'service-custom-web-design-20261231');
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));
@@ -150,12 +153,12 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/catalog/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),8);
+ const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),7);
  for(const img of await nav.locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  const layout=await nav.locator('a').evaluateAll(links=>links.map(a=>{const img=a.querySelector('img'),inner=img.parentElement,r=a.getBoundingClientRect(),outer=inner.getBoundingClientRect(),css=getComputedStyle(img);return {href:a.getAttribute('href').replace(/\/$/,''),label:a.lastElementChild.textContent,fit:css.objectFit,overflow:getComputedStyle(inner).overflow,src:img.getAttribute('src'),nw:img.naturalWidth,nh:img.naturalHeight,x:r.x,w:r.width,h:r.height,iconx:outer.x,icony:outer.y+outer.height/2,iconw:inner.offsetWidth,iconh:inner.offsetHeight}}));
- assert.deepEqual(layout.map(x=>[x.href,x.label]),[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ assert.deepEqual(layout.map(x=>[x.href,x.label]),[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/website-collaboration','網站作品集'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  assert.equal(layout.every(x=>x.fit==='contain'&&x.nw>0&&x.nh>0&&x.w>0&&x.h>0),true);
- assert.match(layout[3].src,/\/forest-game\/assets\/joy\.webp$/);assert.equal(layout[3].nw,243);assert.equal(layout[3].nh,404);assert.equal(layout[3].overflow,'visible');
+ assert.match(layout[4].src,/\/forest-game\/assets\/joy\.webp$/);assert.equal(layout[4].nw,243);assert.equal(layout[4].nh,404);assert.equal(layout[4].overflow,'visible');
  assert.equal(layout.every(x=>Math.abs(x.icony-layout[0].icony)<3&&Math.abs(x.iconw-layout[0].iconw)<1&&Math.abs(x.iconh-layout[0].iconh)<1),true);
  assert.equal(layout.every((x,i)=>i===0||x.x>=layout[i-1].x+layout[i-1].w-1),true);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
@@ -262,17 +265,17 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  await p.getByRole('button',{name:'最新MV',exact:true}).click();await p.waitForURL(url=>url.searchParams.get('category')==='最新MV');
  assert.equal(await p.getByRole('heading',{name:'影音創作',exact:true}).count(),0);
  await p.goto(base+'/line-guide/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/contact');
- await p.getByRole('link',{name:/直接用 LINE 聊聊/}).waitFor();
- const lineContact=p.getByRole('link',{name:/直接用 LINE 聊聊/});
+ await p.getByRole('link',{name:/透過官方 LINE 聯絡/}).waitFor();
+ const lineContact=p.getByRole('link',{name:/透過官方 LINE 聯絡/});
  assert.equal(await lineContact.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
  const floatingLine=p.locator('nav[aria-label="浮動快捷連結"] a[title="官方 LINE"]');
  assert.equal(await floatingLine.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
  assert.equal(await p.getByRole('heading',{name:'如何使用官方 LINE',exact:true}).count(),0);
- await p.goto(base+'/shop/',{waitUntil:'networkidle'});await p.locator('#peripheral-shop').waitFor();assert.equal(await p.locator('#collaboration').count(),0);assert.equal(await p.getByRole('heading',{name:'洽談合作',exact:true}).count(),0);assert.ok(await p.locator('a[href*="/phone-cases"]').count());assert.ok(await p.locator('a[href*="line.me/S/shop/sticker/author/1140025/new"]').count());
+ await p.goto(base+'/shop/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/soul-companion'&&url.searchParams.get('tab')==='quote');await p.getByRole('tab',{name:'每日一句'}).waitFor();assert.equal(await p.locator('#peripheral-shop').count(),0);assert.equal(await p.locator('#collaboration').count(),0);assert.equal(await p.getByRole('heading',{name:'洽談合作',exact:true}).count(),0);await p.goto(base+'/works/catalog/',{waitUntil:'domcontentloaded'});await p.locator('a[href="/works/catalog/custom-web-design/"]').first().waitFor();await p.locator('nav[aria-label="主要導覽"] a[href="/works/catalog/"]').waitFor();
  await p.goto(base+'/pricing/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/works/catalog');
  await p.locator('a[href="/works/catalog/custom-web-design/"]').first().waitFor();assert.ok(await p.locator('a[href="/works/catalog/line-official-account-design/"]').count());
  assert.equal(await p.getByRole('heading',{name:/一站服務報價/}).count(),0);
- await p.close();console.log('Retired video, LINE guide, pricing and independent collaboration promo; articles, official LINE, shop, catalog and portfolio retained',size,'PASS');
+ await p.close();console.log('Retired video, LINE guide, pricing and independent collaboration promo; articles, official LINE, soul companion, catalog and portfolio retained',size,'PASS');
 }
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));
@@ -548,6 +551,41 @@ for(const width of [320,390,1280]){
  await p.locator('#roleLogout').click();await p.getByRole('button',{name:'員工後台登入'}).click();await p.locator('#roleLoginForm button').click();await p.getByRole('button',{name:'登入示範員工工作台'}).click();await p.locator('tr').filter({hasText:leaveId}).waitFor();assert.match(await p.locator('tr').filter({hasText:leaveId}).innerText(),/已核准/);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
  await p.screenshot({path:dest+'/finance-hr-employee-'+width+'.png'});await p.close();console.log('Public finance/HR role workflows and downloads',width,'PASS');
+}
+
+// Contact editorial v3: preserve real contact endpoints and all inquiry fields while
+// reviewing the draft locally. No external request or clipboard side-effect is allowed.
+for(const width of [320,390,430,1280])for(const theme of ['light','dark']){
+ const base='http://127.0.0.1:'+http.address().port;
+ const p=await b.newPage({viewport:{width,height:900},deviceScaleFactor:1,isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
+ let outbound=0;
+ await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===base&&!(/\.(?:mp4|m4a|mp3|wav|ogg|aac)(?:$|\?)/i.test(u.pathname))&&!u.pathname.endsWith('/analytics.js'))return r.continue();if(u.hostname==='line.me')outbound++;return r.abort()});
+ await p.addInitScript(theme=>{localStorage.setItem('aifeiler.theme',theme);sessionStorage.setItem('aifeiler-view-mode-v2',innerWidth>=768?'desktop':'mobile');Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.__contactDemoCopy=text}},configurable:true});HTMLMediaElement.prototype.play=function(){return Promise.resolve()};HTMLMediaElement.prototype.pause=function(){}},theme);
+ await p.goto(base+'/contact/',{waitUntil:'domcontentloaded'});const page=p.locator('[data-contact-editorial]');await page.waitFor();
+ await p.getByRole('heading',{name:'聯絡我們',exact:true}).waitFor();await p.getByText('每一份創作，都從一次對話開始。',{exact:true}).waitFor();
+ assert.equal(await p.getByRole('link',{name:/透過官方 LINE 聯絡/}).getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
+ assert.equal(await p.locator('a[aria-label="掃描 QR code 或點擊加入艾飛樂官方 LINE"]').getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
+ const qr=page.locator('img[alt="艾飛樂官方 LINE QR code"]');await qr.evaluate(img=>img.decode());assert.equal(await qr.evaluate(img=>img.naturalWidth),540);
+ const art=page.locator('img[alt="小艾帶著筆記本，聆聽你的想法"]');await art.evaluate(img=>img.decode());
+ let geometry=await page.evaluate(el=>{const a=el.querySelector('header img').getBoundingClientRect(),h=el.querySelector('h1').getBoundingClientRect(),b=el.getBoundingClientRect();return {art:[a.left,a.right,a.top,a.bottom],heading:[h.left,h.right,h.top,h.bottom],scroll:document.documentElement.scrollWidth,w:document.documentElement.clientWidth,body:document.body.scrollWidth,bodyW:document.body.clientWidth,page:[b.left,b.right],align:getComputedStyle(el.querySelector('h1')).textAlign}});
+ if(width<768){const rail=await page.evaluate(el=>{const card=el.querySelector('section'),form=el.querySelector('form'),controls=[...form.querySelectorAll('input:not([type=checkbox]),textarea,button[type=submit]')],social=document.querySelector('nav[aria-label="浮動快捷連結"]');return {frame:card.getBoundingClientRect().width,railLeft:social.getBoundingClientRect().left,controlRight:Math.max(...controls.map(c=>c.getBoundingClientRect().right))}});assert.ok(rail.frame>=width-28,'Paper frame is unnecessarily narrow '+JSON.stringify(rail));assert.ok(rail.controlRight<=rail.railLeft+1,'Interactive control under social rail '+JSON.stringify(rail));}
+ assert.ok(geometry.art[1]<=geometry.heading[0]+3,'Contact hero not horizontally aligned '+JSON.stringify(geometry));assert.ok(geometry.art[2]<geometry.heading[3]&&geometry.art[3]>geometry.heading[2]);assert.equal(geometry.align,'center');assert.ok(geometry.scroll<=geometry.w+1&&geometry.body<=geometry.bodyW+1);
+ const form=page.locator('form[data-contact-inquiry]');assert.equal(await form.locator('input[required]').count(),3);assert.equal(await form.locator('input[name=contactTime]').count(),4);assert.equal(await form.locator('input[name=serviceType]').count(),6);
+ const submit=form.getByRole('button',{name:/整理 LINE 聯絡訊息/});await submit.click();assert.equal(await form.locator('[data-contact-draft]').count(),0);
+ await form.locator('input[name=name]').fill('測試用戶');await form.locator('input[name=email]').fill('contact-qa@example.test');await form.locator('input[name=phone]').fill('0900000000');
+ await submit.click();await form.getByText(/至少選擇一個方便聯絡時間/).waitFor();assert.equal(await form.locator('[data-contact-draft]').count(),0);
+ await form.locator('input[name=contactTime]').first().check();await form.locator('input[name=serviceType]').first().check();await form.locator('textarea[name=details]').fill('虛構需求，不傳送');
+ await submit.click();const draft=form.locator('[data-contact-draft]');await draft.waitFor();const content=await draft.locator('textarea').inputValue();assert.match(content,/contact-qa@example.test/);assert.match(content,/塔羅個人占卜（單題 NT\$400／套餐 NT\$1,000）/);assert.match(content,/虛構需求，不傳送/);
+ const target=await draft.getByRole('link',{name:'自行開啟官方 LINE'}).getAttribute('href');assert.ok(target.startsWith('https://line.me/R/oaMessage/%40153yhemn/?'));assert.equal(decodeURIComponent(new URL(target).search.slice(1)),content);assert.equal(outbound,0);assert.ok(p.url().endsWith('/contact/'));
+ await draft.getByRole('button',{name:'複製訊息'}).click();assert.equal(await p.evaluate(()=>window.__contactDemoCopy),content);assert.equal(outbound,0);
+ await form.locator('textarea[name=details]').fill('更新虛構需求');assert.equal(await draft.count(),0);
+ assert.match(await page.locator('iframe[title="艾飛樂數位文創個人工作室 Google 地圖"]').getAttribute('src'),/maps\.google\.com\/maps\?cid=11364658897775536074/);
+ assert.match(await page.getByRole('link',{name:/查看 Google 評價/}).getAttribute('href'),/google\.com\/maps\?cid=11364658897775536074/);
+ await p.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const end=await page.evaluate(el=>{const link=[...el.querySelectorAll('a')].find(a=>a.textContent.includes('查看 Google 評價')),nav=document.querySelector('.site-bottom-nav');return {bottom:link.getBoundingClientRect().bottom,navTop:nav.getBoundingClientRect().top}});
+ assert.ok(end.bottom<=end.navTop,'Contact bottom navigation overlaps final map action '+JSON.stringify(end));await p.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
+ if(width===390||width===1280){await p.screenshot({path:dest+'/contact-editorial-'+theme+'-'+width+'.png',fullPage:true});}
+ await p.close();console.log('Contact editorial real QR/LINE/local form/hero alignment/bottom safe area',width,theme,'PASS');
 }
 
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});

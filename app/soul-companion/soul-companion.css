@@ -1,0 +1,86 @@
+.soul-companion{--soul-bg:#f5ecde;--soul-card:#fff9ed;--soul-ink:#4b405e;--soul-muted:#6c5f7a;--soul-edge:#d3bf9f;--soul-soft:#e1d9eb;--soul-active:#665579;color:var(--soul-ink);background:radial-gradient(ellipse at 14% 3%,#f9e7c1,transparent 31%),radial-gradient(ellipse at 90% 72%,#dcd2e960,transparent 42%),var(--soul-bg);padding:24px 46px 42px;max-width:1180px;margin:auto;overflow-wrap:break-word;min-width:0;font-family:"Aifeiler Round",var(--font-noto-sans-tc),sans-serif}
+html:not([data-theme="light"]) .soul-companion{--soul-bg:#201c43;--soul-card:#30294f;--soul-ink:#f6e9d4;--soul-muted:#d3bfd6;--soul-edge:#88749b;--soul-soft:#504362;--soul-active:#dec49d;background:radial-gradient(ellipse at 14% 3%,#65486855,transparent 31%),radial-gradient(ellipse at 90% 72%,#585b7d35,transparent 42%),var(--soul-bg)}
+.soul-companion *, .soul-companion h1,.soul-companion h2,.soul-companion h3,.soul-companion .font-serif{font-family:"Aifeiler Round",var(--font-noto-sans-tc),sans-serif}
+.soul-companion [hidden]{display:none!important}
+.soul-intro{position:relative;overflow:hidden;isolation:isolate;border:1px solid #bda16b77;border-radius:24px;padding:26px 24px;text-align:center;color:#f9efdf;background:radial-gradient(ellipse at 16% 80%,#a88ea548,transparent 42%),radial-gradient(ellipse at 85% 10%,#a9886a3d,transparent 38%),#302b50;box-shadow:0 8px 20px #29203e18}
+.soul-intro:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 14% 17%,#e7d5ad 1px,transparent 2px),radial-gradient(circle at 83% 37%,#e7d5ad 1px,transparent 2px);background-size:72px 83px,113px 91px;opacity:.55}
+.soul-intro-content{display:grid;grid-template-columns:120px minmax(0,1fr) 90px;align-items:center;gap:10px}
+.soul-intro-art{width:108px;margin:auto}
+.soul-intro-art img{width:100%;height:auto;display:block;object-fit:contain;border:0;border-radius:0;background:none;filter:none}
+.soul-kicker{font-size:11px;letter-spacing:.22em;color:#ead5a7}
+.soul-intro h1{font-size:clamp(2rem,4.8vw,3.2rem);margin:5px 0 10px;color:#fff5df;line-height:1.2;font-weight:700}
+.soul-intro-copy p:last-child{line-height:1.75;font-size:16px;color:#eadedb}
+.soul-moon{font-size:56px;line-height:1;color:#ead29d;font-family:serif!important}
+.soul-tabs{display:flex;gap:5px;background:var(--soul-soft);border:1px solid var(--soul-edge);border-radius:16px;padding:5px;margin:20px auto 28px}
+.soul-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;color:var(--soul-ink);padding:9px 5px;font-size:16px;font-weight:700;border-radius:12px;white-space:nowrap;min-height:54px}
+.soul-tabs button img{width:34px;height:34px;object-fit:contain;flex-shrink:0}
+.soul-tabs button[aria-selected="true"]{background:var(--soul-card);color:var(--soul-ink);box-shadow:0 3px 10px #29203e22}
+.soul-tabs button:focus-visible,.soul-companion :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--soul-active);outline-offset:2px}
+.soul-panel{min-width:0;max-width:920px;margin:auto}
+.soul-panel>.site-inset-page,.soul-panel>div:first-child{background:transparent!important;padding:0!important;color:var(--soul-ink)}
+.soul-panel .site-page-heading{margin:0 0 22px!important;padding:0!important}
+.soul-panel .site-page-heading h1{font-size:clamp(1.45rem,3.6vw,2rem)!important;font-weight:700;line-height:1.45;color:var(--soul-ink)}
+.soul-zodiac .site-page-heading .animate-float-slow,.soul-tarot .site-page-heading .animate-glow-pulse{display:none}
+.soul-companion .soul-zodiac .grid-cols-3{gap:10px}
+.soul-companion .soul-zodiac .grid-cols-3 button{background:var(--soul-card);border-color:var(--soul-edge);box-shadow:none}
+.soul-companion .soul-zodiac .grid-cols-3 button span{color:var(--soul-ink)}
+.soul-companion .soul-zodiac .grid-cols-3 button img{object-fit:contain}
+.soul-companion .soul-zodiac .max-w-3xl{padding-inline:0}
+.soul-companion .soul-tarot>div{max-width:720px;padding-inline:0!important}
+.soul-companion .soul-tarot .site-page-heading p{color:var(--soul-muted)}
+.soul-companion .soul-quote canvas{font-family:"Aifeiler Round",var(--font-noto-sans-tc),sans-serif!important}
+.soul-quote [class*="world"]{--ink:var(--soul-ink);--muted:var(--soul-muted);--line:var(--soul-edge);color:var(--soul-ink)}
+.soul-quote [class*="world"] [class*="favoriteSection"]{background:var(--soul-card)}
+html:not([data-theme="light"]) .soul-quote [class*="world"] [class*="readable"] span,html:not([data-theme="light"]) .soul-quote [class*="world"] [class*="favoriteItem"] p{color:var(--soul-muted)}
+html:not([data-theme="light"]) .soul-quote [class*="world"] [class*="caption"]{color:var(--soul-muted)}
+@media(max-width:700px){
+ .soul-companion{padding:16px 40px 30px 12px}
+ .soul-intro{padding:15px 8px 18px;border-radius:19px}
+ .soul-intro-content{grid-template-columns:minmax(0,1fr);gap:1px;position:relative}
+ .soul-intro-art{width:62px}
+ .soul-intro h1{font-size:32px}
+ .soul-intro-copy p:last-child{font-size:14px}
+ .soul-moon{position:absolute;top:12px;right:14px;font-size:38px}
+ .soul-tabs{margin:13px 0 24px;gap:2px;padding:4px;border-radius:13px}
+ .soul-tabs button{font-size:14px;gap:3px;flex-direction:column;padding:6px 1px}
+ .soul-tabs button img{width:29px;height:29px}
+ .soul-panel .site-page-heading h1{font-size:23px!important}
+ .soul-companion .soul-zodiac .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .soul-companion .soul-tarot>div{gap:18px}
+ .soul-companion .soul-tarot .flex.flex-wrap.justify-center button{padding-inline:12px}
+}
+html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12px 40px}
+@media(min-width:701px){html[data-view-mode="mobile"] .soul-intro-content{grid-template-columns:1fr;position:relative}html[data-view-mode="mobile"] .soul-intro-art{width:62px}html[data-view-mode="mobile"] .soul-moon{position:absolute;top:12px;right:14px;font-size:38px}html[data-view-mode="mobile"] .soul-tabs button{flex-direction:column;font-size:14px;gap:3px}html[data-view-mode="mobile"] .soul-tabs button img{width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){.soul-companion *{scroll-behavior:auto!important}}
+/* Keep the official, unmodified 58px social rail from overlapping the tabs,
+   artwork, or inputs on an actual phone. */
+@media(max-width:700px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding-left:12px;padding-right:70px}
+}
+@media(max-width:359px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding-left:9px;padding-right:68px}
+ .soul-tabs button{font-size:13px}
+}
+@media(min-width:701px){
+ html[data-view-mode="mobile"] .soul-companion{padding-inline:20px}
+}
+/* Original quote module and tarot utility classes declare their own fonts.
+   Scope the approved genuine rounded typeface to every central text element,
+   including the original component modals; never touch shared website chrome. */
+.soul-companion :is(h1,h2,h3,h4,h5,p,button,label,legend,small,span,a,input,select,textarea,dt,dd,li,canvas){font-family:"Aifeiler Round",var(--font-noto-sans-tc),sans-serif!important}
+.soul-companion .soul-moon{font-family:serif!important}
+/* Owner-approved wider outer cards: the paper/segmented backgrounds may extend
+   under the unchanged translucent social rail; readable/clickable contents
+   remain within the safe area. */
+@media(max-width:700px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding:16px 12px 30px}
+ .soul-intro{padding-right:65px}
+ .soul-tabs{padding-right:63px}
+ .soul-panel{border-radius:16px;background:var(--soul-card);padding:12px 59px 16px 8px}
+}
+@media(max-width:359px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding-inline:9px}
+ .soul-intro{padding-right:62px}
+ .soul-tabs{padding-right:61px}
+ .soul-panel{padding-right:56px}
+}

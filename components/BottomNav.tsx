@@ -13,10 +13,9 @@ const TABS = [
   { href: "/story", label: "品牌故事", avatar: "/images/nav/nav-story.webp", badge: "bg-lavender/20" },
   { href: "/works", label: "最新文章", avatar: "/images/nav/nav-works.webp", badge: "bg-rose-300/20" },
   { href: "/works/catalog", label: "商品型錄", avatar: "/images/nav/nav-catalog.webp", badge: "bg-gold/20" },
+  { href: "/website-collaboration", label: "網站作品集", avatar: "/images/articles/ivy-digital-portfolio-cutout.webp", badge: "bg-lavender/20" },
   { href: "/forest-adventure", label: "森林冒險", avatar: "/forest-game/assets/joy.webp", badge: "bg-gold/20" },
-  { href: "/shop", label: "每日一句", avatar: "/images/nav/nav-shop.webp", badge: "bg-emerald-300/20" },
-  { href: "/horoscope", label: "星座運勢", avatar: "/images/nav/nav-horoscope.webp", badge: "bg-sky-300/20" },
-  { href: "/tarot", label: "塔羅占卜", avatar: "/images/nav/nav-tarot.webp", badge: "bg-violet-300/20" },
+  { href: "/soul-companion", label: "心靈陪伴", avatar: "/images/nav/nav-horoscope.webp", badge: "bg-violet-300/20" },
   { href: "/contact", label: "聯絡我們", avatar: "/images/nav/nav-contact.webp", badge: "bg-amber-300/20" },
 ];
 
@@ -47,7 +46,7 @@ function BottomNavInner() {
       <div className="mx-auto flex max-w-md items-stretch justify-between px-2">
         {TABS.map((tab) => {
           const isCatalog = pathname.replace(/\/$/, "") === "/works/catalog" || (pathname.startsWith("/works") && searchParams.get("category") === "catalog");
-          const active = tab.href === "/works/catalog" ? isCatalog : tab.href === "/works" ? pathname.startsWith("/works") && !isCatalog : tab.href === "/story" ? pathname.startsWith("/story") || pathname.startsWith("/about") : tab.href === "/shop" ? pathname.startsWith("/shop") || pathname.startsWith("/daily-quote") : pathname.startsWith(tab.href);
+          const active = tab.href === "/works/catalog" ? isCatalog : tab.href === "/works" ? pathname.startsWith("/works") && !isCatalog : tab.href === "/story" ? pathname.startsWith("/story") || pathname.startsWith("/about") : tab.href === "/soul-companion" ? ["/soul-companion", "/shop", "/daily-quote", "/horoscope", "/tarot"].some(path => pathname.replace(/\/$/, "") === path) : pathname.startsWith(tab.href);
           const tapped = justTapped === tab.href && (tab.href !== "/works/catalog" || active);
           const badge = tab.href === "/works/catalog" && !active ? "bg-transparent" : tab.badge;
           return (
@@ -64,8 +63,8 @@ function BottomNavInner() {
                   active ? "scale-110 shadow-[0_0_14px_4px_rgba(236,206,143,0.55)]" : "opacity-60"
                 } ${tapped ? "animate-glow-pulse" : ""}`}
               >
-                <span className={`relative flex h-8 w-8 items-center justify-center ${tab.href === "/forest-adventure" ? "overflow-visible" : "overflow-hidden rounded-full"}`}>
-                  <Image src={asset(tab.avatar)} alt="" fill sizes="32px" className={tab.href === "/forest-adventure" ? "object-contain p-[1px]" : "object-contain"} />
+                <span className={`relative flex h-8 w-8 items-center justify-center ${(tab.href === "/forest-adventure" || tab.href === "/website-collaboration") ? "overflow-visible" : "overflow-hidden rounded-full"}`}>
+                  <Image src={asset(tab.avatar)} alt="" fill sizes="32px" className={(tab.href === "/forest-adventure" || tab.href === "/website-collaboration") ? "object-contain p-[1px]" : "object-contain"} />
                 </span>
                 {tapped &&
                   SPARKLES.map((s, i) => (

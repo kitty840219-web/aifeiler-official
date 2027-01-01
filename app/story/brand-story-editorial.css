@@ -570,3 +570,7 @@ html:not([data-theme="light"]) .story-media-head{background:#272638}
 html:not([data-theme="light"]) .story-ending-footer{background:#28243d}
 .story-ending-footer-copy{max-width:70rem;margin:auto;padding:24px 16px calc(144px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;line-height:1.65;font-weight:500;overflow-wrap:anywhere}
 @media(max-width:480px){.story-ending-footer-copy{padding:20px 12px calc(128px + env(safe-area-inset-bottom,0px));font-size:13px}}
+
+/* Owner permits paper/card edges beneath the unchanged fixed social shortcuts. */
+@container brand-story (max-width: 640px){.brand-story-v6 .editorial,.brand-story-v6 .manifesto,.brand-story-v6 .cta{padding-inline:16px}.brand-story-v6 .timeline article{padding-inline:14px 42px}}
+@container brand-story (max-width: 340px){.brand-story-v6 .editorial,.brand-story-v6 .manifesto,.brand-story-v6 .cta{padding-inline:14px}}

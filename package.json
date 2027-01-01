@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "predev": "node scripts/recent-content.mjs",
-    "prebuild": "node scripts/generate-maintenance-articles.mjs && node scripts/recent-content.mjs",
+    "prebuild": "node scripts/prepare-soul-font.mjs && node scripts/generate-maintenance-articles.mjs && node scripts/recent-content.mjs",
     "test:maintenance": "node --test scripts/generate-maintenance-articles.test.mjs",
     "test:quotes": "node --test scripts/test-quote-calendar.mjs",
     "dev": "next dev",
@@ -14,7 +14,8 @@
     "sync:portfolio": "node scripts/import-portfolio-pages.cjs",
     "test:portfolio": "node --test scripts/import-portfolio-pages.test.cjs",
     "test:accounting": "node --test scripts/test-accounting.mjs",
-    "test:accounting:ui": "node scripts/test-accounting-ui.mjs"
+    "test:accounting:ui": "node scripts/test-accounting-ui.mjs",
+    "test:soul:ui": "node scripts/test-soul-companion.cjs"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",

@@ -115,6 +115,7 @@ export default function WebsiteCollaborationPage() {
         </div>
       </section>
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-8 sm:px-6" aria-label="品牌與網站合作案例">
+        <h2 data-interactive-heading className="text-center font-serif text-2xl font-bold text-paper sm:text-3xl">互動式網站</h2>
         <PortfolioPreview slug="new-year" title="艾飛樂送你一份2027新年驚喜" category="原創互動網站作品" url={asset("/new-year-2027/")}><article data-new-year-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
           <button data-portfolio-trigger type="button" className="block w-full" aria-label="開啟艾飛樂2027新年驚喜">
             <Image src={asset("/images/website-collaboration/new-year-2027-portfolio-banner.webp")} alt="艾飛樂新年驚喜的橫式作品集封面，台北101與歡樂新年插畫" width={1200} height={630} className="h-auto w-full object-contain" sizes="(max-width: 768px) 100vw, 720px" />
