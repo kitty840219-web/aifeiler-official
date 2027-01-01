@@ -19,7 +19,6 @@ function FooterInner() {
           </p>
           <p>用插畫與文字，陪你走過每個黑夜。</p>
         </div>
-        <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-relaxed text-paper/80">本站使用第一方匿名流量統計（頁面、點擊、來源、裝置與粗略地區，非身分識別）；不記錄姓名、輸入內容或完整網址。<button type="button" data-analytics-optout className="ml-2 underline underline-offset-2">管理匿名統計</button></p>
         <div className="mt-4 text-center">
           <ReplayIntroButton />
         </div>

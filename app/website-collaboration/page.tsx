@@ -90,7 +90,7 @@ function DemoCard({ item }: { item: (typeof DEMO_SITES)[number] }) {
                 <h3 className="mt-2 font-serif text-xl font-bold text-paper">{item.name}</h3>
                 <p className="mt-1 text-xs font-semibold tracking-wider text-paper/70">{item.brand}</p>
                 <p className="mb-4 mt-3 text-sm leading-relaxed text-paper/75">{item.description}</p>
-                <button type="button" data-portfolio-trigger aria-label={`開啟${item.name}示範網站`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟示範網站<span aria-hidden="true">↗</span></button>
+                <button type="button" data-portfolio-trigger aria-label={`開啟${item.name}作品介紹`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟作品介紹<span aria-hidden="true">↗</span></button>
               </div>
             </article></PortfolioPreview>);
 }
@@ -136,7 +136,6 @@ export default function WebsiteCollaborationPage() {
         <div className="mb-6 border-t border-paper/15 pt-7 text-center">
           <p className="text-xs font-semibold tracking-[0.25em] text-gold-light">PORTFOLIO WEBSITE DEMOS</p>
           <h2 id="demo-websites-heading" className="mt-2 font-serif text-2xl font-bold text-paper sm:text-3xl">作品集示範網站</h2>
-          <p className="mt-3 text-sm leading-relaxed text-paper/70">網站參考模板作品・七款可實際操作的響應式網站。<br />以下為自主設計展示，並非實際合作客戶。</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug === "freight"), ...DEMO_SITES.filter(item => !["travel","freight"].includes(item.slug))].map(item => <DemoCard key={item.slug} item={item} />)}
