@@ -65,7 +65,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  for(const slug of list){
   const card=p.locator('[data-demo-card="'+slug+'"]');
-  const btn=card.getByRole('button',{name:/開啟.*示範網站/});assert.equal(await btn.count(),1);
+  const btn=card.getByRole('button',{name:/開啟.*作品介紹/});assert.equal(await btn.count(),1);assert.match(await btn.innerText(),/開啟作品介紹/);
   const img=card.locator('img');await img.evaluate(async x=>{x.loading='eager';await x.decode();});assert.ok(await img.evaluate(x=>x.naturalWidth>0));
  }
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/collaboration-'+size+'.png',fullPage:true});
