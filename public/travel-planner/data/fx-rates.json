@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T03:55:07+08:00",
+  "checkedAt": "2027-01-02T07:44:17+08:00",
   "banks": [
     {
       "id": "bot",
@@ -138,7 +138,7 @@
       "quoteKind": "官方牌告",
       "quoteAt": "2026-12-31T23:00:00+08:00",
       "retrievedAt": "2027-01-02T03:54:27+08:00",
-      "status": "ok",
+      "status": "failed",
       "rates": {
         "USD": {
           "spotBuy": 33.024,
@@ -224,7 +224,8 @@
           "cashBuy": 4.867,
           "cashSell": 5.032
         }
-      }
+      },
+      "message": "官方來源本次無法確認，保留最近成功資料。"
     },
     {
       "id": "tbb",
@@ -233,95 +234,94 @@
       "terms": "https://www.tbb.com.tw/zh-tw/about/legal-disclaimers/statements/privacy-copyrights",
       "quoteKind": "官方收盤",
       "quoteAt": "2026-12-31T16:11:00+08:00",
-      "retrievedAt": "2027-01-02T00:52:41+08:00",
-      "status": "failed",
+      "retrievedAt": "2027-01-02T07:43:27+08:00",
+      "status": "ok",
       "rates": {
         "USD": {
-          "spotBuy": 33.045,
-          "spotSell": 33.145,
           "cashBuy": 32.895,
-          "cashSell": 33.295
+          "cashSell": 33.295,
+          "spotBuy": 33.045,
+          "spotSell": 33.145
         },
         "AUD": {
-          "spotBuy": 21.33,
-          "spotSell": 21.53,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 21.33,
+          "spotSell": 21.53
         },
         "CAD": {
-          "spotBuy": 22.83,
-          "spotSell": 23.03,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 22.83,
+          "spotSell": 23.03
         },
         "HKD": {
-          "spotBuy": 4.196,
-          "spotSell": 4.246,
           "cashBuy": 4.161,
-          "cashSell": 4.281
+          "cashSell": 4.281,
+          "spotBuy": 4.196,
+          "spotSell": 4.246
         },
         "GBP": {
-          "spotBuy": 41.74,
-          "spotSell": 42.14,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 41.74,
+          "spotSell": 42.14
         },
         "SGD": {
-          "spotBuy": 25.3,
-          "spotSell": 25.48,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 25.3,
+          "spotSell": 25.48
         },
         "ZAR": {
-          "spotBuy": 1.78,
-          "spotSell": 1.88,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 1.78,
+          "spotSell": 1.88
         },
         "SEK": {
-          "spotBuy": 3.063,
-          "spotSell": 3.163,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 3.063,
+          "spotSell": 3.163
         },
         "CHF": {
-          "spotBuy": 37.84,
-          "spotSell": 38.04,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 37.84,
+          "spotSell": 38.04
         },
         "JPY": {
-          "spotBuy": 0.2017,
-          "spotSell": 0.2057,
           "cashBuy": 0.1997,
-          "cashSell": 0.2077
+          "cashSell": 0.2077,
+          "spotBuy": 0.2017,
+          "spotSell": 0.2057
         },
         "THB": {
-          "spotBuy": 0.9555,
-          "spotSell": 0.9915,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 0.9555,
+          "spotSell": 0.9915
         },
         "EUR": {
-          "spotBuy": 34.77,
-          "spotSell": 35.17,
           "cashBuy": 34.47,
-          "cashSell": 35.47
+          "cashSell": 35.47,
+          "spotBuy": 34.77,
+          "spotSell": 35.17
         },
         "NZD": {
-          "spotBuy": 17.55,
-          "spotSell": 17.75,
           "cashBuy": null,
-          "cashSell": null
+          "cashSell": null,
+          "spotBuy": 17.55,
+          "spotSell": 17.75
         },
         "CNY": {
-          "spotBuy": 4.94,
-          "spotSell": 4.986,
           "cashBuy": 4.84,
-          "cashSell": 5.046
+          "cashSell": 5.046,
+          "spotBuy": 4.94,
+          "spotSell": 4.986
         }
-      },
-      "message": "官方來源本次無法確認，保留最近成功資料。"
+      }
     },
     {
       "id": "hwa",
@@ -329,8 +329,8 @@
       "source": "https://www.hwataibank.com.tw/personal/rate01-01/",
       "terms": "https://www.hwataibank.com.tw/public/privacy-2/",
       "quoteKind": "官方資料讀取時間",
-      "quoteAt": "2027-01-02T03:54:00+08:00",
-      "retrievedAt": "2027-01-02T03:54:51+08:00",
+      "quoteAt": "2027-01-02T07:43:00+08:00",
+      "retrievedAt": "2027-01-02T07:43:32+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -407,8 +407,8 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T03:54:00+08:00",
-        "cash": "2027-01-02T03:54:00+08:00"
+        "spot": "2027-01-02T07:43:00+08:00",
+        "cash": "2027-01-02T07:43:00+08:00"
       }
     },
     {
@@ -419,7 +419,7 @@
       "quoteKind": "官方更新日期時間",
       "quoteAt": "2027-01-02T03:54:54+08:00",
       "retrievedAt": "2027-01-02T03:54:55+08:00",
-      "status": "ok",
+      "status": "failed",
       "rates": {
         "HKD": {
           "spotBuy": 4.191,
@@ -503,7 +503,8 @@
       "sourceTimes": {
         "spot": "2027-01-02T03:54:54+08:00",
         "cash": "2027-01-02T03:54:54+08:00"
-      }
+      },
+      "message": "官方來源本次無法確認，保留最近成功資料。"
     },
     {
       "id": "feib",
@@ -511,8 +512,8 @@
       "source": "https://ebank.feib.com.tw/APPMBK/FinancialInfo/exchangeRate",
       "terms": "https://www.feib.com.tw/detail?id=311",
       "quoteKind": "官方查詢時間（即期／現鈔分列）",
-      "quoteAt": "2027-01-02T03:55:01+08:00",
-      "retrievedAt": "2027-01-02T03:55:07+08:00",
+      "quoteAt": "2027-01-02T07:44:15+08:00",
+      "retrievedAt": "2027-01-02T07:44:17+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -571,7 +572,7 @@
         },
         "CAD": {
           "spotBuy": 22.84,
-          "spotSell": 23,
+          "spotSell": 23.0,
           "cashBuy": null,
           "cashSell": null
         },
@@ -595,8 +596,8 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T03:55:01+08:00",
-        "cash": "2027-01-02T03:55:07+08:00"
+        "spot": "2027-01-02T07:44:15+08:00",
+        "cash": "2027-01-02T07:44:16+08:00"
       }
     }
   ]
