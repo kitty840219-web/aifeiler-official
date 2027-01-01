@@ -7,20 +7,23 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import type { Article } from "@/lib/data/articles";
-import TagChip from "@/components/TagChip";
 import { asset } from "@/lib/basePath";
 import { ARTICLE_THUMBNAILS } from "@/lib/data/imageThumbnails";
+import { SITE } from "@/lib/data/site";
 
 export default function ArticleList({ articles }: { articles: Article[] }) {
   const searchParams = useSearchParams();
+  const [shareStatus, setShareStatus] = useState("");
   const [selected, setSelected] = useState<Article | null>(() => articles.find(article => article.id === searchParams.get("article")) ?? null);
   function openArticle(article: Article) {
+    setShareStatus("");
     setSelected(article);
     const url = new URL(window.location.href);
     url.searchParams.set("article", article.id);
     window.history.replaceState(null, "", url);
   }
   function closeArticle() {
+    setShareStatus("");
     setSelected(null);
     const url = new URL(window.location.href);
     url.searchParams.delete("article");
@@ -47,6 +50,20 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
     ? newestFirst.filter((article) => article.tag !== "系統維護")
     : newestFirst.filter((article) => article.tag === category);
 
+  async function shareArticle(article: Article) {
+    const url = new URL("/works/", SITE.url);
+    if (category !== "最新語錄") url.searchParams.set("category", category);
+    url.searchParams.set("article", article.id);
+    try {
+      if (navigator.share) await navigator.share({ title: article.title, url: url.href });
+      else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url.href);
+        setShareStatus("已複製正式文章連結");
+      } else setShareStatus(url.href);
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) setShareStatus(url.href);
+    }
+  }
   const articleVideoOpen = Boolean(selected?.youtubeId);
   useEffect(() => {
     if (!articleVideoOpen) return;
@@ -65,112 +82,94 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
 
   return (
     <>
-      <div className="mx-auto max-w-[92rem] px-4">
-        <div className="site-article-filters mb-9 flex flex-wrap justify-center gap-3">
+      <div className="editorial-list">
+        <div className="site-article-filters editorial-filters" role="group" aria-label="文章分類">
           {categories.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setCategory(item)}
-              className={`rounded-full border px-5 py-2.5 text-sm font-bold tracking-wide transition sm:px-7 sm:text-base ${
-                category === item
-                  ? "border-paper-dark bg-paper-dark text-night-dark shadow-soft"
-                  : "border-paper/35 bg-white/10 text-paper hover:border-paper/70 hover:bg-white/20"
-              }`}
-            >
-              <NewBadge time={updates[item]} />
-              {item}
+            <button key={item} type="button" data-article-category={item} aria-label={item} aria-pressed={category === item}
+              onClick={() => setCategory(item)}>
+              {item === "全部文章" ? "全部" : item}<NewBadge time={updates[item]} />
             </button>
           ))}
         </div>
-
-        {category === "系統維護" && <h2 className="mb-4 text-center font-serif text-xl font-bold text-paper">系統維護</h2>}
-        <div className={category === "系統維護" ? "mx-auto max-w-5xl divide-y divide-[#b9adc6] border-y border-[#b9adc6]" : "article-case-grid"}>
-        {displayedArticles.map((a, index) => a.tag === "系統維護" ? (
-          <button
-            key={a.id}
-            type="button"
-            onClick={() => openArticle(a)}
-            className="maintenance-title-row block w-full px-2 py-4 text-center text-[#2b2a5c] transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514368] sm:px-4"
-            style={{ gridColumn: "1 / -1" }}
-          >
-            <h3 className="font-serif font-semibold leading-relaxed" style={{ fontSize: "15px" }}><NewBadge time={articleTime(a)} /><time dateTime={a.date} className="whitespace-nowrap">{a.date}</time>{" ｜ "}{a.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "")}</h3>
-          </button>
+        {category === "系統維護" ? (
+          <div className="editorial-list-body editorial-maintenance">
+            <h2 className="editorial-section-title">系統維護</h2>
+            {displayedArticles.map(a => (
+              <button key={a.id} type="button" onClick={() => openArticle(a)} data-article-id={a.id}
+                className="editorial-maintenance-row">
+                <NewBadge time={articleTime(a)} /><time dateTime={a.date}>{a.date}</time>
+                <span>{a.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "")}</span>
+              </button>
+            ))}
+          </div>
         ) : (
-          <button
-            key={a.id}
-            type="button"
-            onClick={() => openArticle(a)}
-            data-article-id={a.id}
-            className="article-case-card group self-start bg-white text-center transition hover:-translate-y-1"
-          >
-            <div className="article-case-image relative overflow-hidden bg-paper">
-              {a.youtubeId ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`https://i.ytimg.com/vi/${a.youtubeId}/hqdefault.jpg`} alt={`${a.title}影片封面`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  <span aria-hidden="true" className="absolute inset-0 grid place-items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-xl text-[#2b2a5c] shadow">▶</span></span>
-                </>
-              ) : (a.heroImage || a.image) ? (
-                <Image
-                  src={asset(ARTICLE_THUMBNAILS[a.heroImage || a.image || ""] || a.heroImage || a.image || "")}
-                  alt={`${a.title}主題插畫`}
-                  fill
-                  className="object-contain transition duration-500"
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  priority={index < 2}
-                />
-              ) : null}
-            </div>
-            <div className="article-case-info">
-              <div className="article-case-meta flex items-center gap-3 text-xs text-[#514d70]">
-                <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-                  <span className="article-case-author">{a.tag === "系統維護" ? "艾飛樂系統更新" : "艾飛樂創作分享"}</span>
-                  <time dateTime={a.date} className="whitespace-nowrap">{a.date}</time>
-                  <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
-                    <NewBadge time={articleTime(a)} />
-                    <span className="article-case-tag rounded-full px-3 py-1.5 text-xs font-bold">{a.tag}</span>
-                  </span>
+          <div className="editorial-list-body">
+            <div className="editorial-article-grid" data-article-count={displayedArticles.length}>
+              {displayedArticles.map((a, index) => (
+                <div className={index === 0 ? "editorial-feature-slot" : "editorial-row-slot"} key={a.id}>
+                  {index === 1 && <h2 className="editorial-section-title">近期文章</h2>}
+                  <button type="button" onClick={() => openArticle(a)} data-article-id={a.id}
+                    className={`article-case-card editorial-card ${index === 0 ? "editorial-feature" : "editorial-row"}`}>
+                    {index === 0 && <span className="editorial-feature-label">最新精選</span>}
+                    <div className="editorial-card-image">
+                      {a.youtubeId ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`https://i.ytimg.com/vi/${a.youtubeId}/hqdefault.jpg`} alt={`${a.title}影片封面`} loading="lazy" className="editorial-video-thumb" />
+                          <span className="editorial-play" aria-hidden="true">▶</span>
+                        </>
+                      ) : (a.heroImage || a.image) ? (
+                        <Image src={asset(ARTICLE_THUMBNAILS[a.heroImage || a.image || ""] || a.heroImage || a.image || "")}
+                          alt={`${a.title}主題插畫`} fill className="object-contain" sizes={index === 0 ? "(min-width: 768px) 420px, 42vw" : "(min-width: 768px) 320px, 26vw"} priority={index === 0} />
+                      ) : null}
+                    </div>
+                    <div className="editorial-card-text">
+                      <h3 className="editorial-card-title">{a.title}</h3>
+                      <div className="editorial-card-meta">
+                        <time dateTime={a.date}>{a.date.replaceAll("-", ".")}</time>
+                        <span>{a.tag}</span><NewBadge time={articleTime(a)} />
+                      </div>
+                      <p className="editorial-card-excerpt">{a.excerpt}</p>
+                      <span className="editorial-read">{a.youtubeId ? (a.tag === "最新MV" ? "觀看 MV" : "觀看短片") : "閱讀文章"}</span>
+                    </div>
+                  </button>
                 </div>
-              </div>
-              <h3 className="article-case-title font-serif font-bold text-[#2b2a5c]">{a.title}</h3>
-              <p className="article-case-excerpt mt-3 line-clamp-2 text-sm leading-relaxed text-[#403d61]">{a.excerpt}</p>
-              <p className="article-case-read-more text-sm font-bold text-gold-dark">{a.youtubeId ? (a.tag === "最新MV" ? "觀看 MV →" : "觀看短片 →") : "閱讀全文 →"}</p>
+              ))}
             </div>
-          </button>
-        ))}
-        </div>
+          </div>
+        )}
         {displayedArticles.length === 0 && (
-          <div className="rounded-[2rem] border border-gold/20 bg-white/65 px-6 py-14 text-center text-paper shadow-card">
-            <p className="font-serif text-2xl font-bold">{category === "最新短片" ? "最新短片即將更新" : `${category}即將更新`}</p>
-            <p className="mt-3 text-sm text-paper/65">{category === "最新短片" ? "新的影音創作將在這裡與你見面。" : "下一篇想留下的話，正在慢慢寫成圖與故事。"}</p>
+          <div className="editorial-empty">
+            <p>{category === "最新短片" ? "最新短片即將更新" : `${category}即將更新`}</p>
+            <p>{category === "最新短片" ? "新的影音創作將在這裡與你見面。" : "下一篇想留下的話，正在慢慢寫成圖與故事。"}</p>
           </div>
         )}
       </div>
 
       {selected && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 pt-8"
+          className="editorial-dialog-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 pt-8"
           onClick={closeArticle}
         >
-          <div className="relative h-full max-h-[85svh] w-full max-w-[430px]" onClick={(e) => e.stopPropagation()}>
+          <div className="editorial-dialog-shell relative h-full max-h-[85svh] w-full max-w-[620px]" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={closeArticle}
               aria-label="關閉文章"
-              className="absolute -right-2 -top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-gold text-xl font-bold text-night-dark shadow-soft transition hover:bg-gold-light"
+              className="editorial-dialog-close absolute -right-2 -top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full text-xl font-bold shadow-soft"
             >
               ✕
             </button>
-            <div role="dialog" aria-modal="true" aria-labelledby="article-dialog-title" data-article-dialog={selected.id} className="flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] border border-gold/30 bg-white p-6 text-[#2b2a5c] shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div className="article-dialog-meta mb-2 flex shrink-0 flex-col items-center gap-1.5">
+            <div role="dialog" aria-modal="true" aria-labelledby="article-dialog-title" data-article-dialog={selected.id} className="editorial-dialog flex h-full w-full flex-col overflow-y-auto rounded-[1.5rem] shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="article-dialog-meta editorial-dialog-meta mb-2 flex shrink-0 flex-col items-center gap-1.5">
                 <NewBadge time={articleTime(selected)} />
-                <TagChip tone="gold">{selected.tag}</TagChip>
-                <time dateTime={selected.publishedAt ?? selected.date} className="text-xs tabular-nums text-[#514d70]">
+                <span className="editorial-dialog-tag">{selected.tag}</span>
+                <time dateTime={selected.publishedAt ?? selected.date} className="editorial-dialog-date tabular-nums">
                   {selected.publishedAt ? new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(new Date(selected.publishedAt)) : selected.date}
                 </time>
               </div>
-              <h2 id="article-dialog-title" className="article-dialog-title font-serif font-bold text-[#2b2a5c]">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
+              <h2 id="article-dialog-title" className="article-dialog-title editorial-dialog-title">{selected.tag === "系統維護" ? selected.title.replace(/^\d{4}-\d{2}-\d{2}｜/, "") : selected.title}</h2>
+              {selected.excerpt && selected.excerpt !== selected.body[0] && <p className="editorial-dialog-summary">{selected.excerpt}</p>}
               {selected.youtubeId && (
                 <div className="relative mx-auto mt-4 aspect-[9/16] w-full max-w-[320px] shrink-0 overflow-hidden rounded-2xl bg-black">
                   <iframe
@@ -183,23 +182,23 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
                   />
                 </div>
               )}
-              {selected.heroImage && (
-                <div className="relative mt-4 aspect-square w-full shrink-0 overflow-hidden rounded-2xl border border-gold/20 bg-white">
-                  <Image src={asset(selected.heroImage)} alt={`${selected.title}主題插畫`} fill className="object-contain" sizes="398px" />
+              {(selected.heroImage || selected.image) && (
+                <div className="editorial-detail-image relative mt-4 aspect-square w-full shrink-0 overflow-hidden rounded-2xl">
+                  <Image src={asset(selected.heroImage || selected.image || "")} alt={`${selected.title}主題插畫`} fill className="object-contain" sizes="(min-width: 768px) 560px, 90vw" />
                 </div>
               )}
-              {selected.primaryLink && <Link href={selected.primaryLink.href} className="mt-4 block shrink-0 rounded-full bg-gold px-4 py-3 text-center text-sm font-semibold text-night-dark transition hover:bg-gold-light">{selected.primaryLink.label}</Link>}
+              {selected.primaryLink && <Link href={selected.primaryLink.href} className="editorial-dialog-link">{selected.primaryLink.label}</Link>}
               {selected.galleryImages?.map((image) => (
                 <div
                   key={image.src}
-                  className={`relative mt-4 w-full shrink-0 overflow-hidden rounded-2xl border border-gold/20 bg-white ${
+                  className={`editorial-detail-image relative mt-4 w-full shrink-0 overflow-hidden rounded-2xl ${
                     image.aspect === "portrait" ? "aspect-[3/4]" : image.aspect === "square" ? "aspect-square" : "aspect-[3/2]"
                   }`}
                 >
-                  <Image src={asset(image.src)} alt={image.alt} fill className="object-contain" sizes="398px" />
+                  <Image src={asset(image.src)} alt={image.alt} fill className="object-contain" sizes="(min-width: 768px) 560px, 90vw" />
                 </div>
               ))}
-              <div className="site-prose mt-4 space-y-4 whitespace-pre-line break-words text-sm leading-7 text-[#403d61]">
+              <div className="editorial-dialog-prose mt-4 whitespace-pre-line break-words">
                 {selected.tag === "系統維護" ? (
                   <>
                     <p className="text-left">{selected.body[0]}</p>
@@ -215,11 +214,13 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="mt-6 block rounded-full bg-gold px-4 py-3 text-center text-sm font-semibold text-night-dark transition hover:bg-gold-light"
+                  className="editorial-dialog-link"
                 >
                   {link.label}
                 </Link>
               ))}
+              <button type="button" className="editorial-dialog-share" onClick={() => void shareArticle(selected)}>分享文章</button>
+              {shareStatus && <p className="editorial-share-status" role="status">{shareStatus}</p>}
             </div>
           </div>
         </div>
