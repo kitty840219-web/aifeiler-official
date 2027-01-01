@@ -8,3 +8,6 @@ next-env.d.ts
 
 *.tsbuildinfo
 lib/data/recentContent.json
+
+# Pinned OFL full glyph fallback generated and checksum-verified before build.
+public/fonts/soul/GenSenRounded2TC-R.otf

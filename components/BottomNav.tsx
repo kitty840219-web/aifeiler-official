@@ -14,9 +14,7 @@ const TABS = [
   { href: "/works", label: "最新文章", avatar: "/images/nav/nav-works.webp", badge: "bg-rose-300/20" },
   { href: "/works/catalog", label: "商品型錄", avatar: "/images/nav/nav-catalog.webp", badge: "bg-gold/20" },
   { href: "/forest-adventure", label: "森林冒險", avatar: "/forest-game/assets/joy.webp", badge: "bg-gold/20" },
-  { href: "/shop", label: "每日一句", avatar: "/images/nav/nav-shop.webp", badge: "bg-emerald-300/20" },
-  { href: "/horoscope", label: "星座運勢", avatar: "/images/nav/nav-horoscope.webp", badge: "bg-sky-300/20" },
-  { href: "/tarot", label: "塔羅占卜", avatar: "/images/nav/nav-tarot.webp", badge: "bg-violet-300/20" },
+  { href: "/soul-companion", label: "心靈陪伴", avatar: "/images/nav/nav-horoscope.webp", badge: "bg-violet-300/20" },
   { href: "/contact", label: "聯絡我們", avatar: "/images/nav/nav-contact.webp", badge: "bg-amber-300/20" },
 ];
 
@@ -47,7 +45,7 @@ function BottomNavInner() {
       <div className="mx-auto flex max-w-md items-stretch justify-between px-2">
         {TABS.map((tab) => {
           const isCatalog = pathname.replace(/\/$/, "") === "/works/catalog" || (pathname.startsWith("/works") && searchParams.get("category") === "catalog");
-          const active = tab.href === "/works/catalog" ? isCatalog : tab.href === "/works" ? pathname.startsWith("/works") && !isCatalog : tab.href === "/story" ? pathname.startsWith("/story") || pathname.startsWith("/about") : tab.href === "/shop" ? pathname.startsWith("/shop") || pathname.startsWith("/daily-quote") : pathname.startsWith(tab.href);
+          const active = tab.href === "/works/catalog" ? isCatalog : tab.href === "/works" ? pathname.startsWith("/works") && !isCatalog : tab.href === "/story" ? pathname.startsWith("/story") || pathname.startsWith("/about") : tab.href === "/soul-companion" ? ["/soul-companion", "/shop", "/daily-quote", "/horoscope", "/tarot"].some(path => pathname.replace(/\/$/, "") === path) : pathname.startsWith(tab.href);
           const tapped = justTapped === tab.href && (tab.href !== "/works/catalog" || active);
           const badge = tab.href === "/works/catalog" && !active ? "bg-transparent" : tab.badge;
           return (

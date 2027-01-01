@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+require('node:child_process').execFileSync(process.execPath, ['scripts/test-soul-companion.cjs'], {stdio:'inherit'});
 const assert=require('node:assert/strict');
 const dest='webdesign-demo-screens';
 const {createServer}=require('node:http'); const fs=require('node:fs/promises'); const path=require('node:path');
@@ -44,7 +45,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/website-collaboration/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
  await p.getByRole('heading',{name:'作品集示範網站',exact:true}).waitFor();
  assert.equal(await p.locator('[data-demo-card]').count(),8);assert.deepEqual(await p.locator('#demo-websites [data-demo-card]').evaluateAll(cards=>cards.map(x=>x.dataset.demoCard)),['travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio']);assert.equal(await p.locator('#demo-websites [data-new-year-card],#demo-websites [data-forest-card]').count(),0);
@@ -97,7 +98,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size==='mobile',isMobile:size==='mobile',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/';
- await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ await p.goto(url,{waitUntil:'networkidle'});await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  const filter=p.locator('.site-article-filters button').filter({hasText:'服務資訊'});await filter.evaluate(x=>x.scrollIntoView({block:'center'}));await filter.click();
  const card=p.locator('[data-article-id="service-custom-web-design-20261231"]');await card.waitFor();assert.equal(await p.locator('.article-case-card').nth(3).getAttribute('data-article-id'),'service-custom-web-design-20261231');
  await card.locator('img').evaluate(async x=>{x.loading='eager';await x.decode()});await card.evaluate(x=>x.scrollIntoView({block:'center'}));
@@ -150,10 +151,10 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},compac
  const p=await safePage(b,{viewport,deviceScaleFactor:1,hasTouch:size!=='desktop',isMobile:size!=='desktop',reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+http.address().port+'/works/catalog/';
  const res=await p.goto(url,{waitUntil:'networkidle'});assert.equal(res.status(),200);
- const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),8);
+ const nav=p.locator('nav[aria-label="主要導覽"]');await nav.waitFor();assert.equal(await nav.locator('a').count(),6);
  for(const img of await nav.locator('img').all())await img.evaluate(async x=>{x.loading='eager';await x.decode()});
  const layout=await nav.locator('a').evaluateAll(links=>links.map(a=>{const img=a.querySelector('img'),inner=img.parentElement,r=a.getBoundingClientRect(),outer=inner.getBoundingClientRect(),css=getComputedStyle(img);return {href:a.getAttribute('href').replace(/\/$/,''),label:a.lastElementChild.textContent,fit:css.objectFit,overflow:getComputedStyle(inner).overflow,src:img.getAttribute('src'),nw:img.naturalWidth,nh:img.naturalHeight,x:r.x,w:r.width,h:r.height,iconx:outer.x,icony:outer.y+outer.height/2,iconw:inner.offsetWidth,iconh:inner.offsetHeight}}));
- assert.deepEqual(layout.map(x=>[x.href,x.label]),[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
+ assert.deepEqual(layout.map(x=>[x.href,x.label]),[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/soul-companion','心靈陪伴'],['/contact','聯絡我們']]);
  assert.equal(layout.every(x=>x.fit==='contain'&&x.nw>0&&x.nh>0&&x.w>0&&x.h>0),true);
  assert.match(layout[3].src,/\/forest-game\/assets\/joy\.webp$/);assert.equal(layout[3].nw,243);assert.equal(layout[3].nh,404);assert.equal(layout[3].overflow,'visible');
  assert.equal(layout.every(x=>Math.abs(x.icony-layout[0].icony)<3&&Math.abs(x.iconw-layout[0].iconw)<1&&Math.abs(x.iconh-layout[0].iconh)<1),true);

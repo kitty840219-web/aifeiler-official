@@ -144,7 +144,7 @@ async function measureEntry(b,base,saveData,index){
   if(width===390)await p.screenshot({path:'webdesign-demo-screens/music-inner-mobile.png'});
   await p.getByRole('button',{name:'關閉背景音樂',exact:true}).click();
   await p.getByRole('button',{name:'播放背景音樂',exact:true}).waitFor();
-  await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/每日一句/}).click();await p.waitForURL(/\/shop\/?$/);
+  await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/心靈陪伴/}).click();await p.waitForURL(/\/soul-companion\/?$/);
   assert.equal(await p.evaluate(()=>window.__musicTest.activeYT),false);
   await p.reload({waitUntil:'domcontentloaded'});await p.getByRole('button',{name:'播放背景音樂',exact:true}).waitFor();
   assert.equal(await p.evaluate(()=>window.__musicTest.players),0);
