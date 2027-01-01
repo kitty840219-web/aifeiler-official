@@ -255,13 +255,13 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  assert.equal((await p.goto(base+'/accounting/',{waitUntil:'domcontentloaded'})).status(),200);
  await p.locator('main h1').first().waitFor();
  // The retired route remains a safe redirect; video and MV articles are retained.
- await p.goto(base+'/videos/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname==='/works/'&&url.searchParams.get('category')==='最新短片');
+ await p.goto(base+'/videos/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/works'&&url.searchParams.get('category')==='最新短片');
  await p.getByRole('button',{name:'最新短片',exact:true}).waitFor();
  const categories=['全部文章','最新活動','最新語錄','最新短片','最新MV','工具小幫手','服務資訊','系統維護'];
  for(const name of categories)await p.getByRole('button',{name,exact:true}).waitFor();
  await p.getByRole('button',{name:'最新MV',exact:true}).click();await p.waitForURL(url=>url.searchParams.get('category')==='最新MV');
  assert.equal(await p.getByRole('heading',{name:'影音創作',exact:true}).count(),0);
- await p.goto(base+'/line-guide/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname==='/contact/');
+ await p.goto(base+'/line-guide/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/contact');
  await p.getByRole('link',{name:/直接用 LINE 聊聊/}).waitFor();
  const lineContact=p.getByRole('link',{name:/直接用 LINE 聊聊/});
  assert.equal(await lineContact.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
@@ -269,7 +269,7 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  assert.equal(await floatingLine.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
  assert.equal(await p.getByRole('heading',{name:'如何使用官方 LINE',exact:true}).count(),0);
  await p.goto(base+'/shop/',{waitUntil:'networkidle'});await p.locator('#peripheral-shop').waitFor();assert.equal(await p.locator('#collaboration').count(),0);assert.equal(await p.getByRole('heading',{name:'洽談合作',exact:true}).count(),0);assert.ok(await p.locator('a[href*="/phone-cases"]').count());assert.ok(await p.locator('a[href*="line.me/S/shop/sticker/author/1140025/new"]').count());
- await p.goto(base+'/pricing/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname==='/works/catalog/');
+ await p.goto(base+'/pricing/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/works/catalog');
  await p.locator('a[href="/works/catalog/custom-web-design/"]').first().waitFor();assert.ok(await p.locator('a[href="/works/catalog/line-official-account-design/"]').count());
  assert.equal(await p.getByRole('heading',{name:/一站服務報價/}).count(),0);
  await p.close();console.log('Retired video, LINE guide, pricing and independent collaboration promo; articles, official LINE, shop, catalog and portfolio retained',size,'PASS');
