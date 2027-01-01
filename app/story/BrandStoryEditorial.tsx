@@ -63,9 +63,7 @@ export default function BrandStoryEditorial() {
 <section className="section open-story tab-panel" id="story" role="tabpanel" aria-labelledby="tab-story" tabIndex={0} hidden={tab !== "story"}>
 <h2 className="story-heading">每顆<span className="star-glow">星星</span>都有一段故事</h2>
 <div className="story-intro">
-<p>一個人離鄉背井，來到陌生的城市。</p>
-<p>透過插畫圖文與語錄，記錄生活裡的心情與故事。</p>
-<p>那些一點一滴的創作，最後慢慢成為了屬於自己的小小工作室品牌。</p>
+<p>一個人離鄉背井，來到陌生的城市。透過插畫圖文與語錄，記錄生活裡的心情與故事。那些一點一滴的創作，最後慢慢成為了屬於自己的小小工作室品牌。</p>
 </div>
 <div className="story-editorial">
 <article className="story-chapter">
