@@ -63,18 +63,26 @@ const DEMO_SITES = [
   },
   {
     "slug": "travel",
-    "name": "互動式網站設計",
+    "name": "商業化網站設計",
     "brand": "AIFEILER TRAVEL｜艾飛樂旅行社",
     "description": "旅行日誌｜路線挑選、景點介紹與互動展示。",
     "image": "/images/website-collaboration/demo-travel-cover-20270101.webp",
     "url": "/demo/web-design/travel/"
+  },
+  {
+    "slug": "freight",
+    "name": "報關物流系統設計",
+    "brand": "AIFEILER GLOBAL FREIGHT｜艾飛樂物流",
+    "description": "國際海空運・報關物流｜企業前台、貨況追蹤、營運管理後台及 PDF／Excel 報關文件下載。僅為模擬操作示範。",
+    "image": "/images/website-collaboration/demo-freight-cover.svg",
+    "url": "/demo/web-design/freight/"
   }
 ];
 
 function DemoCard({ item }: { item: (typeof DEMO_SITES)[number] }) {
-  return (<article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${item.slug === "travel" ? "sm:col-span-2" : ""}`}>
+  return (<article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${["travel","freight"].includes(item.slug) ? "sm:col-span-2" : ""}`}>
               <a href={asset(item.url)} target="_blank" rel="noopener noreferrer" aria-label={`查看${item.name}示範畫面`}>
-                <Image src={asset(item.image)} alt={item.slug === "travel" ? "艾飛樂旅行社精品旅行網站封面：極光、冰河湖與巴黎鐵塔" : `${item.brand} 實際網頁示範首頁`} width={960} height={item.slug === "travel" ? 640 : 540} className="h-auto w-full object-contain" sizes={item.slug === "travel" ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"} />
+                <Image src={asset(item.image)} alt={item.slug === "travel" ? "艾飛樂旅行社精品旅行網站封面：極光、冰河湖與巴黎鐵塔" : `${item.brand} 實際網頁示範首頁`} width={960} height={item.slug === "travel" ? 640 : 540} className="h-auto w-full object-contain" sizes={["travel","freight"].includes(item.slug) ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"} />
               </a>
               <div className="flex flex-1 flex-col items-center px-5 py-5 text-center">
                 <p className="text-xs font-semibold tracking-[0.16em] text-gold-light">網站參考模板作品</p>
@@ -127,10 +135,10 @@ export default function WebsiteCollaborationPage() {
         <div className="mb-6 border-t border-paper/15 pt-7 text-center">
           <p className="text-xs font-semibold tracking-[0.25em] text-gold-light">PORTFOLIO WEBSITE DEMOS</p>
           <h2 id="demo-websites-heading" className="mt-2 font-serif text-2xl font-bold text-paper sm:text-3xl">作品集示範網站</h2>
-          <p className="mt-3 text-sm leading-relaxed text-paper/70">網站參考模板作品・六款可實際操作的響應式網站。<br />以下為自主設計展示，並非實際合作客戶。</p>
+          <p className="mt-3 text-sm leading-relaxed text-paper/70">網站參考模板作品・七款可實際操作的響應式網站。<br />以下為自主設計展示，並非實際合作客戶。</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
-          {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug !== "travel")].map(item => <DemoCard key={item.slug} item={item} />)}
+          {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug === "freight"), ...DEMO_SITES.filter(item => !["travel","freight"].includes(item.slug))].map(item => <DemoCard key={item.slug} item={item} />)}
         </div>
       </section>
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-20 sm:px-6" aria-labelledby="enterprise-cases-heading">
