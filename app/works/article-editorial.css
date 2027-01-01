@@ -200,3 +200,26 @@ html[data-view-mode="mobile"] .editorial-row .editorial-read{margin-inline-end:2
   .editorial-feature .editorial-card-meta,html[data-view-mode="mobile"] .editorial-feature .editorial-card-meta{padding-inline-end:0}
   .editorial-feature .editorial-card-excerpt,html[data-view-mode="mobile"] .editorial-feature .editorial-card-excerpt{padding-inline-end:18px}
 }
+
+/* Owner's follow-up: pictured article cards read like an editorial list.
+   Only list content is left aligned; headings, filters, and reading dialogs stay unchanged. */
+.article-editorial .editorial-card :is(.editorial-card-title,.editorial-card-meta,.editorial-card-excerpt,.editorial-read),
+html[data-view-mode] .article-editorial .editorial-card :is(.editorial-card-title,.editorial-card-meta,.editorial-card-excerpt,.editorial-read){
+  text-align:left;
+}
+.article-editorial .editorial-card .editorial-card-meta,
+html[data-view-mode] .article-editorial .editorial-card .editorial-card-meta{justify-content:flex-start}
+.article-editorial .editorial-card .editorial-card-text{text-align:left}
+.article-editorial .editorial-feature .editorial-read,
+html[data-view-mode] .article-editorial .editorial-feature .editorial-read{justify-self:start}
+
+.article-editorial .editorial-section-title,.article-editorial .editorial-empty{text-align:left}
+.article-editorial .editorial-filters button,
+html[data-view-mode] .article-editorial .editorial-filters button{
+  text-align:left;padding-inline:10px 4px;
+}
+/* Keep every category label readable on narrow phones; wrapping is allowed. */
+@media(max-width:359px){
+  .article-editorial .editorial-filters button,
+  html[data-view-mode] .article-editorial .editorial-filters button{padding-inline:12px 5px}
+}

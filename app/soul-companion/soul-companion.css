@@ -84,3 +84,77 @@ html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12p
  .soul-tabs{padding-right:61px}
  .soul-panel{padding-right:56px}
 }
+
+/* Center the entire heart experience in the actual viewport. The translucent
+   fixed social rail may overlap paper/card edges; only specific controls need
+   a centered safe width. The original three tools and modal layers remain. */
+.soul-intro-content{grid-template-columns:120px minmax(0,1fr) 120px}
+.soul-intro-copy,.soul-panel .site-page-heading{text-align:center}
+.soul-panel{margin-inline:auto}
+@media(max-width:700px){
+ .soul-intro{padding-inline:12px}
+ .soul-intro-content{grid-template-columns:minmax(0,1fr)}
+ .soul-tabs{padding-inline:63px;margin-inline:auto}
+ .soul-panel{padding:12px 8px 16px;margin-inline:auto}
+ .soul-panel>.site-inset-page,.soul-panel>div:first-child{margin-inline:auto!important}
+ /* The centered zodiac grid's borders may pass beneath the rail. Keep all
+    twelve button centers and labels comfortably inside the reachable area. */
+ .soul-companion .soul-zodiac>div>.grid-cols-3{width:calc(100% - 16px);margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .soul-companion .soul-zodiac>div>.grid-cols-3>button{min-width:0;overflow-wrap:anywhere}
+ /* Keep interactive control rows centered independently, not the whole panel. */
+ .soul-quote [class*="zoomButton"]{width:calc(100% - 92px);max-width:280px;margin-inline:auto}
+ .soul-quote [class*="caption"],.soul-quote [class*="actions"],.soul-quote [class*="downloads"],.soul-quote [class*="favoriteActions"]{max-width:calc(100% - 80px);margin-inline:auto;justify-content:center;flex-wrap:wrap;z-index:auto}
+ .soul-quote [class*="caption"]>button{z-index:auto}
+ .soul-quote [class*="readable"]{max-width:calc(100% - 76px);margin-inline:auto}
+ .soul-quote [class*="favoriteSection"]{z-index:auto}
+ .soul-quote [class*="favoriteSection"] button{max-width:calc(100% - 76px);margin-inline:auto;z-index:auto}
+ .soul-companion .soul-tarot>div>.flex.items-center.justify-center{max-width:calc(100% - 92px);flex-wrap:wrap;justify-content:center;margin-inline:auto}
+ .soul-companion .soul-tarot>div>.w-full.space-y-2{max-width:calc(100% - 92px);margin-inline:auto}
+}
+@media(max-width:359px){
+ .soul-intro{padding-inline:12px}
+ .soul-tabs{padding-inline:61px}
+ .soul-panel{padding-inline:8px}
+ .soul-companion .soul-zodiac>div>.grid-cols-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .soul-companion .soul-tabs button{font-size:13px}
+}
+@media(min-width:701px){
+ html[data-view-mode="mobile"] .soul-intro-content{grid-template-columns:minmax(0,1fr)}
+ html[data-view-mode="mobile"] .soul-intro-copy{text-align:center}
+ html[data-view-mode="mobile"] .soul-panel{margin-inline:auto}
+}
+
+/* Approved compact left-art/right-copy hero: use the complete transparent IP art. */
+.soul-intro{padding:14px 22px}
+.soul-intro-content,html[data-view-mode="mobile"] .soul-intro-content{
+  position:relative;grid-template-columns:minmax(0,108px) minmax(0,1fr);
+  width:min(100%,510px);max-width:100%;margin-inline:auto;gap:16px;align-items:center
+}
+.soul-intro-art,html[data-view-mode="mobile"] .soul-intro-art{width:100%;max-width:96px;margin-inline:auto}
+.soul-intro-art img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;background:transparent;border:0;border-radius:0}
+.soul-intro-copy{text-align:center;min-width:0}
+.soul-intro-copy p:last-child{margin:0;line-height:1.65}
+.soul-intro h1{margin:4px 0 7px}
+.soul-moon{position:absolute;right:-25px;top:0;font-size:32px;opacity:.55;pointer-events:none}
+@media(max-width:700px){
+ .soul-intro{padding:12px 10px}
+ .soul-intro-content,html[data-view-mode="mobile"] .soul-intro-content{
+   grid-template-columns:minmax(0,25%) minmax(0,1fr);gap:9px;max-width:430px
+ }
+ .soul-intro-art,html[data-view-mode="mobile"] .soul-intro-art{max-width:86px}
+ .soul-intro h1{font-size:30px;line-height:1.3}
+ .soul-intro-copy p:last-child{font-size:14px;line-height:1.65}
+ .soul-kicker{font-size:10px;letter-spacing:.15em}
+ .soul-moon{display:none}
+}
+@media(max-width:359px){
+ .soul-intro{padding:10px 8px}
+ .soul-intro-content,html[data-view-mode="mobile"] .soul-intro-content{grid-template-columns:minmax(0,24%) minmax(0,1fr);gap:6px}
+ .soul-intro-art,html[data-view-mode="mobile"] .soul-intro-art{max-width:73px}
+ .soul-intro h1{font-size:27px}
+ .soul-intro-copy p:last-child{font-size:13px}
+}
+@media(min-width:701px){html[data-view-mode="mobile"] .soul-intro-content{grid-template-columns:minmax(0,25%) minmax(0,1fr);gap:9px}html[data-view-mode="mobile"] .soul-intro-art{max-width:86px}html[data-view-mode="mobile"] .soul-moon{display:none}}
+
+/* Approved reading direction: the compact two-column group stays centered; the copy itself reads left to right. */
+.soul-intro .soul-intro-copy,html[data-view-mode] .soul-intro .soul-intro-copy{text-align:left}
