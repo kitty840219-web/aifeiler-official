@@ -17,8 +17,11 @@ async function fixture(browser,width,height,network){
  await p.route('https://noembed.com/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{"title":"測試曲目","author_name":"模擬事件"}'}));
  await p.route('https://img.youtube.com/**',r=>r.abort());
  await p.route('https://i.ytimg.com/**',r=>r.abort());
+ // No media streams from any origin (including forest or newly added media).
+ // Continue the individual mocked metadata/API rules for non-media requests.
+ await p.route('**/*',r=>r.request().resourceType()==='media'?r.abort():r.fallback());
  await p.addInitScript(()=>{
-  const t=window.__musicTest={events:[],allowIntro:false,allowYT:false,index:0,players:0,activeIntro:false,activeYT:false,overlaps:0};
+  const t=window.__musicTest={events:[],allowIntro:false,allowYT:false,index:0,players:0,activeIntro:false,activeYT:false,overlaps:0,videoId:null,seconds:0,player:null};
   const log=(name,info={})=>t.events.push({name,...info});
   const check=()=>{if(t.activeIntro&&t.activeYT)t.overlaps++};
   HTMLMediaElement.prototype.play=function(){
@@ -32,12 +35,15 @@ async function fixture(browser,width,height,network){
   HTMLMediaElement.prototype.pause=function(){if(this.hasAttribute('data-intro-video')){log('intro-pause');t.activeIntro=false;}};
   HTMLMediaElement.prototype.load=function(){};
   window.YT={Player:class {
-   constructor(el,opts){this.opts=opts;this.index=0;t.players++;log('yt-create');queueMicrotask(()=>opts.events.onReady({target:this}));}
-   setVolume(v){log('yt-volume',{v})} setShuffle(v){log('yt-shuffle',{v})} setLoop(v){log('yt-loop',{v})}
-   getPlaylistIndex(){return this.index}
-   playVideoAt(index){this.index=index;t.index=index;log('yt-track',{index});this.playVideo()}
-   playVideo(){log('yt-play');if(t.allowYT){t.activeYT=true;check();this.opts.events.onStateChange({target:this,data:1})}else{t.activeYT=false;this.opts.events.onAutoplayBlocked()}}
+   constructor(el,opts){this.opts=opts;t.players++;t.player=this;t.videoId=opts.videoId;t.seconds=Number(opts.playerVars.start)||0;log('yt-create',{videoId:t.videoId,start:t.seconds,playlist:opts.playerVars.playlist||null,loop:opts.playerVars.loop});queueMicrotask(()=>opts.events.onReady({target:this}));}
+   setVolume(v){log('yt-volume',{v})}
+   getVideoData(){return {video_id:t.videoId}}
+   getCurrentTime(){return t.seconds}
+   seekTo(seconds){t.seconds=seconds;log('yt-seek',{seconds})}
+   loadVideoById({videoId,startSeconds}){t.videoId=videoId;t.seconds=startSeconds||0;t.index++;log('yt-track',{videoId,startSeconds});this.playVideo()}
+   playVideo(){log('yt-play',{videoId:t.videoId,seconds:t.seconds});if(t.allowYT){t.activeYT=true;check();this.opts.events.onStateChange({target:this,data:1})}else{t.activeYT=false;this.opts.events.onAutoplayBlocked()}}
    pauseVideo(){log('yt-pause');t.activeYT=false;this.opts.events.onStateChange({target:this,data:2})}
+   end(){log('yt-ended',{videoId:t.videoId});t.activeYT=false;this.opts.events.onStateChange({target:this,data:0})}
    destroy(){log('yt-destroy');t.activeYT=false;}
   }};
  });
@@ -129,10 +135,27 @@ async function measureEntry(b,base,saveData,index){
   await p.getByRole('button',{name:'選擇歌曲'}).click();
   await p.getByRole('button',{name:'♫ 只聽歌曲'}).nth(1).click();
   await p.waitForFunction(()=>window.__musicTest.index===1&&window.__musicTest.activeYT);
+  const selectedVideo=await p.evaluate(()=>window.__musicTest.videoId);
+  assert.notEqual(selectedVideo,await p.evaluate(()=>window.__musicTest.events.find(e=>e.name==='yt-create').videoId),'explicit song selection changes video');
+  assert.equal(await p.evaluate(()=>window.__musicTest.events.find(e=>e.name==='yt-create').playlist),null,'single video, no advancing playlist');
+  await p.evaluate(()=>{window.__musicTest.seconds=27.5});
   const playCount=await p.evaluate(()=>window.__musicTest.events.filter(e=>e.name==='yt-play').length);
   await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/最新文章/}).click();await p.waitForURL(/\/works\/?$/);
   await p.getByRole('heading',{name:'最新文章',exact:true}).waitFor();
-  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.players,window.__musicTest.index,window.__musicTest.events.filter(e=>e.name==='yt-play').length]),[1,1,playCount]);
+  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.players,window.__musicTest.videoId,window.__musicTest.seconds,window.__musicTest.events.filter(e=>e.name==='yt-play').length]),[1,selectedVideo,27.5,playCount]);
+  // Natural completion must loop the same selected song, with no next track.
+  await p.evaluate(()=>window.__musicTest.player.end());
+  await p.waitForFunction(()=>window.__musicTest.activeYT&&window.__musicTest.seconds===0);
+  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.index,window.__musicTest.events.filter(e=>e.name==='yt-track').length]),[selectedVideo,1,1]);
+  assert.ok(await p.evaluate(()=>window.__musicTest.events.some(e=>e.name==='yt-seek'&&e.seconds===0)));
+  // Full document reload rehydrates only the actual same song's checkpoint.
+  await p.evaluate(()=>{window.__musicTest.seconds=42.25});
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>window.__musicTest.players===1&&window.__musicTest.events.some(e=>e.name==='yt-play'));
+  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,42.25]);
+  await p.evaluate(()=>{window.__musicTest.allowYT=true});
+  await p.locator('main h1').first().click();
+  await p.getByRole('button',{name:'關閉背景音樂',exact:true}).waitFor();
   // Real article MV modal is independent. Stop the existing shared player,
   // then resume it only if the previous play intent remained enabled.
   await p.locator('.site-article-filters button').filter({hasText:'最新MV'}).click();
@@ -150,6 +173,8 @@ async function measureEntry(b,base,saveData,index){
   assert.equal(await p.evaluate(()=>window.__musicTest.players),0);
   await p.evaluate(()=>window.__musicTest.allowYT=true);
   await p.getByRole('button',{name:'播放背景音樂',exact:true}).click();await p.getByRole('button',{name:'關閉背景音樂',exact:true}).waitFor();
+  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,42.25]);
+  await p.evaluate(()=>{window.__musicTest.seconds=15.75});
   await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/森林冒險/}).click();await p.waitForURL(/\/forest-adventure\/?$/);
   await p.locator('#forest-adventure-music').waitFor({state:'attached'});
   assert.equal(await p.locator('[data-background-music]').count(),0);
@@ -157,8 +182,13 @@ async function measureEntry(b,base,saveData,index){
   assert.equal(await p.evaluate(()=>window.__musicTest.overlaps),0);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   if(width===390)await p.screenshot({path:'webdesign-demo-screens/music-forest-mobile.png'});
+  // Returning from the exclusive forest page creates a player for the exact
+  // previous song and position, not the starting song or a different track.
+  await p.goto(base+'/story/',{waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>window.__musicTest.players===1&&window.__musicTest.events.some(e=>e.name==='yt-play'));
+  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,15.75]);
   assert.deepEqual(errors,[]);
-  await p.close();console.log('Music exclusive homepage, blocked retry, actual state, continuity, controls, modal, manual stop, forest',width,'PASS');
+  await p.close();console.log('Music same song loop, SPA continuity, full reload checkpoint, forest return, blocked retry, manual stop',width,'PASS');
  }
  // Direct paths and embedded rendering must exclude the common player as well.
  const p=await fixture(b,390,844);

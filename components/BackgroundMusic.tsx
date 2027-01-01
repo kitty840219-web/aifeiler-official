@@ -14,17 +14,32 @@ const PLAYLIST_IDS = [
 const DEFAULT_VOLUME = 8;
 const VOLUME_KEY = "aifeiler.music.volume.v2";
 const INTENT_KEY = "aifeiler.music.intent.v1";
+const CHECKPOINT_KEY = "aifeiler.music.checkpoint.v1";
+type Checkpoint = { videoId: string; seconds: number };
+const defaultCheckpoint: Checkpoint = { videoId: PLAYLIST_IDS[0], seconds: 0 };
 let memoryIntent = true;
+let memoryCheckpoint = defaultCheckpoint;
+
+function validCheckpoint(value: unknown): Checkpoint {
+  if (value && typeof value === "object") {
+    const entry = value as Partial<Checkpoint>;
+    if (typeof entry.videoId === "string" && PLAYLIST_IDS.includes(entry.videoId) &&
+        typeof entry.seconds === "number" && Number.isFinite(entry.seconds) && entry.seconds >= 0) {
+      return { videoId: entry.videoId, seconds: entry.seconds };
+    }
+  }
+  return defaultCheckpoint;
+}
 
 type YTPlayer = {
   playVideo: () => void;
   pauseVideo: () => void;
   destroy?: () => void;
   setVolume: (v: number) => void;
-  setShuffle: (shuffle: boolean) => void;
-  setLoop: (loop: boolean) => void;
-  playVideoAt: (index: number) => void;
-  getPlaylistIndex: () => number;
+  loadVideoById: (video: { videoId: string; startSeconds: number }) => void;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  getCurrentTime: () => number;
+  getVideoData: () => { video_id?: string };
 };
 
 declare global {
@@ -71,7 +86,29 @@ function BackgroundMusicInner() {
   const needsGesture = useRef(true);
   const actualPlaying = useRef(false);
   const articleSuspended = useRef(false);
-  const pendingTrack = useRef<number | null>(null);
+  const selectedRef = useRef<Checkpoint>(defaultCheckpoint);
+  const observedVideoRef = useRef<string | null>(null);
+  const pendingTrack = useRef(false);
+  const [mvIndex, setMvIndex] = useState(0);
+
+  const saveCheckpoint = useCallback((checkpoint: Checkpoint) => {
+    const next = validCheckpoint(checkpoint);
+    selectedRef.current = next;
+    memoryCheckpoint = next;
+    try { window.sessionStorage.setItem(CHECKPOINT_KEY, JSON.stringify(next)); } catch { /* preserve in-memory checkpoint */ }
+  }, []);
+
+  const captureCheckpoint = useCallback((player = playerRef.current) => {
+    const selected = selectedRef.current;
+    if (!player || !readyRef.current || pendingTrack.current || observedVideoRef.current !== selected.videoId) return;
+    try {
+      // Do not replace a saved position with the old/not-yet-loaded video or
+      // the initial zero during a new player's setup.
+      if (player.getVideoData().video_id !== selected.videoId) return;
+      const seconds = player.getCurrentTime();
+      if (Number.isFinite(seconds) && seconds >= 0) saveCheckpoint({ videoId: selected.videoId, seconds });
+    } catch { /* player may be unloaded; keep the last checkpoint */ }
+  }, [saveCheckpoint]);
 
   const rememberIntent = useCallback((enabled: boolean) => {
     intentRef.current = enabled;
@@ -83,11 +120,13 @@ function BackgroundMusicInner() {
     if (!player || !readyRef.current || !intentRef.current || articleSuspended.current || document.hidden || document.querySelector("[data-aifeiler-article-media]")) return;
     needsGesture.current = true;
     try {
-      if (pendingTrack.current !== null) {
-        player.setShuffle(false);
-        player.setLoop(true);
-        player.playVideoAt(pendingTrack.current);
-        pendingTrack.current = null;
+      if (pendingTrack.current) {
+        const selected = selectedRef.current;
+        pendingTrack.current = false;
+        observedVideoRef.current = null;
+        try {
+          player.loadVideoById({ videoId: selected.videoId, startSeconds: selected.seconds });
+        } catch { pendingTrack.current = true; }
       } else {
         player.playVideo();
       }
@@ -108,6 +147,17 @@ function BackgroundMusicInner() {
       }
     } catch { /* volume storage unavailable */ }
     try { const remembered = window.sessionStorage.getItem(INTENT_KEY); intentRef.current = remembered === null ? memoryIntent : remembered !== "off"; } catch { intentRef.current = memoryIntent; }
+    let checkpoint = memoryCheckpoint;
+    try {
+      const stored = window.sessionStorage.getItem(CHECKPOINT_KEY);
+      if (stored !== null) {
+        try { checkpoint = validCheckpoint(JSON.parse(stored)); }
+        catch { checkpoint = defaultCheckpoint; }
+      }
+    } catch { /* storage denied; preserve in-memory choice on SPA remount */ }
+    selectedRef.current = checkpoint;
+    memoryCheckpoint = checkpoint;
+    queueMicrotask(() => { if (active) setCurrentIndex(PLAYLIST_IDS.indexOf(checkpoint.videoId)); });
     articleSuspended.current = Boolean(document.querySelector("[data-aifeiler-article-media]"));
     if (intentRef.current) queueMicrotask(() => { if (active) setRequested(true); });
     return () => { active = false; };
@@ -145,24 +195,43 @@ function BackgroundMusicInner() {
       // The iframe API replaces its child mount; React owns only this stable host.
       const node = document.createElement("div");
       host.replaceChildren(node);
+      const initial = selectedRef.current;
+      pendingTrack.current = false;
+      observedVideoRef.current = null;
+      // One video only: never hand the player an auto-advancing playlist.
       playerRef.current = new window.YT.Player(node, {
-        videoId: PLAYLIST_IDS[0],
+        videoId: initial.videoId,
         width: 1,
         height: 1,
-        playerVars: { autoplay: 0, controls: 0, playsinline: 1, loop: 1, playlist: PLAYLIST_IDS.slice(1).join(",") },
+        playerVars: { autoplay: 0, controls: 0, playsinline: 1, loop: 0, start: Math.floor(initial.seconds) },
         events: {
           onReady: (e) => {
             if (disposed) return;
             readyRef.current = true;
             e.target.setVolume(volumeRef.current);
-            e.target.setShuffle(true);
-            e.target.setLoop(true);
+            // The start parameter is the initial fallback; seek to the saved
+            // fractional position when possible, without overriding a newer selection.
+            if (intentRef.current && !pendingTrack.current && initial.videoId === selectedRef.current.videoId && initial.seconds > 0) {
+              try { e.target.seekTo(initial.seconds, true); } catch { /* the player start parameter remains */ }
+            }
             attemptPlayback(e.target);
           },
           onStateChange: (e) => {
             if (disposed) return;
-            const idx = e.target.getPlaylistIndex();
-            if (idx >= 0) setCurrentIndex(idx);
+            if (e.data === 0) {
+              // ENDED: replay only the selected video, never advance to a next
+              // song. Respect deliberate stop, foreground and media exclusivity.
+              if (pendingTrack.current) return;
+              try { if (e.target.getVideoData().video_id !== selectedRef.current.videoId) return; } catch { return; }
+              saveCheckpoint({ videoId: selectedRef.current.videoId, seconds: 0 });
+              observedVideoRef.current = null;
+              actualPlaying.current = false;
+              setPlaying(false);
+              if (!intentRef.current || articleSuspended.current || document.hidden || document.querySelector("[data-aifeiler-article-media]")) return;
+              try { e.target.seekTo(0, true); } catch { /* normal replay remains available */ }
+              attemptPlayback(e.target);
+              return;
+            }
             if (e.data === 1) {
               if (!intentRef.current || articleSuspended.current || document.querySelector("[data-aifeiler-article-media]")) {
                 e.target.pauseVideo();
@@ -170,6 +239,12 @@ function BackgroundMusicInner() {
                 setPlaying(false);
                 return;
               }
+              // Observe a real PLAYING event for this exact selected video
+              // before reading its time. Ignore a stale event from the old track.
+              try {
+                if (e.target.getVideoData().video_id !== selectedRef.current.videoId) return;
+                observedVideoRef.current = selectedRef.current.videoId;
+              } catch { /* position remains the last saved value */ }
               actualPlaying.current = true;
               needsGesture.current = false;
               setPlaying(true);
@@ -220,6 +295,7 @@ function BackgroundMusicInner() {
       } else tag.addEventListener("error", apiError);
     }
     return () => {
+      captureCheckpoint();
       disposed = true;
       readyRef.current = false;
       actualPlaying.current = false;
@@ -228,9 +304,10 @@ function BackgroundMusicInner() {
       if (window.onYouTubeIframeAPIReady === apiReady) window.onYouTubeIframeAPIReady = previous;
       try { playerRef.current?.pauseVideo(); playerRef.current?.destroy?.(); } catch { /* player may be unloading */ }
       playerRef.current = null;
+      observedVideoRef.current = null;
       host.replaceChildren();
     };
-  }, [embedded, requested, attemptPlayback]);
+  }, [embedded, requested, attemptPlayback, captureCheckpoint, saveCheckpoint]);
 
   useEffect(() => {
     if (embedded) return;
@@ -243,33 +320,40 @@ function BackgroundMusicInner() {
       const open = (event as CustomEvent<boolean>).detail;
       articleSuspended.current = open;
       if (open) {
+        captureCheckpoint();
         playerRef.current?.pauseVideo();
       } else if (intentRef.current) {
         // React removes the independent iframe before resuming.
         queueMicrotask(() => attemptPlayback());
       }
     };
-    const leave = () => { playerRef.current?.pauseVideo(); };
+    const leave = () => { captureCheckpoint(); actualPlaying.current = false; playerRef.current?.pauseVideo(); };
     const restore = () => { if (intentRef.current && !actualPlaying.current) attemptPlayback(); };
+    const visibility = () => { if (document.hidden) captureCheckpoint(); };
+    // Periodic checkpoints also survive a tab/browser that lacks pagehide.
+    const timer = window.setInterval(() => { if (actualPlaying.current) captureCheckpoint(); }, 2000);
+    document.addEventListener("visibilitychange", visibility);
     document.addEventListener("click", activate);
     document.addEventListener("keydown", activate);
     window.addEventListener("aifeiler-article-media-change", articleMedia);
     window.addEventListener("pagehide", leave);
     window.addEventListener("pageshow", restore);
     return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("click", activate);
       document.removeEventListener("keydown", activate);
       window.removeEventListener("aifeiler-article-media-change", articleMedia);
       window.removeEventListener("pagehide", leave);
       window.removeEventListener("pageshow", restore);
     };
-  }, [embedded, attemptPlayback]);
+  }, [embedded, attemptPlayback, captureCheckpoint]);
 
   if (embedded) return null;
 
   function stopMusic() {
+    captureCheckpoint();
     rememberIntent(false);
-    pendingTrack.current = null;
     needsGesture.current = false;
     try { playerRef.current?.pauseVideo(); } catch { /* still initializing */ }
   }
@@ -282,8 +366,14 @@ function BackgroundMusicInner() {
   }
 
   function handleListenTrack(index: number) {
+    const videoId = PLAYLIST_IDS[index];
+    if (!videoId) return;
+    if (videoId !== selectedRef.current.videoId) {
+      saveCheckpoint({ videoId, seconds: 0 });
+      observedVideoRef.current = null;
+      pendingTrack.current = true;
+    }
     rememberIntent(true);
-    pendingTrack.current = index;
     setRequested(true);
     setCurrentIndex(index);
     setShowMv(false);
@@ -295,7 +385,7 @@ function BackgroundMusicInner() {
     // Explicitly watching a separate MV stops background music. Closing the
     // MV does not override that choice.
     stopMusic();
-    setCurrentIndex(index);
+    setMvIndex(index);
     setShowPlaylist(true);
     setShowMv(true);
   }
@@ -346,7 +436,7 @@ function BackgroundMusicInner() {
                       <button type="button" onClick={() => handleListenTrack(i)} className="rounded-full border border-gold/35 px-3 py-1.5 text-xs font-bold text-gold-light transition hover:bg-gold hover:text-night-dark">♫ 只聽歌曲</button>
                       <button type="button" onClick={() => handleWatchTrack(i)} className="rounded-full bg-gold px-3 py-1.5 text-xs font-bold text-night-dark transition hover:bg-gold-light">▶ 觀看 MV</button>
                     </div>
-                    {isActive && showMv && (
+                    {i === mvIndex && showMv && (
                       <div className="mt-3 overflow-hidden rounded-xl border border-gold/30 bg-black">
                         <div className="flex items-center justify-between bg-night-light px-3 py-2">
                           <span className="truncate pr-2 text-xs font-semibold text-paper">正在播放 MV</span>
