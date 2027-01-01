@@ -147,6 +147,7 @@ export default function WebsiteCollaborationPage() {
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-20 sm:px-6" aria-labelledby="enterprise-cases-heading">
         <div className="border-t border-paper/15 pt-7 text-center">
           <h2 id="enterprise-cases-heading" className="font-serif text-2xl font-bold text-paper sm:text-3xl">歷年企業合作網站作品集</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-paper/70">這裡收錄歷年為企業與公司設計的網站作品，依照公司的實際需求進行討論，規劃網站架構與功能，完成符合需求的網站。</p>
         </div>
         {CASES.map(item => (
           <article data-enterprise-case key={item.url} className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
