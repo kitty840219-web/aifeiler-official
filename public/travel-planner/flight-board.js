@@ -33,6 +33,10 @@ async function loadSource(entry){
  return {meta,rows:out,key,label,url};
 }
 async function loadAll(){if(!loading)loading=Promise.allSettled(sources.map(loadSource));return loading}
+function sourceTime(meta){if(meta.retrievedAt&&Number.isFinite(+new Date(meta.retrievedAt)))return new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(meta.retrievedAt))+'（台灣時間）';return (meta.retrievedDate||'日期未記錄')+'（時分未記錄）'}
+function sourceSummary(valid){return sources.map(([key,url,label])=>{const x=valid.find(s=>s.key===key);return '<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>　'+(x?'最後擷取 '+esc(sourceTime(x.meta))+'｜有效期間 '+esc(x.meta.start)+' 至 '+esc(x.meta.end):'本次未載入')+'</p>'}).join('')}
+async function updateFlightDataStatus(){const root=document.getElementById('flightDataStatus');if(!root)return;const settled=await loadAll(),valid=settled.filter(s=>s.status==='fulfilled').map(s=>s.value);root.innerHTML='<b>官方班表資料日期與有效期間</b>'+sourceSummary(valid)+'<p>日期為來源班次涵蓋範圍，並非每航線每日都營運。票價、機位與實際航班請以航空公司為準。</p>'}
+window.addEventListener('hashchange',()=>{if(location.hash==='#flights')updateFlightDataStatus()});if(location.hash==='#flights')updateFlightDataStatus();
 function match(row,from,to,date){
  if(row[2]!==from||row[3]!==to||date<row[6]||date>row[7]||!carriers[row[0]])return false;
  const day=(new Date(date+'T12:00:00Z').getUTCDay()+6)%7;
@@ -59,7 +63,7 @@ function table(sourceRows,from,to,date,heading){
  }).join('')+'</div>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-booking]');if(!b||!b.closest('#scheduleResults,#detailSchedule'))return;const c=carriers[b.dataset.booking];if(!c)return;document.getElementById('bookingDetails').innerHTML='<h3>'+esc(c[0])+' '+esc(b.dataset.flight)+'</h3><p>'+esc(b.dataset.date)+' ｜ '+esc(b.dataset.route)+'</p><p>表定時間：'+esc(b.dataset.times)+'</p>';document.getElementById('bookingLink').href=c[1];document.getElementById('bookingDialog').showModal()});
-window.travelFlightSearch=async(from,to,date,ret,options={})=>{const settled=await loadAll(),valid=settled.filter(s=>s.status==='fulfilled').map(s=>s.value);if(!valid.length)return '<p class="hint">目前無法讀取班表，請直接查詢航空公司官網。</p>';return '<p class="hint">官方定期班表 · 非即時機位或票價。退改及可購票狀況以航空公司官網為準。</p>'+table(valid,from,to,date,'去程')+(options.middleDate?table(valid,to,options.returnFrom,options.middleDate,'中段（國際轉接，需另訂）'):'')+table(valid,options.returnFrom||to,from,ret,'回程')+'<p class="hint">未提供直飛資料不等於無航班；跨國行程可能需轉機，請核對實際路線。</p>'};
+window.travelFlightSearch=async(from,to,date,ret,options={})=>{const settled=await loadAll(),valid=settled.filter(s=>s.status==='fulfilled').map(s=>s.value);if(!valid.length)return '<p class="hint">目前無法讀取班表，請直接查詢航空公司官網。</p>';return '<p class="hint">官方定期班表 · 非即時機位或票價。退改及可購票狀況以航空公司官網為準。</p>'+table(valid,from,to,date,'去程')+(options.middleDate?table(valid,to,options.returnFrom,options.middleDate,'中段（國際轉接，需另訂）'):'')+table(valid,options.returnFrom||to,from,ret,'回程')+'<p class="hint">未提供直飛資料不等於無航班；跨國行程可能需轉機，請核對實際路線。</p><div class="flight-data-status">'+sourceSummary(valid)+'</div>'};
 form.addEventListener('submit',async e=>{
  if(!form.checkValidity())return;
  const id=++searchId;
@@ -71,8 +75,6 @@ form.addEventListener('submit',async e=>{
  if(!valid.length){root.innerHTML='<div class="empty" role="status">公開班表目前尚無法載入。請改用下方航空公司官方入口，不顯示任何推測班次。</div>';return}
  root.innerHTML='<div class="heading top-gap"><div><div class="eyebrow">OFFICIAL FLIGHT TIMETABLE</div><h2>國籍航空定期航班</h2></div></div><p class="hint">表定時刻以當地時間呈現。僅查目前來源涵蓋日期與國籍航空；不是即時機位、票價或訂位承諾。桃園班表未提供入境始發機場／完整客貨機標記，不以此推測返程或可購票狀態。</p>'+
  table(valid,from,to,date,'去程')+(round?table(valid,returnFrom,from,ret,'回程'):'')+
- '<div class="panel source-list"><h3>資料來源及更新時間</h3>'+sources.map(([key,url,label])=>{
-  const x=valid.find(s=>s.key===key);return '<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>　'+(x?'擷取 '+esc(x.meta.retrievedDate)+'｜涵蓋 '+esc(x.meta.start)+' 至 '+esc(x.meta.end):'本次未載入')+'</p>';
- }).join('')+'<small>政府資料開放授權條款第1版；艾飛樂整理過濾，不代表資料提供者推薦本網站。班表日期超出涵蓋期間時，請直接前往航空官網。</small></div>';
+ '<div class="panel source-list"><h3>資料來源及更新時間</h3>'+sourceSummary(valid)+'<small>政府資料開放授權條款第1版；艾飛樂整理過濾，不代表資料提供者推薦本網站。班表日期超出涵蓋期間時，請直接前往航空官網。</small></div>';
 });
 })();

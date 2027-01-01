@@ -1,0 +1,50 @@
+name: Refresh travel FX reference
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/refresh-travel-fx.py'
+      - '.github/workflows/travel-fx-refresh.yml'
+      - 'public/travel-planner/data/fx-rates.json'
+permissions:
+  contents: read
+concurrency:
+  group: travel-fx-refresh-${{ github.event_name }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify source refresh independently (no publication)
+        run: |
+          cp public/travel-planner/data/fx-rates.json /tmp/fx-rates.json
+          python3 scripts/refresh-travel-fx.py /tmp/fx-rates.json
+          python3 -c "import json; d=json.load(open('/tmp/fx-rates.json')); assert len(d['banks']) == 3; assert all(b['rates']['JPY'] for b in d['banks']); print([(b['id'],b['status'],b['quoteAt']) for b in d['banks']])"
+  refresh:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: travel-rate-data
+          path: rate-data
+      - name: Refresh permitted official bank snapshots
+        run: python3 scripts/refresh-travel-fx.py rate-data/public/travel-planner/data/fx-rates.json
+      - name: Publish data-only snapshot (no website rebuild)
+        working-directory: rate-data
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/travel-planner/data/fx-rates.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh public exchange rate reference [skip ci]'
+          git push origin HEAD:travel-rate-data

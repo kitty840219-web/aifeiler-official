@@ -285,6 +285,22 @@ for(const [i,badgeCase] of badgeCases.entries()){
   const failures=[];p.on('pageerror',e=>failures.push(e.message));
   await p.clock.install({time:new Date(sampleDate+'T02:00:00Z')});
   await p.goto(base+'/travel-planner/#home',{waitUntil:'networkidle'});
+  await p.locator('#fxPanel').waitFor({state:'visible'});await p.locator('#fxCompare [data-fx-bank="land"]').waitFor();
+  assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),3);
+  assert.match(await p.locator('#fxLastUpdate').innerText(),/最後檢查/);
+  assert.equal(await p.locator('#fxBank').inputValue(),'land');
+  assert.equal(await p.locator('#fxResult strong').innerText(),'48,077 JPY');
+  await p.locator('#fxSwap').click();assert.equal(await p.locator('#fxResult strong').innerText(),'1,963 TWD');
+  await p.locator('#fxSwap').click();await p.locator('#fxBank').selectOption('bot');
+  assert.match(await p.locator('#fxCompare [data-fx-bank="bot"]').innerText(),/自動取值暫停/);
+  await p.locator('#fxBank').selectOption('land');await p.locator('#fxTo').selectOption('KRW');assert.equal(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('#fxTo').selectOption('JPY');await p.locator('#fxFrom').selectOption('USD');await p.locator('#fxMode').selectOption('spot');assert.match(await p.locator('#fxFormula').innerText(),/交叉試算/);
+  assert.notEqual(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('#fxFrom').selectOption('JPY');assert.equal(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('#fxFrom').selectOption('TWD');await p.locator('#fxMode').selectOption('cash');
+  if(size.width===390||size.width===1280)await p.locator('#fxPanel').screenshot({path:dest+'/travel-fx-'+size.width+'.png'});
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'fx overflow '+size.width);
+
   assert.equal(await p.locator('.campaign-card img').count(),4);
   await p.locator('.campaign-card img').evaluateAll(async imgs=>Promise.all(imgs.map(im=>im.decode())));
   for(const view of ['home','explore','lodging','planner','saved','flights']){
@@ -373,6 +389,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
   if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-lodging-'+size.width+'.png',fullPage:true});
   await p.locator('#stayCards [data-stay]').first().click();await p.locator('#planner').waitFor({state:'visible'});assert.match(await p.locator('#dayItems').innerText(),/住宿待確認/);
   await p.goto(base+'/travel-planner/#flights');
+  await p.locator('#flightDataStatus p').first().waitFor();assert.match(await p.locator('#flightDataStatus').innerText(),/有效期間/);assert.match(await p.locator('#flightDataStatus').innerText(),/最後擷取/);
   await p.locator('#flightType').selectOption('單程');await p.locator('#flightDest').selectOption('KIX');await p.locator('#depart').fill(sampleDate);
   await p.locator('#flightForm button[type=submit]').click();
   await p.locator('#scheduleResults [data-booking]').first().waitFor();
