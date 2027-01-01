@@ -22,6 +22,7 @@ const http=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://loc
    await p.locator('nav[aria-label="主要導覽"] a').first().waitFor(); await p.locator('nav[aria-label="浮動快捷連結"] a').first().waitFor();
    assert.deepEqual(await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(a=>a.map(x=>x.lastElementChild.textContent)),['品牌故事','最新文章','商品型錄','森林冒險','心靈陪伴','聯絡我們']);
    assert.equal(await p.locator('nav[aria-label="浮動快捷連結"] a').count(),4);
+   assert.ok(await p.evaluate(()=>document.querySelector('.soul-tabs').getBoundingClientRect().right <= document.querySelector('nav[aria-label="浮動快捷連結"]').getBoundingClientRect().left+1),'social rail overlap '+width+' '+theme);
    assert.equal(await p.locator('.soul-companion h1').first().textContent(),'心靈陪伴');
    assert.match(await p.locator('.soul-companion').evaluate(el=>getComputedStyle(el).fontFamily),/Aifeiler Round/);
    const q=p.locator('#panel-quote');await q.waitFor();

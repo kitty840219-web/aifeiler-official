@@ -52,3 +52,15 @@ html:not([data-theme="light"]) .soul-quote [class*="world"] [class*="caption"]{c
 html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12px 40px}
 @media(min-width:701px){html[data-view-mode="mobile"] .soul-intro-content{grid-template-columns:1fr;position:relative}html[data-view-mode="mobile"] .soul-intro-art{width:62px}html[data-view-mode="mobile"] .soul-moon{position:absolute;top:12px;right:14px;font-size:38px}html[data-view-mode="mobile"] .soul-tabs button{flex-direction:column;font-size:14px;gap:3px}html[data-view-mode="mobile"] .soul-tabs button img{width:29px;height:29px}}
 @media(prefers-reduced-motion:reduce){.soul-companion *{scroll-behavior:auto!important}}
+/* Keep the official, unmodified 58px social rail from overlapping the tabs,
+   artwork, or inputs on an actual phone. */
+@media(max-width:700px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding-left:12px;padding-right:70px}
+}
+@media(max-width:359px){
+ .soul-companion,html[data-view-mode="mobile"] .soul-companion{padding-left:9px;padding-right:68px}
+ .soul-tabs button{font-size:13px}
+}
+@media(min-width:701px){
+ html[data-view-mode="mobile"] .soul-companion{padding-inline:20px}
+}
