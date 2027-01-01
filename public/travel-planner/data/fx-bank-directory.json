@@ -1,7 +1,7 @@
 {
   "version": 1,
   "verifiedDate": "2027-01-02",
-  "description": "僅官方網址名錄，未接入的銀行不列匯率、不參與價格排序。實際銀行買賣、幣別、可提領及交易費用須以銀行公告為準。",
+  "description": "6家銀行已有可核對的數字，其餘僅官方網址名錄，未接入的銀行不列匯率、不參與價格排序。實際銀行買賣、幣別、可提領及交易費用須以銀行公告為準。",
   "sources": [
     {
       "name": "銀行公會公共資訊無障礙網頁（1）",
@@ -40,7 +40,7 @@
       "name": "合作金庫",
       "url": "https://www.tcb-bank.com.tw/personal-banking/deposit-exchange/exchange-rate/spot",
       "scope": "現鈔・即期",
-      "note": "官方牌告欄位已確認；未驗證再利用授權",
+      "note": "官方牌告欄位已確認；未驗證再利用授權 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -49,7 +49,7 @@
       "name": "第一銀行",
       "url": "https://www.firstbank.com.tw/sites/fcb/ForexInquiry",
       "scope": "現鈔・即期",
-      "note": "官網含遠期；勿將遠期混入比較",
+      "note": "官網含遠期；勿將遠期混入比較 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -58,7 +58,7 @@
       "name": "華南銀行",
       "url": "https://www.hncb.com.tw/wps/portal/HNCB/per_finance/finance/platform/mobile_banking?1dmy=&urile=wcm%3Apath%3A%2Fwps%2Fwcm%2Fconnect%2Fhncb_v2%2Fsite_map%2Fhncb%2Fper_finance%2Fquery_forex_rate_all%2Fimmediate_trend",
       "scope": "外幣匯率",
-      "note": "官網下載格式說明存在；歷史查詢有驗證碼，不自動擷取",
+      "note": "官網下載格式說明存在；歷史查詢有驗證碼，不自動擷取 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -67,16 +67,16 @@
       "name": "彰化銀行",
       "url": "https://ae.chb.com.tw/accessible/faces/login/CERates_View",
       "scope": "即期；現鈔另依官網",
-      "note": "官網搜尋可見；本次讀取未確認",
+      "note": "官網搜尋可見；本次讀取未確認 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
     {
       "code": "011",
       "name": "上海商銀",
-      "url": "https://www.scsb.com.tw/content/dep/dep10.html",
+      "url": "https://ebank.scsb.com.tw/info/info/page#/info/er/01/01",
       "scope": "外幣匯率",
-      "note": "銀行官網入口；本次讀取未確認",
+      "note": "官方即時匯率入口；未接入自動牌告。 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -85,7 +85,7 @@
       "name": "台北富邦",
       "url": "https://www.fubon.com/banking/personal/deposit/exchange_rate/exchange_rate_tw.htm",
       "scope": "現鈔・即期",
-      "note": "牌告買賣及更新時間已確認",
+      "note": "牌告買賣及更新時間已確認 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -94,7 +94,7 @@
       "name": "國泰世華",
       "url": "https://www.cathaybk.com.tw/cathaybk/personal/product/deposit/currency-billboard/",
       "scope": "現鈔・即期",
-      "note": "另有數位優惠，與一般牌告不同",
+      "note": "另有數位優惠，與一般牌告不同 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -103,7 +103,7 @@
       "name": "高雄銀行",
       "url": "https://ibank.bok.com.tw/PIB/ca/ca02102/CA02102_HOME.xhtml",
       "scope": "現鈔・即期",
-      "note": "查詢時間與資料日期分列",
+      "note": "查詢時間與資料日期分列 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -112,7 +112,7 @@
       "name": "兆豐銀行",
       "url": "https://www.megabank.com.tw/personal/savings/foreign-service/forex",
       "scope": "現鈔・即期",
-      "note": "官方牌告欄位已確認",
+      "note": "官方頁動態驗證資料，未自動接入。 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -121,7 +121,7 @@
       "name": "全國農業金庫",
       "url": "https://www.agribank.com.tw/Exchange/RealTime?mid=66",
       "scope": "現鈔・即期",
-      "note": "金融機構另列；官網牌告已見資料日期",
+      "note": "金融機構另列；官網牌告已見資料日期 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -130,7 +130,7 @@
       "name": "王道銀行",
       "url": "https://www.o-bank.com/zh-tw/common/ratemain/common-fxrate",
       "scope": "即期",
-      "note": "現鈔存提限指定分行，請查銀行",
+      "note": "現鈔存提限指定分行，請查銀行 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -148,7 +148,7 @@
       "name": "渣打銀行",
       "url": "https://www.sc.com/tw/investment/foreign-currency-exchange/",
       "scope": "外幣服務",
-      "note": "匯率服務入口，非本次已讀價格表",
+      "note": "匯率服務入口，非本次已讀價格表 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -157,7 +157,7 @@
       "name": "台中銀行",
       "url": "https://rate.tcbbank.com.tw/CB501014.html",
       "scope": "即時匯率",
-      "note": "官方牌告入口",
+      "note": "官方牌告入口 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -166,7 +166,7 @@
       "name": "滙豐銀行",
       "url": "https://www.hsbc.com.tw/currency-rates/",
       "scope": "現鈔・即期",
-      "note": "官方匯率表及時間",
+      "note": "官方匯率表及時間 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -175,7 +175,7 @@
       "name": "瑞興銀行",
       "url": "https://www.taipeistarbank.com.tw/DepositExchange/ForExRates",
       "scope": "即期",
-      "note": "官網查詢含幣別及買賣",
+      "note": "官網查詢含幣別及買賣 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -184,16 +184,16 @@
       "name": "華泰銀行",
       "url": "https://www.hwataibank.com.tw/personal/rate01-01/",
       "scope": "現鈔・即期",
-      "note": "官方買賣欄位",
-      "existing": false,
-      "mode": "link-only"
+      "note": "已接入官方資料讀取時間；現鈔・即期四欄。",
+      "existing": true,
+      "mode": "existing"
     },
     {
       "code": "108",
       "name": "陽信銀行",
       "url": "https://www.sunnybank.com.tw/portal/pt/pt02003/PT02003Index.xhtml",
       "scope": "現鈔・即期",
-      "note": "官方買賣及資料時間",
+      "note": "官方買賣及資料時間 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -202,7 +202,7 @@
       "name": "板信銀行",
       "url": "https://rate.bop.com.tw/Rate2.aspx",
       "scope": "現鈔・即期",
-      "note": "官網牌告為民國年月日",
+      "note": "官網牌告為民國年月日 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -211,7 +211,7 @@
       "name": "三信銀行",
       "url": "https://www.cotabank.com.tw/web/interest_3/",
       "scope": "現鈔・即期",
-      "note": "官網牌告為民國年月日",
+      "note": "官網牌告為民國年月日 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -220,7 +220,7 @@
       "name": "中華郵政",
       "url": "https://www.post.gov.tw/post/internet/B_saving/index.jsp?ID=302020103",
       "scope": "現鈔服務",
-      "note": "郵政另列；依指定郵局庫存，官方服務頁",
+      "note": "郵政另列；依指定郵局庫存，官方服務頁 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -229,7 +229,7 @@
       "name": "聯邦銀行",
       "url": "https://www.ubot.com.tw/rates",
       "scope": "外幣匯率",
-      "note": "官網利匯率查詢",
+      "note": "官網利匯率查詢 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -238,16 +238,16 @@
       "name": "遠東商銀",
       "url": "https://ebank.feib.com.tw/APPMBK/FinancialInfo/exchangeRate",
       "scope": "現鈔・即期",
-      "note": "現鈔另頁 https://ebank.feib.com.tw/APPMBK/FinancialInfo/exchangeRate?rateType=cash",
-      "existing": false,
-      "mode": "link-only"
+      "note": "已接入兩個官網查詢頁；現鈔・即期查詢時間分開保留。",
+      "existing": true,
+      "mode": "existing"
     },
     {
       "code": "806",
       "name": "元大銀行",
       "url": "https://www.yuantabank.com.tw/bank/exchangeRate/CIB_Currency2.do",
       "scope": "即時匯率",
-      "note": "官方牌告入口",
+      "note": "官方牌告入口 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -256,7 +256,7 @@
       "name": "永豐銀行（含原京城銀行）",
       "url": "https://bank.sinopac.com/mma8/bank/html/rate/bank_ExchangeRate.html",
       "scope": "現鈔・即期",
-      "note": "合併後僅列永豐；官方頁動態更新",
+      "note": "合併後僅列永豐；官方頁動態更新 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -265,7 +265,7 @@
       "name": "玉山銀行",
       "url": "https://accessible.esunbank.com.tw/Accessibility/ForeignExchangeRate",
       "scope": "即期",
-      "note": "友善頁已讀15幣買賣；現鈔另查銀行官網",
+      "note": "友善頁15幣即期買賣；自動取用遇官方安全阻擋，停止。 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -274,7 +274,7 @@
       "name": "凱基銀行",
       "url": "https://www.kgibank.com/kgibank/Accessibility/Exchange_rate",
       "scope": "即期",
-      "note": "官方友善頁已見即期買賣",
+      "note": "官方友善頁已見即期買賣 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -283,7 +283,7 @@
       "name": "星展銀行",
       "url": "https://www.dbs.com.tw/personal-zh/rates/foreign-exchange-rates.page",
       "scope": "現鈔・即期",
-      "note": "外幣參考匯率，時間見官網",
+      "note": "外幣參考匯率，時間見官網 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -292,7 +292,7 @@
       "name": "台新銀行（含原新光銀行）",
       "url": "https://ac.taishinbank.com.tw/AccWeb/AW2/AW02020000.jsp",
       "scope": "外幣匯率",
-      "note": "2027/01/01 04:00至01/02 14:00官網公告維護",
+      "note": "2027/01/01 04:00至01/02 14:00官網公告維護 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -301,16 +301,16 @@
       "name": "安泰銀行",
       "url": "https://aebanking.entiebank.com.tw/AccessibleWebBank/exchangeRate",
       "scope": "現鈔・即期",
-      "note": "官方買賣及更新時戳",
-      "existing": false,
-      "mode": "link-only"
+      "note": "已接入官方更新日期時間；現鈔・即期四欄。",
+      "existing": true,
+      "mode": "existing"
     },
     {
       "code": "822",
       "name": "中國信託",
       "url": "https://service.ctbcbank.com/FAQ/Page01?kmid=10328",
       "scope": "外幣查詢",
-      "note": "官方匯率查詢指引；非本次已讀價格表",
+      "note": "官方匯率查詢指引；非本次已讀價格表 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -319,7 +319,7 @@
       "name": "將來銀行",
       "url": "https://www.nextbank.com.tw/exchange-rates",
       "scope": "外幣匯率",
-      "note": "數位銀行牌告，現鈔不列比較",
+      "note": "數位銀行牌告，現鈔不列比較 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     },
@@ -328,7 +328,7 @@
       "name": "LINE Bank 連線銀行",
       "url": "https://ibk.linebank.com.tw/board-rate/exchange-rate",
       "scope": "外幣即時匯率",
-      "note": "數位銀行；現鈔不列比較",
+      "note": "數位銀行；現鈔不列比較 此站未接入其數值，請至官方核對。",
       "existing": false,
       "mode": "link-only"
     }
