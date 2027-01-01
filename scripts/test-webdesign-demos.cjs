@@ -311,8 +311,35 @@ for(const [i,badgeCase] of badgeCases.entries()){
   const failures=[];p.on('pageerror',e=>failures.push(e.message));
   await p.clock.install({time:new Date(sampleDate+'T02:00:00Z')});
   await p.goto(base+'/travel-planner/#home',{waitUntil:'networkidle'});
-  await p.locator('#fxPanel').waitFor({state:'visible'});await p.locator('#fxCompare [data-fx-bank="land"]').waitFor();
-  assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),3);
+  await p.locator('#fxPanel').waitFor({state:'visible'});
+  assert.equal(await p.locator('#home > .search-strip + #fxPanel + .section #homeCards').count(),1,'homepage currency section order '+size.width);
+  assert.equal(await p.locator('#home > .hero + .search-strip #homeStart').count(),1,'hero planning CTA before currency panel '+size.width);
+  assert.equal(await p.evaluate(()=>{const cta=document.querySelector('#homeStart').getBoundingClientRect(),fx=document.querySelector('#fxPanel').getBoundingClientRect(),dest=document.querySelector('#homeCards').closest('.section').getBoundingClientRect();return cta.bottom<=fx.top+1&&fx.bottom<=dest.top+1}),true,'homepage currency visual order '+size.width);
+  assert.equal(await p.locator('#fxPanel').evaluate(el=>el.open),false,'currency collapsed initially '+size.width);
+  assert.equal(await p.locator('#fxToggle').getAttribute('aria-expanded'),'false');
+  assert.equal(await p.locator('#fxBody').isVisible(),false);
+  assert.equal(await p.locator('#fxTitle').isVisible(),true);
+  assert.equal(await p.locator('#fxLastUpdate').isVisible(),true);
+  await p.waitForFunction(()=>document.getElementById('fxLastUpdate').textContent.includes('最後檢查'));
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'collapsed fx overflow '+size.width);
+  if(size.width===390||size.width===1280)await p.locator('#fxPanel').screenshot({path:dest+'/travel-fx-collapsed-'+size.width+'.png'});
+  await p.locator('#fxToggle').click();
+  await p.waitForFunction(()=>document.getElementById('fxToggle').getAttribute('aria-expanded')==='true');
+  await p.locator('#fxCompare [data-fx-bank="land"]').waitFor();
+  await p.locator('#fxAmount').fill('12345');
+  await p.locator('#fxToggle').press('Enter');
+  await p.waitForFunction(()=>document.getElementById('fxToggle').getAttribute('aria-expanded')==='false');
+  assert.equal(await p.locator('#fxBody').isVisible(),false);
+  await p.locator('#fxToggle').press('Space');
+  await p.waitForFunction(()=>document.getElementById('fxToggle').getAttribute('aria-expanded')==='true');
+  assert.equal(await p.locator('#fxAmount').inputValue(),'12345','currency input survives disclosure '+size.width);
+  await p.locator('#fxAmount').fill('10000');
+  assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),6);
+  await p.waitForFunction(()=>document.querySelectorAll('#fxBank option').length===35);
+  for(const id of ['hwa','entie','feib']){await p.locator('#fxBank').selectOption(id);assert.notEqual(await p.locator('#fxResult strong').innerText(),'—');assert.match(await p.locator('#fxCompare [data-fx-bank="'+id+'"]').innerText(),/官方/);}
+  for(const id of ['009','011','808','812']){await p.locator('#fxBank').selectOption('dir-'+id);assert.equal(await p.locator('#fxResult strong').innerText(),'—');assert.match(await p.locator('#fxResult').innerText(),/未接入/);assert.match(await p.locator('#fxBankLink').getAttribute('href'),/^https:\/\//);}
+  await p.locator('#fxRefresh').click();await p.waitForFunction(()=>!document.querySelector('#fxRefresh').disabled);assert.equal(await p.locator('#fxBank').inputValue(),'dir-812');assert.equal(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('.fx-others summary').click();await p.locator('#fxBankDirectory input').fill('彰化');assert.equal(await p.locator('#fxBankDirectory .fx-dir-card').count(),1);assert.match(await p.locator('#fxBankDirectory .fx-dir-card').innerText(),/彰化/);await p.locator('#fxBankDirectory input').fill('');assert.equal(await p.locator('#fxBankDirectory .fx-dir-card').count(),29);await p.locator('.fx-others summary').click();await p.locator('#fxBank').selectOption('land');
   assert.match(await p.locator('#fxLastUpdate').innerText(),/最後檢查/);
   assert.equal(await p.locator('#fxBank').inputValue(),'land');
   assert.equal(await p.locator('#fxResult strong').innerText(),'48,077 JPY');
@@ -436,6 +463,8 @@ for(const [i,badgeCase] of badgeCases.entries()){
  await p.route('https://www.aifeiler-design.com/**',async route=>{const u=new URL(route.request().url());const response=await p.request.get(base+u.pathname+u.search);await route.fulfill({response})});
  let attempts=0;await p.route(fxUrl,async route=>{attempts++;await route.abort()});
  await p.goto('https://www.aifeiler-design.com/travel-planner/#home');
+ assert.equal(await p.locator('#fxPanel').evaluate(el=>el.open),false);
+ await p.locator('#fxToggle').click();
  await p.locator('#fxCompare [data-fx-bank="land"]').waitFor();
  await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
  assert.ok(attempts>0,'public raw snapshot lookup attempted');
