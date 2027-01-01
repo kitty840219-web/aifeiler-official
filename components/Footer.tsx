@@ -19,7 +19,7 @@ function FooterInner() {
           </p>
           <p>用插畫與文字，陪你走過每個黑夜。</p>
         </div>
-        <p className="mx-auto mt-4 max-w-xl text-center text-xs leading-relaxed text-paper/80">本站使用第一方匿名流量統計（頁面、點擊、來源、裝置與粗略地區，非身分識別）；不記錄姓名、輸入內容或完整網址。<button type="button" data-analytics-optout className="ml-2 underline underline-offset-2">管理匿名統計</button></p>
+        <details className="mx-auto mt-3 max-w-xl text-center text-xs text-paper/60"><summary className="inline-flex cursor-pointer items-center gap-1 rounded-md px-3 py-2 hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" aria-label="隱私與統計設定">隱私與統計設定</summary><p className="mt-2 rounded-lg border border-paper/15 px-4 py-3 leading-relaxed text-paper/80">本站使用第一方匿名流量統計（頁面、點擊、來源、裝置與粗略地區，非身分識別）；不記錄姓名、輸入內容或完整網址。<button type="button" data-analytics-optout className="ml-2 min-h-11 underline underline-offset-2">管理匿名統計</button></p></details>
         <div className="mt-4 text-center">
           <ReplayIntroButton />
         </div>
