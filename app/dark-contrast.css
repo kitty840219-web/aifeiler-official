@@ -1,0 +1,48 @@
+/* Night-mode contrast corrections for the ordinary site only.
+   Keep dark ink on deliberately light paper cards, and brighten ink only
+   where the component is actually placed on a dark surface. Day mode and
+   independent static designs receive no overrides. */
+html:not([data-theme="light"]) body.site-shell section:has(> [aria-label="商品一覽"]) > div:has(> h2) > h2 {color: #fff3dd}
+html:not([data-theme="light"]) body.site-shell section:has(> [aria-label="商品一覽"]) > div:has(> h2) > span {color: #ded3ef}
+html:not([data-theme="light"]) body.site-shell :is(main:has([aria-label="商品一覽"]), main:has([data-product-detail-heading])) [class*="text-[#a97c30]"] {color:#805817}
+/* Those price labels sit on light paper product cards even in night mode. */
+html:not([data-theme="light"]) body.site-shell [class*="FlipBookReader_reader"] {color:#f6eddf}
+html:not([data-theme="light"]) body.site-shell [class*="FlipBookReader_reader"] [class*="FlipBookReader_hint"] {color:#d8cbe5}
+html:not([data-theme="light"]) body.site-shell [class*="FlipBookReader_expanded"] {color:#5b4567}
+html:not([data-theme="light"]) body.site-shell [class*="FlipBookReader_expanded"] [class*="FlipBookReader_hint"] {color:#6c5876}
+html:not([data-theme="light"]) body.site-shell [class*="ShortsCarousel_total"] {opacity:.85}
+/* The floating rail remains in its existing place with translucent shell;
+   only its small identifying text gets an opaque, contrasting background. */
+html:not([data-theme="light"]) body.site-shell nav[aria-label="浮動快捷連結"] {opacity:1}
+html:not([data-theme="light"]) body.site-shell nav[aria-label="浮動快捷連結"] a > span:last-child {color:#fff9ef;background:#29233e;border-radius:4px;padding:1px 3px}
+/* Embedded Daily Quote has a dark main surface but retains light stationery
+   cards and local controls, so it needs both contrasting ink colors. */
+html:not([data-theme="light"]) body.site-shell .soul-quote [class*="DailyQuote_eyebrow"] {color:#e8c68a}
+html:not([data-theme="light"]) body.site-shell .soul-quote [class*="DailyQuote_status"] {color:#e5c7ee}
+html:not([data-theme="light"]) body.site-shell .soul-quote [class*="DailyQuote_loading"] {color:#694a28}
+html:not([data-theme="light"]) body.site-shell .soul-quote :is([class*="DailyQuote_gallery__"]>button,[class*="DailyQuote_datePanel"],[class*="DailyQuote_notes"],[class*="DailyQuote_saved"]) {color:#3e3553;--muted:#65516d}
+html:not([data-theme="light"]) body.site-shell .soul-quote [class*="DailyQuote_galleryCopy"] small {color:#77562f}
+html:not([data-theme="light"]) body.site-shell .soul-quote [class*="DailyQuote_caption"] button {color:#3c5936}
+html:not([data-theme="light"]) body.site-shell .soul-quote [class*="DailyQuote_downloads"] button {color:#715025}
+html:not([data-theme="light"]) body.site-shell .soul-quote :is([class*="DailyQuote_favoriteSection"]>p,[class*="DailyQuote_smallNote"]) {color:#e1d1e5}
+/* The learning workspace deliberately uses cream surfaces in both modes.
+   Retain the brand's paper look; use deeper mauve/brown for its small text. */
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] {--muted:#66536f;--gold:#79521d}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] :is([class*="Learning_instructions"],[class*="Learning_sources"],[class*="Learning_footer"],[class*="GameFeedback_soundRow"],[class*="Learning_topNav"],[class*="Learning_metrics"]) {color:#66536f}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_sources"] a {color:#694d7b}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_levels"] button span {opacity:1}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_levels"] button:not([aria-pressed="true"]) span {color:#554260}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] :is([class*="Learning_gameTop"],[class*="Learning_gameTop"] button,[class*="Learning_secondary"],[class*="Learning_hint"],[class*="Learning_reviewPanel"]) {color:#715025}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_primary"] {background:#725280;color:#fff9f0}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_answerArea"]>span {color:#675074}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_listen"] {color:#405b43}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_path"] span:not([class*="currentDot"]):not([class*="doneDot"]) {color:#76572f}
+/* Placeholders use the locally established dark or light input surface. */
+html:not([data-theme="light"]) body.site-shell [class*="contact_"] input::placeholder,
+html:not([data-theme="light"]) body.site-shell [class*="contact_"] textarea::placeholder {opacity:1}
+
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="GameFeedback_soundRow"] span {color:#66536f}
+html:not([data-theme="light"]) body.site-shell .soul-quote button:disabled {opacity:.88}
+html:not([data-theme="light"]) body.site-shell main:has(#visitor-question) button:disabled {opacity:.8}
+html:not([data-theme="light"]) body.site-shell [data-accounting-view] [class*="Accounting_askForm"] button:disabled {opacity:.8}
+html:not([data-theme="light"]) body.site-shell [class*="Learning_world"] [class*="Learning_secondary"]:disabled {opacity:.9}

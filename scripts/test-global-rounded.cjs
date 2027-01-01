@@ -34,7 +34,7 @@ async function platforms(cdp,selector){
   let count=0;
   for(const width of [320,390,430,1280])for(const theme of ['light','dark']){
    const p=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
-   await p.addInitScript(({theme,width})=>{localStorage.setItem('aifeiler.theme',theme);sessionStorage.setItem('aifeiler-view-mode-v2',width>700?'desktop':'mobile');},{theme,width});
+   await p.addInitScript(({theme,width})=>{localStorage.setItem('aifeiler.theme.v2',theme);sessionStorage.setItem('aifeiler-view-mode-v2',width>700?'desktop':'mobile');},{theme,width});
    await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base||(/\.(?:mp3|wav|ogg|m4a|mp4|m4v|webm|aac)$/i).test(u.pathname)||r.request().resourceType()==='media')return r.abort();return r.continue()});
    const cdp=await p.context().newCDPSession(p);await cdp.send('DOM.enable');await cdp.send('CSS.enable');
    for(const [name,route] of ROUTES){
@@ -73,6 +73,22 @@ async function platforms(cdp,selector){
    await p.close();
   }
   console.log('ORDINARY ROUNDED total',count,'PASS');
+  // First release visit uses night mode even if a previous-version theme
+  // was light. A new explicit choice persists across actual routes and tabs.
+  const themeContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});
+  await themeContext.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base||r.request().resourceType()==='media'||u.pathname.endsWith('/analytics.js'))return r.abort();return r.continue()});
+  await themeContext.addInitScript(()=>{if(!localStorage.getItem('aifeiler.theme'))localStorage.setItem('aifeiler.theme','light');sessionStorage.setItem('aifeiler-view-mode-v2','mobile')});
+  const first=await themeContext.newPage();await first.goto(base+'/works/',{waitUntil:'domcontentloaded'});
+  await first.getByRole('button',{name:'切換成亮色系'}).waitFor();
+  assert.deepEqual(await first.evaluate(()=>[document.documentElement.getAttribute('data-theme'),localStorage.getItem('aifeiler.theme.v2'),localStorage.getItem('aifeiler.theme')]),[null,null,'light']);
+  const other=await themeContext.newPage();await other.goto(base+'/contact/',{waitUntil:'domcontentloaded'});await other.getByRole('button',{name:'切換成亮色系'}).waitFor();
+  await first.getByRole('button',{name:'切換成亮色系'}).click();
+  await first.waitForFunction(()=>document.documentElement.dataset.theme==='light'&&localStorage.getItem('aifeiler.theme.v2')==='light');
+  await other.waitForFunction(()=>document.documentElement.dataset.theme==='light');await other.getByRole('button',{name:'切換成暗色系'}).waitFor();
+  await first.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/品牌故事/}).click();await first.waitForURL(/\/story\/?$/);assert.equal(await first.evaluate(()=>document.documentElement.dataset.theme),'light');
+  await first.reload({waitUntil:'domcontentloaded'});await first.getByRole('button',{name:'切換成暗色系'}).waitFor();assert.equal(await first.evaluate(()=>document.documentElement.dataset.theme),'light');
+  await first.getByRole('button',{name:'切換成暗色系'}).click();await other.waitForFunction(()=>!document.documentElement.hasAttribute('data-theme'));await other.getByRole('button',{name:'切換成亮色系'}).waitFor();
+  assert.equal(await first.evaluate(()=>localStorage.getItem('aifeiler.theme.v2')),'dark');await themeContext.close();console.log('Default night mode, explicit day persists across navigation/reload/open tabs, dark selection synchronized PASS');
   // Standalone demo HTML is independent, not served inside the official font shell.
   const p=await browser.newPage();await p.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());await p.goto(base+'/demo/web-design/architecture/',{waitUntil:'domcontentloaded'});assert.equal(await p.locator('body.site-shell').count(),0);await p.close();console.log('Independent demo font shell unchanged PASS');
  }finally{await browser.close();http.close()}

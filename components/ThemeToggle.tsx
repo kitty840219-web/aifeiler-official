@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { applyTheme, getStoredTheme, type Theme } from "@/lib/theme";
+import { applyTheme, getStoredTheme, renderTheme, THEME_KEY, type Theme } from "@/lib/theme";
 import { playTwinkleSound } from "@/lib/sound";
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -14,6 +14,15 @@ export default function ThemeToggle() {
       setTheme(stored);
       setMounted(true);
     });
+    // A manual choice also updates already-open ordinary-site tabs.
+    function sync(event: StorageEvent) {
+      if (event.key !== THEME_KEY && event.key !== null) return;
+      const next = getStoredTheme();
+      renderTheme(next);
+      setTheme(next);
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
 
   function toggle() {
