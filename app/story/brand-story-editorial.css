@@ -487,3 +487,5 @@ html:not([data-theme="light"]) .brand-story-v6 #history .timeline article:nth-ch
 html:not([data-theme="light"]) .brand-story-v6 #history .timeline article:nth-child(3n+2){background:#3c494890;border-color:#82957955}
 html:not([data-theme="light"]) .brand-story-v6 #history .timeline article:nth-child(3n){background:#49415790;border-color:#8e80a155}
 .brand-story-v6 #history .timeline article p{max-width:560px;margin:10px auto 0}
+
+.brand-story-v6 .hero-copy>.eyebrow span{display:block;text-align:center;line-height:1.55}

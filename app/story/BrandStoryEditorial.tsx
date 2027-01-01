@@ -23,7 +23,10 @@ export default function BrandStoryEditorial() {
 <div className="brand-story-v6">
 <section className="hero editorial">
 <div className="hero-copy">
-<p className="eyebrow">艾飛樂的故事　｜　AIFEILER JOURNAL</p>
+<p className="eyebrow">
+<span>艾飛樂的故事</span>
+<span>AIFEILER JOURNEY</span>
+</p>
 <div className="hero-marquee" aria-label="天空越黑，星星越亮。">
 <div className="marquee-track" aria-hidden="true">
 <span>天空越黑，星星越亮。</span>
