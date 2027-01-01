@@ -85,7 +85,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
       <div className="editorial-list">
         <div className="site-article-filters editorial-filters" role="group" aria-label="文章分類">
           {categories.map((item) => (
-            <button key={item} type="button" data-article-category={item} aria-pressed={category === item}
+            <button key={item} type="button" data-article-category={item} aria-label={item} aria-pressed={category === item}
               onClick={() => setCategory(item)}>
               {item === "全部文章" ? "全部" : item}<NewBadge time={updates[item]} />
             </button>
