@@ -69,7 +69,9 @@
 .mapActions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .page :focus-visible{outline:2px solid var(--c-accent);outline-offset:3px}
 @media(max-width:800px){
- .page{padding:23px 54px calc(94px + env(safe-area-inset-bottom,0px)) 12px}
+ .page{padding:23px 12px calc(94px + env(safe-area-inset-bottom,0px))}
+ /* Full-width paper frame may sit behind the shared floating rail; inner controls stay clear. */
+ .hero{padding-inline-end:42px}
  .hero{grid-template-columns:minmax(58px,.7fr) minmax(0,1fr);gap:8px;margin-bottom:24px}
  .art{height:122px}
  .titleBlock{padding:8px 1px}
@@ -77,7 +79,7 @@
  .lead{font-size:16px}
  .eyebrow{font-size:10px;letter-spacing:.08em}
  .intro p{font-size:16px;line-height:1.8;margin:9px 0}
- .lineCard,.letter,.details{padding:17px 15px}
+ .lineCard,.letter,.details{padding:17px 54px 17px 15px}
  .lineCard,.fields,.options,.details dl{grid-template-columns:1fr}
  .lineCard{gap:15px}
  .lineContact>p{margin-top:7px}
@@ -86,9 +88,9 @@
  .option{min-height:58px}
  .mapFrame{height:240px}
 }
-@media(max-width:360px){.page{padding-inline:9px 50px}.lineCard,.letter,.details{padding:15px 12px}.page h1{font-size:26px}.art{height:98px}.lead{font-size:14px}.eyebrow{font-size:9px}.lineButton,.send button{padding:11px 8px;gap:6px}.lineMark{width:28px;height:28px;font-size:9px}.lineContact strong{font-size:16px}}
+@media(max-width:360px){.page{padding-inline:9px}.hero{padding-inline-end:41px}.lineCard,.letter,.details{padding:15px 53px 15px 12px}.page h1{font-size:26px}.art{height:98px}.lead{font-size:14px}.eyebrow{font-size:9px}.lineButton,.send button{padding:11px 8px;gap:6px}.lineMark{width:28px;height:28px;font-size:9px}.lineContact strong{font-size:16px}}
 @media(min-width:801px){
- :global(html[data-view-mode="mobile"]) .page{padding:23px 46px calc(94px + env(safe-area-inset-bottom,0px)) 12px}
+ :global(html[data-view-mode="mobile"]) .page{padding:23px 12px calc(94px + env(safe-area-inset-bottom,0px))}
  :global(html[data-view-mode="mobile"]) .hero{grid-template-columns:minmax(58px,.7fr) minmax(0,1fr);gap:8px}
  :global(html[data-view-mode="mobile"]) .art{height:122px}
  :global(html[data-view-mode="mobile"]) .titleBlock{padding:8px 1px}
