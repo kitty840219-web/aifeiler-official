@@ -72,5 +72,6 @@ function action(a){
 document.addEventListener('click',e=>{if(!e.isTrusted||opted()||!current||e.button>0)return;const a=e.target instanceof Element?e.target.closest('a[href]'):null;if(!a)return;const type=action(a);if(!type)return;const v=current;v.sent.then(ok=>{if(ok&&!opted())send({...v.data,event:'outbound_click',eventId:crypto.randomUUID(),action:type})})},true);
 function updatePreference(){document.querySelectorAll('[data-analytics-optout]').forEach(btn=>{btn.textContent=opted()?'匿名統計已停用':'停用匿名統計';btn.setAttribute('aria-pressed',String(opted()))})}
 document.addEventListener('click',e=>{const btn=e.target instanceof Element?e.target.closest('[data-analytics-optout]'):null;if(!btn)return;try{if(localStorage.getItem(prefs)==='1'){localStorage.removeItem(prefs);last=null;observe()}else {localStorage.setItem(prefs,'1');localStorage.removeItem(key);current=null;last=null}}catch{}updatePreference()});
+addEventListener('aifeiler-analytics-preference-refresh',updatePreference);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{observe();updatePreference()},{once:true});else{observe();updatePreference()}
 })();
