@@ -34,13 +34,13 @@ function show(sourceFallback=false){
  $('fxCompare').innerHTML=current.banks.map(b=>{const rr=calculate(b,from,to,mode,amount);const note=b.status==='manual'?'自動取值暫停，保留核實快照':b.status==='failed'?'更新未成功・保留最後資料':'最近擷取 '+stamp(b.retrievedAt);
  return '<article class="fx-bank-row '+(b.id===bank.id?'chosen':'')+'" data-fx-bank="'+esc(b.id)+'"><div class="fx-bank-top"><b>'+esc(b.name)+'</b><strong>'+esc(rr?money(rr.n,to):'—')+'</strong></div><div class="fx-bank-meta">'+esc(b.quoteKind+' '+stamp(b.quoteAt)+' · '+note)+' · <a href="'+esc(official[b.id])+'" target="_blank" rel="noopener noreferrer">資料來源：'+esc(b.name)+' ↗</a></div>'+codes.map(c=>'<div class="fx-currency-label">'+esc(names[c]+' '+c)+'</div><div class="fx-rates-grid">'+keys.map((k,i)=>'<div class="fx-rate-cell" data-rate="'+k+'"><span>'+labels[i]+'</span><b>'+rateFmt(b.rates[c]?.[k])+'</b></div>').join('')+'</div>').join('')+'</article>'}).join('');
 }
-let fallback=false;async function refresh(){const id=++serial;$('fxRefresh').disabled=true;try{if(!current){current=validate(await (await fetch('data/fx-rates.json',{cache:'no-cache'})).json());populate();show(true)}
+let fallback=false;async function refresh(){const id=++serial;$('fxRefresh').disabled=true;try{if(!current){try{const local=await fetch('data/fx-rates.json',{cache:'no-cache'});if(!local.ok)throw Error('bundled snapshot unavailable');current=validate(await local.json());populate();show(true)}catch{}}
  if(location.hostname==='www.aifeiler-design.com'||location.hostname==='aifeiler-design.com'){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);try{
     const res=await fetch('https://raw.githubusercontent.com/kitty840219-web/aifeiler-official/travel-rate-data/public/travel-planner/data/fx-rates.json',{cache:'no-cache',signal:controller.signal});if(!res.ok)throw Error('rate snapshot unavailable');const next=validate(await res.json());
-    if(id===serial){if(+new Date(next.checkedAt)>=+new Date(current.checkedAt))current=next;fallback=false;populate();show()}
-  }catch{fallback=true;show(true)}finally{clearTimeout(timer)}
- }else{fallback=false;show()}
+    if(id===serial){if(!current||+new Date(next.checkedAt)>=+new Date(current.checkedAt))current=next;fallback=false;populate();show()}
+  }catch{fallback=true;if(current)show(true);else $('fxLastUpdate').textContent='目前無法取得匯率，請直接前往銀行官網。'}finally{clearTimeout(timer)}
+ }else{fallback=false;if(current)show();else $('fxLastUpdate').textContent='目前無法取得匯率，請直接前往銀行官網。'}
  }catch{if(!current){$('fxLastUpdate').textContent='目前無法取得匯率，請直接前往銀行官網。'}else{fallback=true;show(true)}}
  finally{if(id===serial)$('fxRefresh').disabled=false}}
  for(const field of ['fxBank','fxMode','fxFrom','fxTo','fxAmount'])$(field).addEventListener(field==='fxAmount'?'input':'change',()=>show(fallback));

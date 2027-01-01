@@ -401,6 +401,27 @@ for(const [i,badgeCase] of badgeCases.entries()){
   await p.close();console.log('Free-travel planner layout, editable route, CSV, lodging, flight details',size.width,'PASS');
  }
 }
+/* Exercise production hostname data fallback with deterministic network failure. */
+{
+ const base='http://127.0.0.1:'+http.address().port;
+ const p=await b.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+ const fxUrl='https://raw.githubusercontent.com/kitty840219-web/aifeiler-official/travel-rate-data/public/travel-planner/data/fx-rates.json';
+ await p.route('https://www.aifeiler-design.com/**',async route=>{const u=new URL(route.request().url());const response=await p.request.get(base+u.pathname+u.search);await route.fulfill({response})});
+ let attempts=0;await p.route(fxUrl,async route=>{attempts++;await route.abort()});
+ await p.goto('https://www.aifeiler-design.com/travel-planner/#home');
+ await p.locator('#fxCompare [data-fx-bank="land"]').waitFor();
+ await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
+ assert.ok(attempts>0,'public raw snapshot lookup attempted');
+ assert.match(await p.locator('#fxLastUpdate').innerText(),/站內備份/);
+ assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),3);
+ assert.equal(await p.locator('#fxResult strong').innerText(),'48,077 JPY');
+ await p.unroute(fxUrl);
+ const seed=await fs.readFile(path.join(root,'travel-planner','data','fx-rates.json'),'utf8');
+ await p.route(fxUrl,route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:seed}));
+ await p.locator('#fxRefresh').click();await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
+ assert.doesNotMatch(await p.locator('#fxLastUpdate').innerText(),/站內備份/);
+ await p.close();console.log('FX public snapshot and local fallback behaviour PASS');
+}
 for(const width of [390,1280]) {
  const p=await b.newPage({viewport:{width,height:900},acceptDownloads:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
