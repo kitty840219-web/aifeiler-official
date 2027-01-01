@@ -38,8 +38,9 @@ export default function BrandStoryEditorial() {
 <span>到一間寫下<span className="accent accent-gold">共鳴</span>的工作室。</span>
 </h1>
 <p className="lead belief">艾飛樂相信</p>
-<p className="lead">插畫與文字可以成為日常裡<span className="accent accent-mauve">溫柔的陪伴</span>。</p>
-<p className="lead">我們以<span className="accent accent-sage">原創角色</span>、AI 輔助創作、圖文設計與數位故事，讓難以言說的心情有一個能被看見、也能被收藏的形狀。</p>
+<p className="lead">每個人的生活，都有值得被記住的<span className="accent accent-mauve">故事</span>。</p>
+<p className="lead">我們用<span className="accent accent-sage">插畫</span>記錄心情，用文字留下<span className="accent accent-gold">共鳴</span>，也結合 <span className="accent accent-mauve">AI 與數位設計</span>，為想像找到新的表達方式。</p>
+<p className="lead">希望這些作品，能在平凡的日子裡，陪你找到一點理解、<span className="accent accent-mauve">溫柔</span>，和想繼續前進的<span className="accent accent-sage">勇氣</span>。</p>
 </div>
 <div className="hero-art">
 <Image src={asset("/images/brand/story-hero-new.webp")} width={1536} height={1024} unoptimized alt="全新艾飛樂風格紙藝插畫：翻開書頁，夜空與寓意山丘" />
