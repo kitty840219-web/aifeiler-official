@@ -39,6 +39,9 @@
 html {
   scroll-behavior: smooth;
   background: rgb(var(--color-night-dark));
+  /* Prevent the viewport itself from panning horizontally. Inner carousels remain scrollable. */
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -47,7 +50,31 @@ body {
 }
 
 .site-shell {
+  min-width: 0;
+  overflow-x: hidden;
   transition: max-width 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* clip avoids creating a nested scroll container, preserving sticky navigation.
+   Browsers without clip retain the hidden fallback above. */
+@supports (overflow-x: clip) {
+  html, body.site-shell { overflow-x: clip; }
+}
+
+.site-content { min-width: 0; }
+[data-background-music] {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  contain: paint;
+}
+/* The provider can default its iframe to 640×360, regardless of the host size.
+   Contain it even before application callbacks run so it cannot widen the page. */
+[data-background-music] iframe {
+  display: block;
+  width: 1px !important;
+  height: 1px !important;
+  border: 0;
 }
 
 html[data-view-mode="mobile"] .site-shell {

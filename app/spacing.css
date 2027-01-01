@@ -56,3 +56,19 @@ html[data-view-mode="mobile"] .site-content .article-case-title { font-size: 1.0
   .site-navbar-tools { grid-column:1 / -1; grid-row:2; justify-self:center; }
   .site-navbar-menu { grid-column:2; grid-row:1; }
 }
+
+/* Let the brand use the remaining width; controls must remain fully tappable. */
+.site-navbar-brand, .site-navbar-brand > span:last-child { min-width: 0; }
+.site-navbar-brand > span:last-child { overflow-wrap: anywhere; }
+.site-navbar-controls { flex-shrink: 0; }
+@media (max-width: 360px) {
+  .site-music-playlist {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(20rem, calc(100vw - 2rem));
+  }
+}
+@media (min-width: 361px) and (max-width: 767px) {
+  .site-music-playlist { width: min(20rem, calc(100vw - 4.75rem)); }
+}
