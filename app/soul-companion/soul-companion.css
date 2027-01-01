@@ -99,8 +99,8 @@ html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12p
  .soul-panel>.site-inset-page,.soul-panel>div:first-child{margin-inline:auto!important}
  /* The centered zodiac grid's borders may pass beneath the rail. Keep all
     twelve button centers and labels comfortably inside the reachable area. */
- .soul-companion .soul-zodiac>div>.grid-cols-3{width:calc(100% - 16px);margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- .soul-companion .soul-zodiac>div>.grid-cols-3>button{min-width:0;overflow-wrap:anywhere}
+ .soul-companion .soul-zodiac .grid-cols-3{width:calc(100% - 16px);margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .soul-companion .soul-zodiac .grid-cols-3>button{min-width:0;overflow-wrap:anywhere}
  /* Keep interactive control rows centered independently, not the whole panel. */
  .soul-quote [class*="zoomButton"]{width:calc(100% - 92px);max-width:280px;margin-inline:auto}
  .soul-quote [class*="caption"],.soul-quote [class*="actions"],.soul-quote [class*="downloads"],.soul-quote [class*="favoriteActions"]{max-width:calc(100% - 80px);margin-inline:auto;justify-content:center;flex-wrap:wrap;z-index:auto}
@@ -115,7 +115,7 @@ html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12p
  .soul-intro{padding-inline:12px}
  .soul-tabs{padding-inline:61px}
  .soul-panel{padding-inline:8px}
- .soul-companion .soul-zodiac>div>.grid-cols-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .soul-companion .soul-zodiac .grid-cols-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .soul-companion .soul-tabs button{font-size:13px}
 }
 @media(min-width:701px){
