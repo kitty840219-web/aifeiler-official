@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const dest='webdesign-demo-screens';
 const {createServer}=require('node:http'); const fs=require('node:fs/promises'); const path=require('node:path');
 const root=path.resolve('out');
-const http=createServer(async(req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root))throw Error('invalid');if((await fs.stat(f)).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f))}catch{res.statusCode=404;res.end('not found')}});
+const http=createServer(async(req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root))throw Error('invalid');if((await fs.stat(f)).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'})[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f))}catch{res.statusCode=404;res.end('not found')}});
 const list=['architecture','coffee','shop','wellness','portfolio','travel'];
 (async()=>{await fs.mkdir(dest,{recursive:true});await new Promise(r=>http.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:true});try{
 for(const [i,s] of list.entries()){
@@ -49,13 +49,13 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  assert.deepEqual(cardSequence,['new-year','forest','travel','freight','architecture','coffee','shop','wellness','portfolio','enterprise']);
  const forestCard=p.locator('[data-forest-card]');assert.equal(await forestCard.count(),1);
  assert.match(await forestCard.innerText(),/原創互動遊戲作品/);assert.match(await forestCard.innerText(),/第 0 至 7 關測試/);
- const forestLinks=forestCard.locator('a');assert.equal(await forestLinks.count(),2);assert.deepEqual(await forestLinks.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),Array(2).fill('https://www.aifeiler-design.com/forest-adventure/?game=1&share=2'));
+ assert.equal(await forestCard.locator('[data-portfolio-trigger]').count(),2);
  const forestImg=forestCard.locator('img');await forestImg.evaluate(im=>im.decode());assert.match(await forestImg.getAttribute('src'),/share-banner-v2\.jpg$/);assert.equal(await forestImg.evaluate(im=>im.naturalWidth),1200);assert.equal(await forestImg.evaluate(im=>im.naturalHeight),630);
  if(size==='mobile')await forestCard.screenshot({path:dest+'/forest-case-mobile.png'});
- await forestCard.getByRole('link',{name:'前往作品網站'}).click({trial:true});
+ 
  const travelCard=p.locator('[data-demo-card="travel"]');
  assert.match(await travelCard.innerText(),/互動式網站設計/);
- const freightCard=p.locator('[data-demo-card="freight"]');assert.equal(await freightCard.count(),1);assert.match(await freightCard.innerText(),/艾飛樂物流/);assert.equal(await freightCard.getByRole('link',{name:/開啟.*示範網站/}).getAttribute('href'),'/demo/web-design/freight/');await freightCard.locator('img').evaluate(async im=>{im.loading='eager';await im.decode()});assert.ok(await freightCard.locator('img').evaluate(im=>im.naturalWidth>0));
+ const freightCard=p.locator('[data-demo-card="freight"]');assert.equal(await freightCard.count(),1);assert.match(await freightCard.innerText(),/艾飛樂物流/);assert.equal(await freightCard.locator('[data-portfolio-trigger]').count(),2);await freightCard.locator('img').evaluate(async im=>{im.loading='eager';await im.decode()});assert.ok(await freightCard.locator('img').evaluate(im=>im.naturalWidth>0));
  assert.match(await travelCard.innerText(),/AIFEILER TRAVEL｜艾飛樂旅行社/);assert.match(await travelCard.innerText(),/網站參考模板作品/);
  const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-cover-20270101\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);assert.equal(await travelImg.evaluate(im=>im.naturalHeight),640);assert.match(await travelImg.getAttribute('alt'),/精品旅行網站封面/);
  await p.getByRole('heading',{name:'歷年企業合作作品集',exact:true}).waitFor();assert.equal(await p.locator('[data-enterprise-case] a[href="https://kitty840219-web.github.io/meishulin-website/"]').count(),2);
@@ -64,14 +64,28 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  for(const slug of list){
   const card=p.locator('[data-demo-card="'+slug+'"]');
-  const btn=card.getByRole('link',{name:/開啟.*示範網站/});assert.equal(await btn.getAttribute('href'),'/demo/web-design/'+slug+'/');
+  const btn=card.getByRole('button',{name:/開啟.*示範網站/});assert.equal(await btn.count(),1);
   const img=card.locator('img');await img.evaluate(async x=>{x.loading='eager';await x.decode();});assert.ok(await img.evaluate(x=>x.naturalWidth>0));
  }
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/collaboration-'+size+'.png',fullPage:true});
- if(size==='desktop'){
-  const first=p.locator('[data-demo-card="architecture"]').getByRole('link',{name:/開啟.*示範網站/});
-  await first.evaluate(el=>el.scrollIntoView({block:'center'}));
-  const popupPromise=p.waitForEvent('popup');await first.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/demo\/web-design\/architecture\//);assert.match(await popup.locator('.demo-note').textContent(),/網站參考模板作品/);await popup.close();
+ for(const slug of ['new-year','forest','travel','freight','architecture','coffee','shop','wellness','portfolio']){
+  const selector=slug==='new-year'?'[data-new-year-card]':slug==='forest'?'[data-forest-card]':'[data-demo-card="'+slug+'"]';
+  const card=p.locator(selector), trigger=card.locator('[data-portfolio-trigger]').last();
+  assert.equal(await trigger.count(),1);
+  await trigger.click();
+  const dialog=p.locator('dialog[data-portfolio-preview="'+slug+'"]');
+  await dialog.waitFor({state:'visible'});await dialog.locator('[data-preview-screen]').first().waitFor();
+  assert.ok(await dialog.locator('[data-preview-screen]').count()>=3);
+  const firstImage=dialog.locator('[data-preview-screen] img').first();await firstImage.evaluate(im=>im.decode());assert.ok(await firstImage.evaluate(im=>im.naturalWidth>0));
+  assert.match(await dialog.innerText(),/如何操作/);
+  const link=dialog.getByRole('link',{name:/前往作品網站/});
+  const expected=slug==='new-year'?'/new-year-2027/':slug==='forest'?'https://www.aifeiler-design.com/forest-adventure/?game=1&share=2':'/demo/web-design/'+slug+'/';
+  assert.equal(await link.getAttribute('href'),expected);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  if(slug==='travel'||slug==='freight')await dialog.screenshot({path:dest+'/portfolio-intro-'+slug+'-'+size+'.png'});
+  if(size==='desktop'&&slug==='architecture'){const popupPromise=p.waitForEvent('popup');await link.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/demo\/web-design\/architecture\//);assert.match(await popup.locator('.demo-note').textContent(),/網站參考模板作品/);await popup.close();}
+  await dialog.getByRole('button',{name:'關閉作品介紹'}).click();await dialog.waitFor({state:'hidden'});
+  assert.equal(await p.evaluate(()=>document.body.style.overflow),'' );
  }
  await p.close();console.log('collaboration',size,'PASS');
 }
@@ -368,12 +382,12 @@ for(const width of [390,1280]) {
  const p=await b.newPage({viewport:{width,height:900},acceptDownloads:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const base='http://127.0.0.1:'+http.address().port+'/demo/web-design/freight/';
- await p.goto(base);await p.locator('#front').waitFor();assert.match(await p.locator('#notice').innerText(),/作品集示範/);
+ await p.goto(base);await p.locator('#front').waitFor();await p.locator('.approved-banner img').evaluate(im=>im.decode());assert.ok(await p.locator('.approved-banner img').evaluate(im=>im.naturalWidth>0));assert.match(await p.locator('#notice').innerText(),/作品集示範/);
  await p.locator('#trackInput').fill('AF-SEA-0001');await p.locator('#trackForm button').click();assert.match(await p.locator('#trackResult').innerText(),/洛杉磯/);
  await p.goto(base+'#dashboard');await p.locator('#workContent h1').waitFor();assert.match(await p.locator('#workContent h1').innerText(),/營運總覽/);
  await p.goto(base+'#documents');await p.locator('#docCase').waitFor();assert.equal(await p.locator('[data-doc="isf"]').count(),1);
  await p.locator('[data-doc="invoice"]').click();await p.locator('#modal').waitFor();assert.match(await p.locator('#modal').innerText(),/Commercial Invoice/i);await p.locator('#closeModal').click();
- const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('[data-xlsx="invoice"]').click()]);assert.match(dl.suggestedFilename(),/invoice\.xlsx$/);const buf=await fs.readFile(await dl.path());assert.equal(buf.subarray(0,2).toString(),'PK');
+ for(const doc of ['invoice','packing','isf'])for(const ext of ['pdf','xlsx']){const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#workContent [data-'+ext+'="'+doc+'"]').click()]);assert.ok(dl.suggestedFilename().endsWith('.'+ext));const buf=await fs.readFile(await dl.path());assert.equal(buf.subarray(0,ext==='pdf'?4:2).toString(),ext==='pdf'?'%PDF':'PK');}
  await p.locator('#docCase').selectOption('AF-AIR-0002');assert.equal(await p.locator('[data-doc="isf"]').count(),0);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);await p.screenshot({path:dest+'/freight-documents-'+width+'.png',fullPage:true});await p.close();
  console.log('Public freight demo',width,'PASS');
