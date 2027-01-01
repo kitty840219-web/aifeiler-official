@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - 'scripts/refresh-travel-fx.py'
+      - 'scripts/travel_fx_extra.py'
       - '.github/workflows/travel-fx-refresh.yml'
       - 'public/travel-planner/data/fx-rates.json'
 permissions:
@@ -24,7 +25,7 @@ jobs:
         run: |
           cp public/travel-planner/data/fx-rates.json /tmp/fx-rates.json
           python3 scripts/refresh-travel-fx.py /tmp/fx-rates.json
-          python3 -c "import json; d=json.load(open('/tmp/fx-rates.json')); assert len(d['banks']) == 3; assert all(b['rates']['JPY'] for b in d['banks']); print([(b['id'],b['status'],b['quoteAt']) for b in d['banks']])"
+          python3 -c "import json; d=json.load(open('/tmp/fx-rates.json')); assert len(d['banks']) == 6; assert all(b['rates']['JPY'] for b in d['banks']); print([(b['id'],b['status'],b['quoteAt']) for b in d['banks']])"
   refresh:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest

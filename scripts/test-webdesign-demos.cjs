@@ -334,7 +334,12 @@ for(const [i,badgeCase] of badgeCases.entries()){
   await p.waitForFunction(()=>document.getElementById('fxToggle').getAttribute('aria-expanded')==='true');
   assert.equal(await p.locator('#fxAmount').inputValue(),'12345','currency input survives disclosure '+size.width);
   await p.locator('#fxAmount').fill('10000');
-  assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),3);
+  assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),6);
+  await p.waitForFunction(()=>document.querySelectorAll('#fxBank option').length===35);
+  for(const id of ['hwa','entie','feib']){await p.locator('#fxBank').selectOption(id);assert.notEqual(await p.locator('#fxResult strong').innerText(),'—');assert.match(await p.locator('#fxCompare [data-fx-bank="'+id+'"]').innerText(),/官方/);}
+  for(const id of ['009','011','808','812']){await p.locator('#fxBank').selectOption('dir-'+id);assert.equal(await p.locator('#fxResult strong').innerText(),'—');assert.match(await p.locator('#fxResult').innerText(),/未接入/);assert.match(await p.locator('#fxBankLink').getAttribute('href'),/^https:\/\//);}
+  await p.locator('#fxRefresh').click();await p.waitForFunction(()=>!document.querySelector('#fxRefresh').disabled);assert.equal(await p.locator('#fxBank').inputValue(),'dir-812');assert.equal(await p.locator('#fxResult strong').innerText(),'—');
+  await p.locator('.fx-others summary').click();await p.locator('#fxBankDirectory input').fill('彰化');assert.equal(await p.locator('#fxBankDirectory .fx-dir-card').count(),1);assert.match(await p.locator('#fxBankDirectory .fx-dir-card').innerText(),/彰化/);await p.locator('#fxBankDirectory input').fill('');assert.equal(await p.locator('#fxBankDirectory .fx-dir-card').count(),29);await p.locator('.fx-others summary').click();await p.locator('#fxBank').selectOption('land');
   assert.match(await p.locator('#fxLastUpdate').innerText(),/最後檢查/);
   assert.equal(await p.locator('#fxBank').inputValue(),'land');
   assert.equal(await p.locator('#fxResult strong').innerText(),'48,077 JPY');
@@ -464,10 +469,18 @@ for(const [i,badgeCase] of badgeCases.entries()){
  await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
  assert.ok(attempts>0,'public raw snapshot lookup attempted');
  assert.match(await p.locator('#fxLastUpdate').innerText(),/站內備份/);
- assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),3);
+ assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),6);
  assert.equal(await p.locator('#fxResult strong').innerText(),'48,077 JPY');
  await p.unroute(fxUrl);
  const seed=await fs.readFile(path.join(root,'travel-planner','data','fx-rates.json'),'utf8');
+ const legacy=JSON.parse(seed);
+ legacy.banks=legacy.banks.filter(b=>['bot','land','tbb'].includes(b.id));
+ legacy.checkedAt=new Date(Date.parse(legacy.checkedAt)+3600000).toISOString();
+ await p.route(fxUrl,route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(legacy)}));
+ await p.locator('#fxRefresh').click();await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
+ assert.equal(await p.locator('#fxCompare .fx-bank-row').count(),6,'old three-bank remote must not replace six-bank bundle');
+ assert.match(await p.locator('#fxLastUpdate').innerText(),/站內備份/);
+ await p.unroute(fxUrl);
  await p.route(fxUrl,route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:seed}));
  await p.locator('#fxRefresh').click();await p.waitForFunction(()=>!document.getElementById('fxRefresh').disabled);
  assert.doesNotMatch(await p.locator('#fxLastUpdate').innerText(),/站內備份/);
