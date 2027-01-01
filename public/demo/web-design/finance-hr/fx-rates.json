@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "checkedAt": "2027-01-02T00:52:41+08:00",
+  "banks": [
+    {
+      "id": "bot",
+      "name": "臺灣銀行",
+      "source": "https://rate.bot.com.tw/xrt/",
+      "terms": "https://www.bot.com.tw/tw/footer/related-links/copyright-notice",
+      "quoteKind": "非營業時間牌告",
+      "quoteAt": "2027-01-02T00:45:00+08:00",
+      "retrievedAt": null,
+      "retrievedDate": "2027-01-02",
+      "status": "manual",
+      "message": "官方自動取值受驗證限制，保留已核實掛牌；請點官網確認最新報價。",
+      "rates": {
+        "USD": {
+          "cashBuy": 32.7,
+          "cashSell": 33.37,
+          "spotBuy": 33.025,
+          "spotSell": 33.175
+        },
+        "HKD": {
+          "cashBuy": 4.065,
+          "cashSell": 4.269,
+          "spotBuy": 4.186,
+          "spotSell": 4.256
+        },
+        "GBP": {
+          "cashBuy": 40.77,
+          "cashSell": 42.89,
+          "spotBuy": 41.665,
+          "spotSell": 42.295
+        },
+        "AUD": {
+          "cashBuy": 21.05,
+          "cashSell": 21.83,
+          "spotBuy": 21.265,
+          "spotSell": 21.61
+        },
+        "CAD": {
+          "cashBuy": 22.4,
+          "cashSell": 23.31,
+          "spotBuy": 22.73,
+          "spotSell": 23.06
+        },
+        "SGD": {
+          "cashBuy": 24.81,
+          "cashSell": 25.72,
+          "spotBuy": 25.28,
+          "spotSell": 25.5
+        },
+        "CHF": {
+          "cashBuy": 37.02,
+          "cashSell": 38.22,
+          "spotBuy": 37.63,
+          "spotSell": 38.02
+        },
+        "JPY": {
+          "cashBuy": 0.1939,
+          "cashSell": 0.2067,
+          "spotBuy": 0.2007,
+          "spotSell": 0.2057
+        },
+        "ZAR": {
+          "cashBuy": null,
+          "cashSell": null,
+          "spotBuy": 1.79,
+          "spotSell": 1.88
+        },
+        "SEK": {
+          "cashBuy": null,
+          "cashSell": null,
+          "spotBuy": 3.05,
+          "spotSell": 3.17
+        },
+        "NZD": {
+          "cashBuy": 17.13,
+          "cashSell": 17.98,
+          "spotBuy": 17.46,
+          "spotSell": 17.76
+        },
+        "THB": {
+          "cashBuy": 0.8419,
+          "cashSell": 1.0319,
+          "spotBuy": 0.9523,
+          "spotSell": 0.9983
+        },
+        "PHP": {
+          "cashBuy": 0.4489,
+          "cashSell": 0.5809,
+          "spotBuy": null,
+          "spotSell": null
+        },
+        "IDR": {
+          "cashBuy": 0.00138,
+          "cashSell": 0.00208,
+          "spotBuy": null,
+          "spotSell": null
+        },
+        "EUR": {
+          "cashBuy": 34.09,
+          "cashSell": 35.43,
+          "spotBuy": 34.605,
+          "spotSell": 35.205
+        },
+        "KRW": {
+          "cashBuy": 0.02314,
+          "cashSell": 0.02704,
+          "spotBuy": null,
+          "spotSell": null
+        },
+        "VND": {
+          "cashBuy": 0.00103,
+          "cashSell": 0.00144,
+          "spotBuy": null,
+          "spotSell": null
+        },
+        "MYR": {
+          "cashBuy": 6.893,
+          "cashSell": 8.418,
+          "spotBuy": null,
+          "spotSell": null
+        },
+        "CNY": {
+          "cashBuy": 4.868,
+          "cashSell": 5.03,
+          "spotBuy": 4.935,
+          "spotSell": 4.995
+        }
+      }
+    },
+    {
+      "id": "land",
+      "name": "臺灣土地銀行",
+      "source": "https://rate.landbank.com.tw/zh-TW/Foreign/",
+      "terms": "https://www.landbank.com.tw/Item/Detail/%E6%94%BF%E5%BA%9C%E7%B6%B2%E7%AB%99%E8%B3%87%E6%96%99%E9%96%8B%E6%94%BE%E5%AE%A3%E5%91%8A",
+      "quoteKind": "官方牌告",
+      "quoteAt": "2026-12-31T23:00:00+08:00",
+      "retrievedAt": "2027-01-02T00:52:17+08:00",
+      "status": "ok",
+      "rates": {
+        "USD": {
+          "spotBuy": 33.024,
+          "spotSell": 33.174,
+          "cashBuy": 32.695,
+          "cashSell": 33.405
+        },
+        "JPY": {
+          "spotBuy": 0.2008,
+          "spotSell": 0.2059,
+          "cashBuy": 0.1963,
+          "cashSell": 0.208
+        },
+        "GBP": {
+          "spotBuy": 41.73,
+          "spotSell": 42.34,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "HKD": {
+          "spotBuy": 4.193,
+          "spotSell": 4.253,
+          "cashBuy": 4.067,
+          "cashSell": 4.283
+        },
+        "AUD": {
+          "spotBuy": 21.33,
+          "spotSell": 21.64,
+          "cashBuy": 21.14,
+          "cashSell": 21.84
+        },
+        "CAD": {
+          "spotBuy": 22.88,
+          "spotSell": 23.06,
+          "cashBuy": 22.6,
+          "cashSell": 23.34
+        },
+        "SGD": {
+          "spotBuy": 25.35,
+          "spotSell": 25.51,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CHF": {
+          "spotBuy": 37.91,
+          "spotSell": 38.11,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "SEK": {
+          "spotBuy": 3.09,
+          "spotSell": 3.15,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "ZAR": {
+          "spotBuy": 1.792,
+          "spotSell": 1.892,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "THB": {
+          "spotBuy": 0.9499,
+          "spotSell": 0.9999,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "NZD": {
+          "spotBuy": 17.57,
+          "spotSell": 17.77,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "EUR": {
+          "spotBuy": 34.69,
+          "spotSell": 35.3,
+          "cashBuy": 34.43,
+          "cashSell": 35.48
+        },
+        "CNY": {
+          "spotBuy": 4.934,
+          "spotSell": 4.995,
+          "cashBuy": 4.867,
+          "cashSell": 5.032
+        }
+      }
+    },
+    {
+      "id": "tbb",
+      "name": "臺灣中小企業銀行",
+      "source": "https://www.tbb.com.tw/zh-tw/personal/deposits/inquiry/exchange-rate/current",
+      "terms": "https://www.tbb.com.tw/zh-tw/about/legal-disclaimers/statements/privacy-copyrights",
+      "quoteKind": "官方收盤",
+      "quoteAt": "2026-12-31T16:11:00+08:00",
+      "retrievedAt": "2027-01-02T00:52:41+08:00",
+      "status": "ok",
+      "rates": {
+        "USD": {
+          "spotBuy": 33.045,
+          "spotSell": 33.145,
+          "cashBuy": 32.895,
+          "cashSell": 33.295
+        },
+        "AUD": {
+          "spotBuy": 21.33,
+          "spotSell": 21.53,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CAD": {
+          "spotBuy": 22.83,
+          "spotSell": 23.03,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "HKD": {
+          "spotBuy": 4.196,
+          "spotSell": 4.246,
+          "cashBuy": 4.161,
+          "cashSell": 4.281
+        },
+        "GBP": {
+          "spotBuy": 41.74,
+          "spotSell": 42.14,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "SGD": {
+          "spotBuy": 25.3,
+          "spotSell": 25.48,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "ZAR": {
+          "spotBuy": 1.78,
+          "spotSell": 1.88,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "SEK": {
+          "spotBuy": 3.063,
+          "spotSell": 3.163,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CHF": {
+          "spotBuy": 37.84,
+          "spotSell": 38.04,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "JPY": {
+          "spotBuy": 0.2017,
+          "spotSell": 0.2057,
+          "cashBuy": 0.1997,
+          "cashSell": 0.2077
+        },
+        "THB": {
+          "spotBuy": 0.9555,
+          "spotSell": 0.9915,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "EUR": {
+          "spotBuy": 34.77,
+          "spotSell": 35.17,
+          "cashBuy": 34.47,
+          "cashSell": 35.47
+        },
+        "NZD": {
+          "spotBuy": 17.55,
+          "spotSell": 17.75,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CNY": {
+          "spotBuy": 4.94,
+          "spotSell": 4.986,
+          "cashBuy": 4.84,
+          "cashSell": 5.046
+        }
+      }
+    }
+  ]
+}
+
