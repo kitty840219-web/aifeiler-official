@@ -4,6 +4,8 @@ import { readFile, stat, mkdir } from "node:fs/promises";
 import { resolve, join, extname } from "node:path";
 import { chromium } from "playwright";
 
+// Existing UI tests do not need external media or the actual player.
+async function safePage(browser, options){const p=await browser.newPage(options);await p.route('https://www.youtube.com/iframe_api',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* music playback tested separately with mock events */'}));return p;}
 const root=resolve("out");
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".webp":"image/webp",".png":"image/png",".svg":"image/svg+xml",".woff2":"font/woff2",".txt":"text/plain; charset=utf-8",".json":"application/json"};
 const server=createServer(async(req,res)=>{
@@ -21,7 +23,7 @@ await mkdir("accounting-screenshots",{recursive:true});
 let b;
 try{
   b=await chromium.launch({headless:true});
-  const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,acceptDownloads:true,reducedMotion:"reduce"});
+  const p=await safePage(b,{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,acceptDownloads:true,reducedMotion:"reduce"});
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
   // Tests use a synthetic response only to exercise UI and error state without using live AI or private data.
@@ -68,7 +70,7 @@ try{
   await back();await p.getByLabel("輸入會計問題").fill("合成測試問題");await p.getByRole("button",{name:"送出",exact:true}).click();await p.getByText("測試回答：預估利潤為600元。").waitFor();await p.getByRole("button",{name:/開啟利潤試算工具/}).click();await p.getByRole("heading",{name:"利潤試算"}).waitFor();
   await back();fail=true;await p.getByLabel("輸入會計問題").fill("測試錯誤");await p.getByRole("button",{name:"送出",exact:true}).click();await p.getByRole("alert").filter({hasText:"測試：AI 連線失敗"}).waitFor();
   assert.equal(requestCount,2);assert.deepEqual(errors,[]);
-  const d=await b.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+  const d=await safePage(b,{viewport:{width:1280,height:900},deviceScaleFactor:1});
   await d.goto(url);await d.getByRole("heading",{name:"會計小幫手"}).waitFor();await d.screenshot({path:"accounting-screenshots/desktop-home.png",fullPage:true});
   assert.equal(await d.locator("[data-accounting-root]").evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
   console.log("Accounting mobile/desktop smoke, all 9 tools, ledger storage/edit/delete/export, existing historical export, synthetic AI/error handling passed");
