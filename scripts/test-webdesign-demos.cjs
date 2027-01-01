@@ -9,6 +9,7 @@ const list=['architecture','coffee','shop','wellness','portfolio','travel'];
 for(const [i,s] of list.entries()){
  for(const [k,size] of Object.entries({desktop:{width:1280,height:900},tablet:{width:768,height:1024},mobile:{width:390,height:844}})){
   const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:k==='mobile',isMobile:k==='mobile',reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));let res=await p.goto('http://127.0.0.1:'+http.address().port+'/demo/web-design/'+s+'/',{waitUntil:'networkidle'});assert.equal(res.status(),200);
+  if(['architecture','coffee','shop','wellness'].includes(s)){const banner=p.locator('.has-approved-banner .hero-photo img');await banner.evaluate(im=>im.decode());assert.ok((await banner.getAttribute('src')).endsWith('-banner.svg'));assert.ok(await banner.evaluate(im=>im.naturalWidth>0));}
   // Travel has been redesigned as a separate original template; exercise its current controls.
   if(s==='travel'){
     await p.locator('.demo').waitFor();assert.match(await p.locator('.demo').innerText(),/作品網站示意圖/);
