@@ -12,7 +12,6 @@ const paths = [
   "/pricing",
   "/ask",
   "/contact",
-  "/videos",
   "/phone-cases",
   "/daily-quote",
   "/learn",

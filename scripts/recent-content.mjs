@@ -13,7 +13,6 @@ const sections = {
   '/tarot': /^(app\/(?:\(tarot\)\/)?tarot\/|components\/tarot\/|lib\/data\/tarot|lib\/tarot\/(cards|deck|spreads))/,
   '/learn': /^(app\/(learn|games)\/|lib\/(learning|games)\/)/,
   '/contact': /^(app\/contact\/|components\/ContactInquiryForm)/,
-  '/videos': /^app\/videos\//,
   '/phone-cases': /^(app\/phone-cases\/|lib\/data\/phoneCases\.)/,
   '/pricing': /^(app\/pricing\/|lib\/data\/(pricing|quoteCalculator)\.)/,
   '/line-guide': /^(app\/line-guide\/|components\/LineGuideCarousel)/,

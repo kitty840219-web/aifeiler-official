@@ -229,17 +229,17 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile
  assert.equal(await variant.getAttribute('aria-pressed'),'true');assert.equal(await p.locator('[data-product-price]').textContent(),'NT$308');await p.close();
  console.log('Physical keyring variant remains functional PASS');
 }
-// Owner-approved menu rearrangement: hide only the old tool entry, move
-// the same public portfolio URL directly after the video works item.
+// Owner-approved menu: retire the standalone video page while keeping
+// the existing article categories and portfolio position relative to other items.
 for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},desktop:{width:1280,height:900}})){
  const p=await safePage(b,{viewport,deviceScaleFactor:1,isMobile:size==='mobile',hasTouch:size==='mobile',reducedMotion:'reduce'});
  const base='http://127.0.0.1:'+http.address().port;
  await p.goto(base+'/story/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'開啟選單'}).click();
  const nav=p.getByRole('navigation',{name:'主要選單'});await nav.waitFor();
  const video=nav.locator('a[href="/videos/"],a[href="/videos"]'),portfolio=nav.locator('a[href="/website-collaboration/"],a[href="/website-collaboration"]');
- assert.equal(await video.evaluate(a=>[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()),'影音作品');assert.equal(await portfolio.evaluate(a=>[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()),'網站作品');
+ assert.equal(await video.count(),0);assert.equal(await nav.getByRole('link',{name:'影音作品',exact:true}).count(),0);assert.equal(await portfolio.evaluate(a=>[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()),'網站作品');
  assert.equal(await portfolio.count(),1);assert.equal((await portfolio.getAttribute('href')).replace(/\/$/,''),'/website-collaboration');
- assert.equal(await video.evaluate(a=>a.nextElementSibling?.getAttribute('href')?.replace(/\/$/,'')),'/website-collaboration');
+ assert.ok((await portfolio.evaluate(a=>a.previousElementSibling?.textContent || '')).includes('商品服務與工具介紹'));
  await nav.getByRole('button',{name:/商品服務與工具介紹/}).click();
  assert.deepEqual(await p.locator('#menu-group-services a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/pricing','/line-guide','/ask']);
  assert.equal(await nav.locator('a[href*="/accounting"]').count(),0);
@@ -251,7 +251,11 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  // Old accounting page is deliberately retained as a direct URL.
  assert.equal((await p.goto(base+'/accounting/',{waitUntil:'domcontentloaded'})).status(),200);
  await p.locator('main h1').first().waitFor();
- await p.close();console.log('Header menu website works directly below video, old accounting nav absent; retained direct route',size,'PASS');
+ // The retired route remains a safe redirect; video and MV articles are retained.
+ await p.goto(base+'/videos/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname==='/works/'&&url.searchParams.get('category')==='最新短片');
+ await p.getByRole('button',{name:'最新短片',exact:true}).waitFor();await p.getByRole('button',{name:'最新MV',exact:true}).click();await p.waitForURL(url=>url.searchParams.get('category')==='最新MV');
+ assert.equal(await p.getByRole('heading',{name:'影音創作',exact:true}).count(),0);
+ await p.close();console.log('Retired video menu and route; existing video article categories and portfolio retained',size,'PASS');
 }
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));
