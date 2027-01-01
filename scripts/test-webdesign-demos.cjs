@@ -299,6 +299,9 @@ for(const [i,badgeCase] of badgeCases.entries()){
   assert.equal(await p.locator('#applySuggestedTrip').innerText(),'修改行程');
   const full=await p.locator('#suggestedTripDialog').boundingBox();assert.ok(full.width>=size.width-2&&full.height>=size.height-2,'complete full-screen itinerary');
   assert.equal(await p.locator('#suggestedTripBody .route-detail>div p').count(),7);
+  const freeDay=p.locator('#suggestedTripBody .route-detail>div').filter({hasText:'大阪自由探索'});assert.equal(await freeDay.locator('a').count(),0);
+  const returnDay=p.locator('#suggestedTripBody .route-detail>div').filter({hasText:'返程'});assert.equal(await returnDay.locator('a').count(),0);
+  const realPlace=p.locator('#suggestedTripBody .route-detail>div').filter({hasText:'嵐山'});assert.equal(await realPlace.locator('a').count(),1);
   assert.match(await p.locator('#suggestedTripBody').innerText(),/建議旅行日期與費用/);
   await p.locator('#detailDate').fill(sampleDate);
   await p.locator('#detailBudget').fill('30000');
