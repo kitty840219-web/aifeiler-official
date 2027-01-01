@@ -54,7 +54,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  if(size==='mobile')await forestCard.screenshot({path:dest+'/forest-case-mobile.png'});
  await forestCard.getByRole('link',{name:'前往作品網站'}).click({trial:true});
  const travelCard=p.locator('[data-demo-card="travel"]');
- assert.match(await travelCard.innerText(),/商業化網站設計/);
+ assert.match(await travelCard.innerText(),/互動式網站設計/);
  const freightCard=p.locator('[data-demo-card="freight"]');assert.equal(await freightCard.count(),1);assert.match(await freightCard.innerText(),/艾飛樂物流/);assert.equal(await freightCard.getByRole('link',{name:/開啟.*示範網站/}).getAttribute('href'),'/demo/web-design/freight/');await freightCard.locator('img').evaluate(async im=>{im.loading='eager';await im.decode()});assert.ok(await freightCard.locator('img').evaluate(im=>im.naturalWidth>0));
  assert.match(await travelCard.innerText(),/AIFEILER TRAVEL｜艾飛樂旅行社/);assert.match(await travelCard.innerText(),/網站參考模板作品/);
  const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-cover-20270101\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);assert.equal(await travelImg.evaluate(im=>im.naturalHeight),640);assert.match(await travelImg.getAttribute('alt'),/精品旅行網站封面/);
