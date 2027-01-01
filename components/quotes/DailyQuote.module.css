@@ -33,3 +33,10 @@
 .world .actions,.world .downloads{margin:var(--site-gap-content) 0;gap:var(--site-gap-title)}
 .world .gallerySection,.world .saved{margin-top:var(--site-gap-section)}
 .world .readable{line-height:var(--site-leading-body)}
+.embedded .feature{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;max-width:none;margin:18px auto}
+.embedded .artColumn,.embedded .quoteInfo{min-width:0}
+.embedded .quoteInfo{padding:16px;border:1px solid var(--soul-edge);background:var(--soul-card);border-radius:17px}
+.embedded .caption{padding-top:0}
+.zoomButton{display:block;width:100%;border:0;border-radius:10px;margin:10px auto 0;min-height:44px;background:var(--soul-soft);color:var(--soul-ink)}
+.embedded .favoriteDialog img{width:100%;height:auto;display:block}
+@media(min-width:850px){html[data-view-mode="desktop"] .embedded .feature{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}

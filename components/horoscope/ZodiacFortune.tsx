@@ -227,19 +227,21 @@ export default function ZodiacFortune() {
   const [selected, setSelected] = useState<ZodiacSign | null>(null);
   const [tab, setTab] = useState<Tab>("fortune");
   const [partner, setPartner] = useState<ZodiacSign | null>(null);
-  const dateKey = useMemo(() => todayKey(), []);
+  const [dateKey, setDateKey] = useState(() => todayKey());
+  const [dailyErrorKey, setDailyErrorKey] = useState("");
+  useEffect(() => { const refresh = () => setDateKey(todayKey()); const timer = window.setInterval(refresh, 30000); window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", refresh); return () => { clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); }; }, []);
   const fallbackReport = useMemo(() => (selected ? generateFortune(selected, dateKey) : null), [selected, dateKey]);
   const [dailyState, setDailyState] = useState<{ key: string; report: FortuneReport } | null>(null);
   const dailyKey = selected ? `${dateKey}:${selected.id}` : "";
   const dailyReport = dailyState?.key === dailyKey ? dailyState.report : null;
-  const dailyLoading = Boolean(selected && !dailyReport);
+  const dailyLoading = Boolean(selected && !dailyReport && dailyErrorKey !== dailyKey);
   const report = dailyReport || fallbackReport;
 
   useEffect(() => {
     if (!selected || !fallbackReport) return;
     let active = true;
     const key = `${dateKey}:${selected.id}`;
-    requestDailyFortune(selected, dateKey, fallbackReport.dateDisplay).then((value) => { if (active) setDailyState({ key, report: value }); }).catch(() => {});
+    requestDailyFortune(selected, dateKey, fallbackReport.dateDisplay).then((value) => { if (active) setDailyState({ key, report: value }); }).catch(() => { if (active) setDailyErrorKey(key); });
     return () => { active = false; };
   }, [selected, dateKey, fallbackReport]);
 
