@@ -88,7 +88,7 @@
  .option{min-height:58px}
  .mapFrame{height:240px}
 }
-@media(max-width:360px){.page{padding-inline:9px}.hero{padding-inline-end:41px}.lineCard,.letter,.details{padding:15px 53px 15px 12px}.page h1{font-size:26px}.art{height:98px}.lead{font-size:14px}.eyebrow{font-size:9px}.lineButton,.send button{padding:11px 8px;gap:6px}.lineMark{width:28px;height:28px;font-size:9px}.lineContact strong{font-size:16px}}
+@media(max-width:360px){.page{padding-inline:9px}.hero{padding-inline-end:41px}.lineCard,.letter,.details{padding:15px 59px 15px 12px}.page h1{font-size:26px}.art{height:98px}.lead{font-size:14px}.eyebrow{font-size:9px}.lineButton,.send button{padding:11px 8px;gap:6px}.lineMark{width:28px;height:28px;font-size:9px}.lineContact strong{font-size:16px}}
 @media(min-width:801px){
  :global(html[data-view-mode="mobile"]) .page{padding:23px 12px calc(94px + env(safe-area-inset-bottom,0px))}
  :global(html[data-view-mode="mobile"]) .hero{grid-template-columns:minmax(58px,.7fr) minmax(0,1fr);gap:8px}
