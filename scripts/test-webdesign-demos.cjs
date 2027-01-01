@@ -262,8 +262,8 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  await p.getByRole('button',{name:'最新MV',exact:true}).click();await p.waitForURL(url=>url.searchParams.get('category')==='最新MV');
  assert.equal(await p.getByRole('heading',{name:'影音創作',exact:true}).count(),0);
  await p.goto(base+'/line-guide/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname.replace(/\/$/,'')==='/contact');
- await p.getByRole('link',{name:/直接用 LINE 聊聊/}).waitFor();
- const lineContact=p.getByRole('link',{name:/直接用 LINE 聊聊/});
+ await p.getByRole('link',{name:/透過官方 LINE 聯絡/}).waitFor();
+ const lineContact=p.getByRole('link',{name:/透過官方 LINE 聯絡/});
  assert.equal(await lineContact.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
  const floatingLine=p.locator('nav[aria-label="浮動快捷連結"] a[title="官方 LINE"]');
  assert.equal(await floatingLine.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
@@ -548,6 +548,41 @@ for(const width of [320,390,1280]){
  await p.locator('#roleLogout').click();await p.getByRole('button',{name:'員工後台登入'}).click();await p.locator('#roleLoginForm button').click();await p.getByRole('button',{name:'登入示範員工工作台'}).click();await p.locator('tr').filter({hasText:leaveId}).waitFor();assert.match(await p.locator('tr').filter({hasText:leaveId}).innerText(),/已核准/);
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
  await p.screenshot({path:dest+'/finance-hr-employee-'+width+'.png'});await p.close();console.log('Public finance/HR role workflows and downloads',width,'PASS');
+}
+
+
+// Contact editorial v3: preserve real contact endpoints and all inquiry fields while
+// reviewing the draft locally. No external request or clipboard side-effect is allowed.
+for(const width of [320,390,430,1280])for(const theme of ['light','dark']){
+ const base='http://127.0.0.1:'+http.address().port;
+ const p=await b.newPage({viewport:{width,height:900},deviceScaleFactor:1,isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
+ let outbound=0;
+ await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===base&&!(/\.(?:mp4|m4a|mp3|wav|ogg|aac)(?:$|\?)/i.test(u.pathname))&&!u.pathname.endsWith('/analytics.js'))return r.continue();if(u.hostname==='line.me')outbound++;return r.abort()});
+ await p.addInitScript(theme=>{localStorage.setItem('aifeiler.theme',theme);sessionStorage.setItem('aifeiler-view-mode-v2',innerWidth>=768?'desktop':'mobile');Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.__contactDemoCopy=text}},configurable:true});HTMLMediaElement.prototype.play=function(){return Promise.resolve()};HTMLMediaElement.prototype.pause=function(){}},theme);
+ await p.goto(base+'/contact/',{waitUntil:'domcontentloaded'});const page=p.locator('[data-contact-editorial]');await page.waitFor();
+ await p.getByRole('heading',{name:'聯絡我們',exact:true}).waitFor();await p.getByText('每一份創作，都從一次對話開始。',{exact:true}).waitFor();
+ assert.equal(await p.getByRole('link',{name:/透過官方 LINE 聯絡/}).getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
+ assert.equal(await p.locator('a[aria-label="掃描 QR code 或點擊加入艾飛樂官方 LINE"]').getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
+ const qr=page.locator('img[alt="艾飛樂官方 LINE QR code"]');await qr.evaluate(img=>img.decode());assert.equal(await qr.evaluate(img=>img.naturalWidth),540);
+ const art=page.locator('img[alt="小艾帶著筆記本，聆聽你的想法"]');await art.evaluate(img=>img.decode());
+ let geometry=await page.evaluate(el=>{const a=el.querySelector('header img').getBoundingClientRect(),h=el.querySelector('h1').getBoundingClientRect(),b=el.getBoundingClientRect();return {art:[a.left,a.right,a.top,a.bottom],heading:[h.left,h.right,h.top,h.bottom],scroll:document.documentElement.scrollWidth,w:document.documentElement.clientWidth,body:document.body.scrollWidth,bodyW:document.body.clientWidth,page:[b.left,b.right],align:getComputedStyle(el.querySelector('h1')).textAlign}});
+ assert.ok(geometry.art[1]<=geometry.heading[0]+3,'Contact hero not horizontally aligned '+JSON.stringify(geometry));assert.ok(geometry.art[2]<geometry.heading[3]&&geometry.art[3]>geometry.heading[2]);assert.equal(geometry.align,'center');assert.ok(geometry.scroll<=geometry.w+1&&geometry.body<=geometry.bodyW+1);
+ const form=page.locator('form[data-contact-inquiry]');assert.equal(await form.locator('input[required]').count(),3);assert.equal(await form.locator('input[name=contactTime]').count(),4);assert.equal(await form.locator('input[name=serviceType]').count(),6);
+ const submit=form.getByRole('button',{name:/整理 LINE 聯絡訊息/});await submit.click();assert.equal(await form.locator('[data-contact-draft]').count(),0);
+ await form.locator('input[name=name]').fill('測試用戶');await form.locator('input[name=email]').fill('contact-qa@example.test');await form.locator('input[name=phone]').fill('0900000000');
+ await submit.click();await form.getByText(/至少選擇一個方便聯絡時間/).waitFor();assert.equal(await form.locator('[data-contact-draft]').count(),0);
+ await form.locator('input[name=contactTime]').first().check();await form.locator('input[name=serviceType]').first().check();await form.locator('textarea[name=details]').fill('虛構需求，不傳送');
+ await submit.click();const draft=form.locator('[data-contact-draft]');await draft.waitFor();const content=await draft.locator('textarea').inputValue();assert.match(content,/contact-qa@example.test/);assert.match(content,/塔羅個人占卜（單題 NT\$400／套餐 NT\$1,000）/);assert.match(content,/虛構需求，不傳送/);
+ const target=await draft.getByRole('link',{name:'自行開啟官方 LINE'}).getAttribute('href');assert.ok(target.startsWith('https://line.me/R/oaMessage/%40153yhemn/?'));assert.equal(decodeURIComponent(new URL(target).search.slice(1)),content);assert.equal(outbound,0);assert.ok(p.url().endsWith('/contact/'));
+ await draft.getByRole('button',{name:'複製訊息'}).click();assert.equal(await p.evaluate(()=>window.__contactDemoCopy),content);assert.equal(outbound,0);
+ await form.locator('textarea[name=details]').fill('更新虛構需求');assert.equal(await draft.count(),0);
+ assert.match(await page.locator('iframe[title="艾飛樂數位文創個人工作室 Google 地圖"]').getAttribute('src'),/maps\.google\.com\/maps\?cid=11364658897775536074/);
+ assert.match(await page.getByRole('link',{name:/查看 Google 評價/}).getAttribute('href'),/google\.com\/maps\?cid=11364658897775536074/);
+ await p.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const end=await page.evaluate(el=>{const link=[...el.querySelectorAll('a')].find(a=>a.textContent.includes('查看 Google 評價')),nav=document.querySelector('.site-bottom-nav');return {bottom:link.getBoundingClientRect().bottom,navTop:nav.getBoundingClientRect().top}});
+ assert.ok(end.bottom<=end.navTop,'Contact bottom navigation overlaps final map action '+JSON.stringify(end));await p.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
+ if(width===390||width===1280){await p.screenshot({path:dest+'/contact-editorial-'+theme+'-'+width+'.png',fullPage:true});}
+ await p.close();console.log('Contact editorial real QR/LINE/local form/hero alignment/bottom safe area',width,theme,'PASS');
 }
 
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});
