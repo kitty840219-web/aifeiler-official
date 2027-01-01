@@ -12,6 +12,7 @@ export default function PortfolioPreview({ slug, title, category, url, children 
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const previousOverflow = useRef("");
+  const lockedScroll = useRef(false);
   const headingId = useId();
   const [gallery, setGallery] = useState<Gallery | null>(null);
   const [error, setError] = useState(false);
@@ -33,14 +34,18 @@ export default function PortfolioPreview({ slug, title, category, url, children 
     trigger.current = target;
     previousOverflow.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    lockedScroll.current = true;
     dialog.current.showModal();
     dialog.current.scrollTop = 0;
     if (!gallery) void loadGallery();
   }
   function close() {
     dialog.current?.close();
+    restore();
   }
   function restore() {
+    if (!lockedScroll.current) return;
+    lockedScroll.current = false;
     document.body.style.overflow = previousOverflow.current;
     trigger.current?.focus({ preventScroll: true });
   }
@@ -52,6 +57,7 @@ export default function PortfolioPreview({ slug, title, category, url, children 
         data-portfolio-preview={slug}
         aria-labelledby={headingId}
         onClose={restore}
+        onCancel={e => { e.preventDefault(); close(); }}
         onClick={e => { if (e.target === e.currentTarget) { const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(); } }}
         className="m-auto max-h-[calc(100dvh_-_1.5rem)] w-[calc(100%_-_1rem)] max-w-4xl overflow-y-auto overscroll-contain rounded-2xl border border-[#bd9c66] bg-[#142339] p-0 text-[#f5eddb] shadow-2xl backdrop:bg-black/75 sm:max-h-[calc(100dvh_-_3rem)]"
       >
