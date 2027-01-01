@@ -34,6 +34,8 @@ declare global {
         el: HTMLElement,
         opts: {
           videoId: string;
+          width?: number | string;
+          height?: number | string;
           playerVars: Record<string, number | string>;
           events: {
             onReady: (e: { target: YTPlayer }) => void;
@@ -145,6 +147,8 @@ function BackgroundMusicInner() {
       host.replaceChildren(node);
       playerRef.current = new window.YT.Player(node, {
         videoId: PLAYLIST_IDS[0],
+        width: 1,
+        height: 1,
         playerVars: { autoplay: 0, controls: 0, playsinline: 1, loop: 1, playlist: PLAYLIST_IDS.slice(1).join(",") },
         events: {
           onReady: (e) => {
@@ -298,10 +302,10 @@ function BackgroundMusicInner() {
 
   return (
     <>
-      <div ref={mountRef} data-background-music className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden />
+      <div ref={mountRef} data-background-music className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0" aria-hidden />
 
       {showPlaylist && (
-        <div data-music-control className="absolute right-0 top-[calc(100%+10px)] z-50 max-h-[78vh] w-80 overflow-y-auto rounded-2xl border border-gold/30 bg-night p-2 shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-96">
+        <div data-music-control className="site-music-playlist absolute right-0 top-[calc(100%+10px)] z-50 max-h-[78vh] w-80 overflow-y-auto rounded-2xl border border-gold/30 bg-night p-2 shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-96">
           <div className="flex items-center justify-between px-2 py-1.5">
             <span className="text-xs font-semibold text-gold-light">播放清單</span>
             <button

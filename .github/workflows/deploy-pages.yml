@@ -44,7 +44,7 @@ jobs:
           NEXT_PUBLIC_GOOGLE_MAPS_PLACE_ID: ${{ vars.GOOGLE_MAPS_PLACE_ID }}
       - name: Install browser for accounting interaction tests
         if: github.event_name == 'pull_request'
-        run: npx playwright install chromium --with-deps
+        run: npx playwright install chromium webkit --with-deps
       - name: Verify accounting phone and desktop interactions
         if: github.event_name == 'pull_request'
         run: npm run test:accounting:ui
@@ -57,6 +57,9 @@ jobs:
       - name: Verify homepage and background music flow without retrieving music
         if: github.event_name == 'pull_request'
         run: node scripts/test-music-ui.cjs
+      - name: Verify mobile horizontal viewport and contained music iframe
+        if: github.event_name == 'pull_request'
+        run: node scripts/test-mobile-overflow.cjs
       - name: Verify six responsive design demo websites
         if: github.event_name == 'pull_request'
         run: node scripts/test-webdesign-demos.cjs
