@@ -67,6 +67,15 @@ export default function BrandStoryEditorial() {
 <button id="tab-ivy" type="button" role="tab" aria-controls="creator" aria-selected={tab === "ivy"} tabIndex={tab === "ivy" ? 0 : -1} onClick={()=>setTab("ivy")} onKeyDown={onTabKey}>認識 Ivy</button>
 </div>
 <section className="section open-story tab-panel" id="story" role="tabpanel" aria-labelledby="tab-story" tabIndex={0} hidden={tab !== "story"}>
+<div className="creator-categories">
+<h3>品牌創作歷程</h3>
+<div className="category-marquee" role="img" aria-label="插畫、語錄、創作角色、品牌設計、數位故事">
+<div className="category-track" aria-hidden="true">
+<span>插畫　・　語錄　・　創作角色　・　品牌設計　・　數位故事</span>
+<span>插畫　・　語錄　・　創作角色　・　品牌設計　・　數位故事</span>
+</div>
+</div>
+</div>
 <h2 className="story-heading">每顆<span className="star-glow">星星</span>都有一段故事</h2>
 <div className="story-intro">
 <p>一個人離鄉背井，來到陌生的城市。透過插畫圖文與語錄，記錄生活裡的心情與故事。那些一點一滴的創作，最後慢慢成為了屬於自己的小小工作室品牌。</p>
@@ -158,20 +167,15 @@ export default function BrandStoryEditorial() {
 </div>
 <div>
 <p className="eyebrow">關於創作者　｜　MEET IVY</p>
-<h2 className="ivy-greeting">你好</h2>
-<p>我是 <span className="accent accent-mauve">Ivy</span>，艾飛樂數位文創工作室的創作者。</p>
-<p>自從學習 AI 插畫開始，我把生活中的心情寫成語錄作品。</p>
-<p>隨著時間與創作的累積，作品逐漸延伸至原創角色、故事書、品牌視覺與影像動畫。</p>
-<p>對我來說，創作不只是完成一張圖，更是用自己的方式整理情緒，以及表達我對生活的想法與感受。</p>
-<div className="creator-categories">
-<h3>品牌創作歷程</h3>
-<div className="category-marquee" role="img" aria-label="插畫、語錄、創作角色、品牌設計、數位故事">
-<div className="category-track" aria-hidden="true">
-<span>插畫　・　語錄　・　創作角色　・　品牌設計　・　數位故事</span>
-<span>插畫　・　語錄　・　創作角色　・　品牌設計　・　數位故事</span>
-</div>
-</div>
-</div>
+<h2 className="ivy-greeting">
+<span>我是 <span className="accent accent-mauve">Ivy</span>
+</span>
+<span>艾飛樂語錄的創作者</span>
+</h2>
+<p>我喜歡觀察生活，也喜歡把腦中的想法慢慢做成作品。</p>
+<p>起初，創作是我<span className="accent accent-sage">整理心情</span>的方式；後來，因為對設計與數位創作的好奇，我開始學習不同工具，讓文字、插畫、角色與網站，成為不同的表達方式。</p>
+<p>我想留下的不只是作品，還有每一段<span className="accent accent-gold">學習、嘗試與成長</span>的痕跡。</p>
+
 </div>
 </section>
 </div>
@@ -301,8 +305,15 @@ function StoryArchiveModal({kind,onClose,returnFocus}: {kind:"portfolio"|"book";
     <Image key={page} src={asset(pages[page])} width={isPortfolio ? 1600 : 612} height={isPortfolio ? 900 : 869} unoptimized alt={`原有${label}第 ${page+1} 頁`} onLoad={()=>setLoaded(page)} draggable={false} />
     {loaded!==page&&<span role="status" className="story-portfolio-loading">載入書頁中…</span>}
    </div>
-   <div className="story-portfolio-controls"><button type="button" onClick={()=>go(-1)} disabled={page===0} aria-label={`${label}上一頁`}>←</button><span aria-live="polite">{page+1} / {pages.length}</span><button type="button" onClick={()=>go(1)} disabled={page===pages.length-1} aria-label={`${label}下一頁`}>→</button><select aria-label={`跳至${label}頁碼`} value={page} onChange={e=>setPage(Number(e.target.value))}>{pages.map((_,i)=><option key={i} value={i}>第 {i+1} 頁</option>)}</select></div>
-   {isPortfolio && <p className="story-portfolio-source">Canva 原作品定時同步（每小時檢查，完整更新後上線）・<a href={PORTFOLIO_VIEW_URL} target="_blank" rel="noopener noreferrer">查看 Canva 原版 ↗</a></p>}
+   <div className="story-portfolio-controls">
+<button type="button" onClick={()=>go(-1)} disabled={page===0} aria-label={`${label}上一頁`}>←</button>
+<span aria-live="polite">{page+1} / {pages.length}</span>
+<button type="button" onClick={()=>go(1)} disabled={page===pages.length-1} aria-label={`${label}下一頁`}>→</button>
+<select aria-label={`跳至${label}頁碼`} value={page} onChange={e=>setPage(Number(e.target.value))}>{pages.map((_,i)=>
+<option key={i} value={i}>第 {i+1} 頁</option>)}</select>
+</div>
+   {isPortfolio && <p className="story-portfolio-source">Canva 原作品定時同步（每小時檢查，完整更新後上線）・<a href={PORTFOLIO_VIEW_URL} target="_blank" rel="noopener noreferrer">查看 Canva 原版 ↗</a>
+</p>}
   </div>
  </dialog>;
 }

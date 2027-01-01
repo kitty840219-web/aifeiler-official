@@ -516,3 +516,11 @@ html:not([data-theme="light"]) .story-portfolio-dialog{background:#272638;color:
 .story-portfolio-controls{flex-wrap:wrap;gap:10px 14px}.story-portfolio-controls select{min-height:42px;font:inherit;font-size:14px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:10px;padding:7px 6px;cursor:pointer}.story-portfolio-controls select option{background:#f8f4eb;color:#302d4c}.story-portfolio-source{font-size:11px;line-height:1.6;text-align:center;margin:8px auto 0;max-width:100%;color:inherit}.story-portfolio-source a{text-decoration:underline;text-underline-offset:3px}.story-portfolio-controls select:focus-visible{outline:2px solid #a986ad;outline-offset:3px}
 
 .story-book-dialog{max-width:min(94vw,700px)}.story-book-dialog .story-portfolio-slide{aspect-ratio:612/869;height:min(67dvh,650px);max-height:calc(92dvh - 105px)}.story-book-dialog .story-portfolio-slide img{max-height:calc(92dvh - 105px)}@media(max-width:480px){.story-book-dialog{max-width:96vw}.story-book-dialog .story-portfolio-slide{height:auto;aspect-ratio:612/869;max-height:calc(92dvh - 105px)}}
+
+.brand-story-v6 .open-story .creator-categories{border-top:0;margin:0 auto 44px;padding-top:0}
+.brand-story-v6 .creator .ivy-greeting>span{display:block;text-align:center;line-height:1.55}
+.brand-story-v6 .creator h2.ivy-greeting{font-size:clamp(24px,3.1cqw,36px)}
+@container brand-story (max-width: 640px){.brand-story-v6 .creator h2.ivy-greeting{font-size:22px}}
+@container brand-story (max-width: 340px){.brand-story-v6 .creator h2.ivy-greeting{font-size:19px}}
+
+.brand-story-v6 .open-story .category-marquee{border-top:0;border-bottom:0}
