@@ -63,7 +63,7 @@ const DEMO_SITES = [
   },
   {
     "slug": "travel",
-    "name": "商業化網站設計",
+    "name": "互動式網站設計",
     "brand": "AIFEILER TRAVEL｜艾飛樂旅行社",
     "description": "旅行日誌｜路線挑選、景點介紹與互動展示。",
     "image": "/images/website-collaboration/demo-travel-cover-20270101.webp",
@@ -71,7 +71,7 @@ const DEMO_SITES = [
   },
   {
     "slug": "freight",
-    "name": "報關物流系統設計",
+    "name": "物流報關系統網站設計",
     "brand": "AIFEILER GLOBAL FREIGHT｜艾飛樂物流",
     "description": "國際海空運・報關物流｜企業前台、貨況追蹤、營運管理後台及 PDF／Excel 報關文件下載。僅為模擬操作示範。",
     "image": "/images/website-collaboration/demo-freight-cover.svg",
