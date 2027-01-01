@@ -227,6 +227,30 @@ for(const [size,viewport] of Object.entries({small:{width:320,height:740},mobile
  assert.equal(await variant.getAttribute('aria-pressed'),'true');assert.equal(await p.locator('[data-product-price]').textContent(),'NT$308');await p.close();
  console.log('Physical keyring variant remains functional PASS');
 }
+// Owner-approved menu rearrangement: hide only the old tool entry, move
+// the same public portfolio URL directly after the video works item.
+for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},desktop:{width:1280,height:900}})){
+ const p=await safePage(b,{viewport,deviceScaleFactor:1,isMobile:size==='mobile',hasTouch:size==='mobile',reducedMotion:'reduce'});
+ const base='http://127.0.0.1:'+http.address().port;
+ await p.goto(base+'/story/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'開啟選單'}).click();
+ const nav=p.getByRole('navigation',{name:'主要選單'});await nav.waitFor();
+ const video=nav.locator('a[href="/videos/"],a[href="/videos"]'),portfolio=nav.locator('a[href="/website-collaboration/"],a[href="/website-collaboration"]');
+ assert.equal(await video.evaluate(a=>[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()),'影音作品');assert.equal(await portfolio.evaluate(a=>[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()),'網站作品');
+ assert.equal(await portfolio.count(),1);assert.equal((await portfolio.getAttribute('href')).replace(/\/$/,''),'/website-collaboration');
+ assert.equal(await video.evaluate(a=>a.nextElementSibling?.getAttribute('href')?.replace(/\/$/,'')),'/website-collaboration');
+ await nav.getByRole('button',{name:/商品服務與工具介紹/}).click();
+ assert.deepEqual(await p.locator('#menu-group-services a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/pricing','/line-guide','/ask']);
+ assert.equal(await nav.locator('a[href*="/accounting"]').count(),0);
+ await nav.getByRole('button',{name:/合作與聯絡/}).click();
+ assert.equal(await p.locator('#menu-group-contact a[href*="website-collaboration"]').count(),0);
+ assert.equal(await p.locator('#menu-group-contact a').count(),2);
+ if(size==='mobile')await p.screenshot({path:dest+'/header-menu-website-works-mobile.png'});
+ await portfolio.click();await p.waitForURL(/\/website-collaboration\/?$/);await p.getByRole('heading',{name:'品牌與網站合作案例',exact:true}).waitFor();
+ // Old accounting page is deliberately retained as a direct URL.
+ assert.equal((await p.goto(base+'/accounting/',{waitUntil:'domcontentloaded'})).status(),200);
+ await p.locator('main h1').first().waitFor();
+ await p.close();console.log('Header menu website works directly below video, old accounting nav absent; retained direct route',size,'PASS');
+}
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));
 const productStart=recent.products['line-official-account-design'];
