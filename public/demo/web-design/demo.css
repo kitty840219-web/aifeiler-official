@@ -3,3 +3,15 @@
 @media(max-width:850px){.wrap{padding-inline:4%}.nav{gap:17px}.hero-copy{padding:8% 7%}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{gap:13px}.section{padding:44px 0}.section-head{align-items:flex-start;flex-wrap:wrap}.hero{min-height:340px}.hero-photo{min-height:300px}}
 @media(max-width:600px){.top{min-height:66px;gap:10px}.brand{font-size:17px}.brand small{margin-top:5px;font-size:8px}.nav{display:none;position:absolute;right:4%;left:4%;top:100%;flex-direction:column;gap:0;align-items:stretch;padding:9px;background:var(--nav);border:1px solid var(--line);z-index:10}.nav.open{display:flex}.nav a{padding:11px}.bar{position:relative}.menubtn{display:block;min-width:42px;min-height:44px;font-size:22px}.hero{display:flex;flex-direction:column;min-height:0}.hero-copy{padding:30px 7%;align-items:flex-start}.hero h1{font-size:34px;margin-bottom:11px}.hero p{font-size:14px;margin-bottom:16px}.hero-photo{min-height:0;height:240px}.hero-photo img{height:100%;width:100%;object-fit:cover}.section{padding:34px 0}.section-head{gap:10px;margin-bottom:17px}.section-head h2{font-size:25px}.filters{gap:2px}.filters button{padding:8px 7px;font-size:12px}.grid{grid-template-columns:1fr;gap:14px}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid.four .card-info{padding:12px 9px}.grid.four .card h3{font-size:17px}.card-info{padding:15px}.info-inner,.route-panel{grid-template-columns:1fr;gap:15px}.formbox{grid-template-columns:1fr;padding:15px}.route-panel{padding:13px}.footer{padding:21px 0}.demo-note{font-size:10px}.info{padding:30px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Owner-approved full-width campaign banners; keep existing copy and interactions below. */
+.hero.has-approved-banner{display:flex;flex-direction:column-reverse;min-height:0;gap:0}
+.hero.has-approved-banner .hero-photo{min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero.has-approved-banner .hero-photo img{display:block;width:100%;height:auto;max-height:720px;object-fit:contain}
+.hero.has-approved-banner .hero-copy{display:grid;grid-template-columns:1fr auto;gap:5px 30px;align-items:center;padding:26px max(6%,calc((100vw - 1120px)/2));text-align:left}
+.hero.has-approved-banner .hero-copy .eyebrow{grid-column:1;margin:0;font-size:11px}
+.hero.has-approved-banner .hero-copy h1{grid-column:1;font-size:clamp(22px,3vw,34px);margin:0}
+.hero.has-approved-banner .hero-copy h1 br{display:none}
+.hero.has-approved-banner .hero-copy p:not(.eyebrow){grid-column:1;margin:0;font-size:14px;max-width:none}
+.hero.has-approved-banner .hero-copy .cta{grid-column:2;grid-row:1 / span 3;align-self:center;justify-self:end}
+@media(max-width:640px){.hero.has-approved-banner .hero-copy{display:flex;padding:22px 6%;gap:9px;align-items:flex-start}.hero.has-approved-banner .hero-copy .cta{align-self:flex-start}.hero.has-approved-banner .hero-photo img{max-height:none}}

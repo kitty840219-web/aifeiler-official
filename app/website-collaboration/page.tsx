@@ -3,6 +3,7 @@ import Image from "next/image";
 import Star from "@/components/Star";
 import { SITE } from "@/lib/data/site";
 import { asset } from "@/lib/basePath";
+import PortfolioPreview from "./PortfolioPreview";
 
 export const metadata: Metadata = {
   title: `品牌與網站合作案例 ｜ ${SITE.brand}`,
@@ -26,7 +27,7 @@ const DEMO_SITES = [
     "name": "客製化網頁設計",
     "brand": "AIFEILER STUDIO",
     "description": "建築・空間・生活｜以建築作品、品牌形象與空間故事構成的響應式網站。",
-    "image": "/images/website-collaboration/demo-architecture.webp",
+    "image": "/demo/web-design/assets/architecture-banner.svg",
     "url": "/demo/web-design/architecture/"
   },
   {
@@ -34,7 +35,7 @@ const DEMO_SITES = [
     "name": "品牌形象網站",
     "brand": "MOON & BEAN",
     "description": "咖啡茶飲品牌｜深綠色系、產品故事與品牌風格展示。",
-    "image": "/images/website-collaboration/demo-coffee.webp",
+    "image": "/demo/web-design/assets/coffee-banner.svg",
     "url": "/demo/web-design/coffee/"
   },
   {
@@ -42,7 +43,7 @@ const DEMO_SITES = [
     "name": "商品型錄網站",
     "brand": "STILL GOODS",
     "description": "生活器物｜商品分類、價格展示與示範選物清單。",
-    "image": "/images/website-collaboration/demo-shop.webp",
+    "image": "/demo/web-design/assets/shop-banner.svg",
     "url": "/demo/web-design/shop/"
   },
   {
@@ -50,7 +51,7 @@ const DEMO_SITES = [
     "name": "預約服務網站",
     "brand": "LUMI WELLNESS",
     "description": "美容與芳療｜服務項目、日期與時段的預約體驗。",
-    "image": "/images/website-collaboration/demo-wellness.webp",
+    "image": "/demo/web-design/assets/wellness-banner.svg",
     "url": "/demo/web-design/wellness/"
   },
   {
@@ -68,22 +69,30 @@ const DEMO_SITES = [
     "description": "旅行日誌｜路線挑選、景點介紹與互動展示。",
     "image": "/images/website-collaboration/demo-travel-cover-20270101.webp",
     "url": "/demo/web-design/travel/"
+  },
+  {
+    "slug": "freight",
+    "name": "物流報關系統網站設計",
+    "brand": "AIFEILER GLOBAL FREIGHT｜艾飛樂物流",
+    "description": "國際海空運・報關物流｜企業前台、貨況追蹤、營運管理後台及 PDF／Excel 報關文件下載。僅為模擬操作示範。",
+    "image": "/demo/web-design/freight/banner.svg",
+    "url": "/demo/web-design/freight/"
   }
 ];
 
 function DemoCard({ item }: { item: (typeof DEMO_SITES)[number] }) {
-  return (<article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${item.slug === "travel" ? "sm:col-span-2" : ""}`}>
-              <a href={asset(item.url)} target="_blank" rel="noopener noreferrer" aria-label={`查看${item.name}示範畫面`}>
-                <Image src={asset(item.image)} alt={item.slug === "travel" ? "艾飛樂旅行社精品旅行網站封面：極光、冰河湖與巴黎鐵塔" : `${item.brand} 實際網頁示範首頁`} width={960} height={item.slug === "travel" ? 640 : 540} className="h-auto w-full object-contain" sizes={item.slug === "travel" ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"} />
-              </a>
+  return (<PortfolioPreview slug={item.slug} title={item.brand} category={item.name} url={asset(item.url)}><article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${["travel","freight"].includes(item.slug) ? "sm:col-span-2" : ""}`}>
+              <button type="button" data-portfolio-trigger aria-label={`查看${item.name}示範畫面`} className="block w-full">
+                <Image src={asset(item.image)} alt={item.slug === "travel" ? "艾飛樂旅行社精品旅行網站封面：極光、冰河湖與巴黎鐵塔" : `${item.brand} 實際網頁示範首頁`} width={960} height={item.slug === "travel" ? 640 : 540} className="h-auto w-full object-contain" sizes={["travel","freight"].includes(item.slug) ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"} />
+              </button>
               <div className="flex flex-1 flex-col items-center px-5 py-5 text-center">
                 <p className="text-xs font-semibold tracking-[0.16em] text-gold-light">網站參考模板作品</p>
                 <h3 className="mt-2 font-serif text-xl font-bold text-paper">{item.name}</h3>
                 <p className="mt-1 text-xs font-semibold tracking-wider text-paper/70">{item.brand}</p>
                 <p className="mb-4 mt-3 text-sm leading-relaxed text-paper/75">{item.description}</p>
-                <a href={asset(item.url)} target="_blank" rel="noopener noreferrer" aria-label={`開啟${item.name}示範網站`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟示範網站<span aria-hidden="true">↗</span></a>
+                <button type="button" data-portfolio-trigger aria-label={`開啟${item.name}示範網站`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟示範網站<span aria-hidden="true">↗</span></button>
               </div>
-            </article>);
+            </article></PortfolioPreview>);
 }
 
 export default function WebsiteCollaborationPage() {
@@ -98,39 +107,39 @@ export default function WebsiteCollaborationPage() {
         </div>
       </section>
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-8 sm:px-6" aria-label="品牌與網站合作案例">
-        <article data-new-year-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
-          <a href={asset("/new-year-2027/")} aria-label="開啟艾飛樂2027新年驚喜">
+        <PortfolioPreview slug="new-year" title="艾飛樂送你一份2027新年驚喜" category="原創互動網站作品" url={asset("/new-year-2027/")}><article data-new-year-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
+          <button data-portfolio-trigger type="button" className="block w-full" aria-label="開啟艾飛樂2027新年驚喜">
             <div className="flex max-h-[440px] items-center justify-center overflow-hidden bg-[#192c43]">
               <Image src={asset("/new-year-2027/media/share-cover-refined-2027.jpg")} alt="小艾與藍鳥飛向台北101的原創新年賀卡" width={1200} height={1600} className="h-auto max-h-[440px] w-auto max-w-full object-contain" sizes="(max-width: 768px) 84vw, 330px" />
             </div>
-          </a>
+          </button>
           <div className="px-5 py-6 text-center sm:px-8">
             <p className="text-xs font-semibold tracking-[0.2em] text-gold-light">原創互動網站作品</p>
             <h2 className="mt-2 font-serif text-xl font-bold text-paper sm:text-2xl">艾飛樂送你一份2027新年驚喜</h2>
             <p className="mt-3 text-sm leading-relaxed text-paper/75">跨年倒數、台北101煙火與元旦曙光，搭配原創插畫角色及可署名分享的新年互動賀卡。</p>
-            <a href={asset("/new-year-2027/")} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">前往作品網站<span aria-hidden="true">↗</span></a>
+            <button type="button" data-portfolio-trigger className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟作品介紹<span aria-hidden="true">↗</span></button>
           </div>
-        </article>
-        <article data-forest-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
-          <a href="https://www.aifeiler-design.com/forest-adventure/?game=1&amp;share=2" aria-label="開啟艾飛樂森林冒險">
+        </article></PortfolioPreview>
+        <PortfolioPreview slug="forest" title="艾飛樂森林冒險" category="原創互動遊戲作品" url="https://www.aifeiler-design.com/forest-adventure/?game=1&share=2"><article data-forest-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
+          <button type="button" data-portfolio-trigger className="block w-full" aria-label="開啟艾飛樂森林冒險">
             <Image src={asset("/images/forest-game/share-banner-v2.jpg")} alt="艾飛樂家族森林冒險遊戲官方分享主視覺" width={1200} height={630} className="h-auto w-full object-contain" sizes="(max-width: 768px) 100vw, 720px" />
-          </a>
+          </button>
           <div className="px-5 py-6 text-center sm:px-8">
             <p className="text-xs font-semibold tracking-[0.2em] text-gold-light">原創互動遊戲作品</p>
             <h2 className="mt-2 font-serif text-xl font-bold text-paper sm:text-2xl">艾飛樂森林冒險</h2>
             <p className="mt-3 text-sm leading-relaxed text-paper/75">跟著小艾與家人探索紙藝森林，體驗相撲、森林冒險、五子棋、套圈圈等原創互動遊戲。目前開放第 0 至 7 關測試。</p>
-            <a href="https://www.aifeiler-design.com/forest-adventure/?game=1&amp;share=2" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">前往作品網站<span aria-hidden="true">↗</span></a>
+            <button type="button" data-portfolio-trigger className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟作品介紹<span aria-hidden="true">↗</span></button>
           </div>
-        </article>
+        </article></PortfolioPreview>
       </section>
       <section id="demo-websites" className="relative mx-auto w-full max-w-3xl px-4 pb-20 pt-5 sm:px-6" aria-labelledby="demo-websites-heading">
         <div className="mb-6 border-t border-paper/15 pt-7 text-center">
           <p className="text-xs font-semibold tracking-[0.25em] text-gold-light">PORTFOLIO WEBSITE DEMOS</p>
           <h2 id="demo-websites-heading" className="mt-2 font-serif text-2xl font-bold text-paper sm:text-3xl">作品集示範網站</h2>
-          <p className="mt-3 text-sm leading-relaxed text-paper/70">網站參考模板作品・六款可實際操作的響應式網站。<br />以下為自主設計展示，並非實際合作客戶。</p>
+          <p className="mt-3 text-sm leading-relaxed text-paper/70">網站參考模板作品・七款可實際操作的響應式網站。<br />以下為自主設計展示，並非實際合作客戶。</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
-          {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug !== "travel")].map(item => <DemoCard key={item.slug} item={item} />)}
+          {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug === "freight"), ...DEMO_SITES.filter(item => !["travel","freight"].includes(item.slug))].map(item => <DemoCard key={item.slug} item={item} />)}
         </div>
       </section>
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-20 sm:px-6" aria-labelledby="enterprise-cases-heading">
