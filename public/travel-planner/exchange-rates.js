@@ -2,6 +2,11 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), panel=$('fxPanel'); if(!panel)return;
+// Native details/summary supplies pointer and keyboard disclosure semantics.
+const toggle=$('fxToggle'),toggleText=$('fxToggleText');
+function syncDisclosure(){if(toggle)toggle.setAttribute('aria-expanded',String(panel.open));if(toggleText)toggleText.textContent=panel.open?'收合比較':'展開比較'}
+panel.addEventListener('toggle',syncDisclosure);syncDisclosure();
+
 const names={TWD:'新台幣',JPY:'日圓',USD:'美元',KRW:'韓元',EUR:'歐元',GBP:'英鎊',CNY:'人民幣',HKD:'港幣',THB:'泰銖',SGD:'新加坡幣',VND:'越南盾',AUD:'澳幣',CAD:'加拿大幣',NZD:'紐元',CHF:'瑞士法郎',MYR:'馬來幣',PHP:'菲律賓披索',IDR:'印尼盾',SEK:'瑞典克朗',ZAR:'南非幣'};
 const official={bot:'https://rate.bot.com.tw/xrt/',land:'https://rate.landbank.com.tw/zh-TW/Foreign/',tbb:'https://www.tbb.com.tw/zh-tw/personal/deposits/inquiry/exchange-rate/current'};
 const keys=['cashBuy','cashSell','spotBuy','spotSell'], labels=['現鈔買入','現鈔賣出','即期買入','即期賣出'];
