@@ -279,6 +279,9 @@ for(const [i,badgeCase] of badgeCases.entries()){
   await p.locator('#destinationCards [data-plan="kyoto"]').click();
   await p.locator('#suggestedTripDialog').waitFor({state:'visible'});
   assert.equal(await p.locator('#suggestedTripBody .route-detail>div').count(),7);
+  assert.equal(await p.locator('#suggestedTripDialog [data-close]').innerText(),'返回');
+  assert.equal(await p.locator('#applySuggestedTrip').innerText(),'修改行程');
+  const full=await p.locator('#suggestedTripDialog').boundingBox();assert.ok(full.width>=size.width-2&&full.height>=size.height-2,'complete full-screen itinerary');
   assert.equal(await p.locator('#suggestedTripBody .route-detail>div p').count(),7);
   assert.match(await p.locator('#suggestedTripBody').innerText(),/建議旅行日期與費用/);
   await p.locator('#detailDate').fill(sampleDate);
