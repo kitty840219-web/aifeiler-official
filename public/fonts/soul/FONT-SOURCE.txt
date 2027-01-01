@@ -1,0 +1,20 @@
+GenSen Rounded 2.100 TC (源泉圓體丹) by ButTaiwan.
+Source: https://github.com/ButTaiwan/gensen-font
+OFL 1.1; original license included. Web subsets converted to WOFF2 for page use, CSS alias Aifeiler Round. Full original regular OTF is verified and downloaded at build time from immutable commit d347d3fffcb45e08857052433a0b432ed4f7ace8 (SHA256 86b50c3309e232bf51e11c75dbd2f3b37f1efef7e1c02ed221e1d3387d6c38f1); no runtime third-party fetch.
+{
+  "common400": {
+    "unique_glyphs": 1584,
+    "bytes": 342400,
+    "missingHan": []
+  },
+  "full": {
+    "glyphs": 35382,
+    "extra": 33798,
+    "bytes": 10174256
+  },
+  "common700": {
+    "unique_glyphs": 1584,
+    "bytes": 353808,
+    "missingHan": []
+  }
+}

@@ -6,7 +6,7 @@ import { asset } from "@/lib/basePath";
 import PortfolioPreview from "./PortfolioPreview";
 
 export const metadata: Metadata = {
-  title: `品牌與網站合作案例 ｜ ${SITE.brand}`,
+  title: `網站作品集 ｜ ${SITE.brand}`,
   description: "艾飛樂品牌與網站設計作品集、合作案例。",
 };
 
@@ -110,11 +110,12 @@ export default function WebsiteCollaborationPage() {
         <div className="bg-stars pointer-events-none absolute inset-0 opacity-30" />
         <div className="relative mx-auto max-w-3xl px-4 sm:px-6">
           <div className="mb-3 flex items-center justify-center gap-2"><Star className="h-3 w-3 text-gold-light" /><p className="text-xs font-semibold tracking-[0.3em] text-gold-light sm:text-sm">COLLABORATIONS</p><Star className="h-3 w-3 text-gold-light" delay="1s" /></div>
-          <h1 className="font-serif text-3xl font-bold text-paper sm:text-4xl">品牌與網站合作案例</h1>
-          <p className="mt-3 text-sm leading-relaxed text-paper/70">合作案例・網站設計作品集</p>
+          <h1 className="font-serif text-3xl font-bold text-paper sm:text-4xl">網站作品集</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-paper/70">從互動式網站、物流報關系統、企業財會與人資管理系統，到品牌官網、商品型錄、預約服務與個人作品集，依照不同需求，打造合適的網站體驗。</p>
         </div>
       </section>
-      <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-8 sm:px-6" aria-label="品牌與網站合作案例">
+      <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-8 sm:px-6" aria-label="互動式網站">
+        <h2 data-interactive-heading className="text-center font-serif text-2xl font-bold text-paper sm:text-3xl">互動式網站</h2>
         <PortfolioPreview slug="new-year" title="艾飛樂送你一份2027新年驚喜" category="原創互動網站作品" url={asset("/new-year-2027/")}><article data-new-year-card className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
           <button data-portfolio-trigger type="button" className="block w-full" aria-label="開啟艾飛樂2027新年驚喜">
             <Image src={asset("/images/website-collaboration/new-year-2027-portfolio-banner.webp")} alt="艾飛樂新年驚喜的橫式作品集封面，台北101與歡樂新年插畫" width={1200} height={630} className="h-auto w-full object-contain" sizes="(max-width: 768px) 100vw, 720px" />
@@ -138,18 +139,15 @@ export default function WebsiteCollaborationPage() {
           </div>
         </article></PortfolioPreview>
       </section>
-      <section id="demo-websites" className="relative mx-auto w-full max-w-3xl px-4 pb-20 pt-5 sm:px-6" aria-labelledby="demo-websites-heading">
-        <div className="mb-6 border-t border-paper/15 pt-7 text-center">
-          <p className="text-xs font-semibold tracking-[0.25em] text-gold-light">PORTFOLIO WEBSITE DEMOS</p>
-          <h2 id="demo-websites-heading" className="mt-2 font-serif text-2xl font-bold text-paper sm:text-3xl">作品集示範網站</h2>
-        </div>
+      <section id="demo-websites" className="relative mx-auto w-full max-w-3xl px-4 pb-20 sm:px-6" aria-label="網站設計作品集">
         <div className="grid gap-5 sm:grid-cols-2">
           {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug === "freight"), ...DEMO_SITES.filter(item => item.slug === "finance-hr"), ...DEMO_SITES.filter(item => !["travel","freight","finance-hr"].includes(item.slug))].map(item => <DemoCard key={item.slug} item={item} />)}
         </div>
       </section>
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-20 sm:px-6" aria-labelledby="enterprise-cases-heading">
         <div className="border-t border-paper/15 pt-7 text-center">
-          <h2 id="enterprise-cases-heading" className="font-serif text-2xl font-bold text-paper sm:text-3xl">歷年企業合作作品集</h2>
+          <h2 id="enterprise-cases-heading" className="font-serif text-2xl font-bold text-paper sm:text-3xl">歷年企業合作網站作品集</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-paper/70">這裡收錄歷年為企業與公司設計的網站作品，依照公司的實際需求進行討論，規劃網站架構與功能，完成符合需求的網站。</p>
         </div>
         {CASES.map(item => (
           <article data-enterprise-case key={item.url} className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">

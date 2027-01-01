@@ -22,7 +22,7 @@ function CheckOption({ id, label, name }: { id: string; label: string; name: str
 
 export default function ContactInquiryForm() {
   const [message, setMessage] = useState("");
-  const [desktopMessage, setDesktopMessage] = useState("");
+  const [draft, setDraft] = useState("");
 
   function submitInquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,7 +31,8 @@ export default function ContactInquiryForm() {
     const services = form.getAll("serviceType").map(String);
 
     if (!preferredTimes.length || !services.length) {
-      setMessage("請至少選擇一個方便聯絡時間與需求類型，再送出表單。 ");
+      setDraft("");
+      setMessage("請至少選擇一個方便聯絡時間與需求類型，再整理表單。");
       return;
     }
 
@@ -46,22 +47,27 @@ export default function ContactInquiryForm() {
       `需求說明：${form.get("details") || "未提供"}`,
     ].join("\n");
 
-    const lineUrl = `https://line.me/R/oaMessage/%40153yhemn/?${encodeURIComponent(lineMessage)}`;
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-    if (isMobile) {
-      setMessage("正在開啟官方 LINE，請確認訊息內容後按下傳送。 ");
-      window.location.assign(lineUrl);
-      return;
-    }
-
-    void navigator.clipboard?.writeText(lineMessage);
-    setDesktopMessage(lineMessage);
-    setMessage("內容已複製。請用手機開啟官方 LINE，貼上並傳送給 @153yhemn。 ");
+    setDraft(lineMessage);
+    setMessage("需求已整理好，請先核對內容。目前沒有送出任何訊息。");
   }
 
+  function resetDraft() {
+    if (draft || message) { setDraft(""); setMessage(""); }
+  }
+
+  async function copyDraft() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setMessage("已複製需求內容，請自行貼到官方 LINE 並按下傳送。");
+    } catch {
+      setMessage("無法自動複製，請長按或選取下方文字自行複製。");
+    }
+  }
+
+  const lineUrl = `https://line.me/R/oaMessage/%40153yhemn/?${encodeURIComponent(draft)}`;
+
   return (
-    <form onSubmit={submitInquiry} className={styles.form}>
+    <form onSubmit={submitInquiry} onChange={resetDraft} className={styles.form} data-contact-inquiry>
       <fieldset>
         <legend><span>01</span> 關於你</legend>
         <p className={styles.hint}>標示 * 為必填，讓我們知道如何聯絡你。</p>
@@ -90,15 +96,19 @@ export default function ContactInquiryForm() {
         </label>
       </fieldset>
       <div className={styles.send}>
-        <p aria-live="polite">{message || "手機會開啟 LINE 並帶入內容；電腦會整理訊息，請複製後貼到 LINE 傳送。"}</p>
-        <button type="submit">送出</button>
+        <p className={styles.sendNote}>此表單只在你的裝置整理需求，不會自動儲存或傳送。請先核對內容，再自行開啟官方 LINE 並按下傳送。</p>
+        <p role="status" aria-live="polite">{message}</p>
+        <button type="submit"><span className={styles.lineMark} aria-hidden="true">LINE</span>整理 LINE 聯絡訊息</button>
         <small>開啟 LINE 後，請確認內容並按下傳送。</small>
       </div>
-      {desktopMessage && <div className={styles.preview}>
+      {draft && <div className={styles.preview} data-contact-draft>
         <h3>你的需求已整理好</h3>
-        <p>請複製下方內容，貼到官方 LINE @153yhemn 並傳送。</p>
-        <textarea readOnly value={desktopMessage} aria-label="已整理的聯絡需求內容" rows={8} />
-        <a href="https://line.me/R/ti/p/@153yhemn" target="_blank" rel="noopener noreferrer">開啟官方 LINE ↗</a>
+        <p>請核對內容；未送出任何訊息。</p>
+        <textarea readOnly value={draft} aria-label="已整理的聯絡需求內容" rows={9} />
+        <div className={styles.previewActions}>
+          <button type="button" className={styles.secondary} onClick={copyDraft}>複製訊息</button>
+          <a href={lineUrl} target="_blank" rel="noopener noreferrer" className={styles.previewAction}>自行開啟官方 LINE</a>
+        </div>
       </div>}
     </form>
   );

@@ -13,35 +13,48 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className={`${styles.page} site-inset-page`}>
-      <header className={`${styles.hero} site-page-heading`}>
-        <p className={styles.eyebrow}>A NOTE TO AIFEILER</p>
-        <div className={styles.art}><Image src={asset("/images/contact/contact-collaboration-cutout.webp")} alt="小艾帶著筆記本，聆聽你的想法" fill priority sizes="120px" className="object-contain" /></div>
-        <h1><span className={styles.titleLine}>與我聯絡</span><span className={styles.titleLine}>讓想法，慢慢成形。</span></h1>
-        <p className={styles.intro}>一份設計、一段故事，或一個還在發芽的點子。<br />歡迎寫給艾飛樂，我們一起聊聊。</p>
-
+    <div className={styles.page} data-contact-editorial>
+      <header className={styles.hero} aria-labelledby="contact-title">
+        <div className={styles.art}>
+          <Image src={asset("/images/contact/contact-collaboration-cutout.webp")} alt="小艾帶著筆記本，聆聽你的想法" fill priority sizes="(min-width: 801px) 220px, 100px" className="object-contain" />
+        </div>
+        <div className={styles.titleBlock}>
+          <p className={styles.eyebrow}>A NOTE TO AIFEILER</p>
+          <h1 id="contact-title">聯絡我們</h1>
+          <p className={styles.lead}>讓你的想法，慢慢成形。</p>
+        </div>
+        <div className={styles.intro}>
+          <p>每一份創作，都從一次對話開始。</p>
+          <p>無論你已經有明確的想法，還是正在尋找創作方向，都歡迎與我分享。</p>
+          <p>讓我們一起探索更多設計的可能。</p>
+        </div>
       </header>
+
+      <section className={styles.lineCard} aria-label="官方 LINE 聯絡方式">
+        <div className={styles.lineContact}>
+          <a className={styles.lineButton} href={LINKS.lineOA} target="_blank" rel="noopener noreferrer">
+            <span className={styles.lineMark} aria-hidden="true">LINE</span>透過官方 LINE 聯絡
+          </a>
+          <p>官方帳號 ID：<strong>@153yhemn</strong></p>
+          <p className={styles.qrCaption}>掃描或點擊 QR Code 加入好友</p>
+        </div>
+        <a className={styles.lineQr} href={LINKS.lineOA} target="_blank" rel="noopener noreferrer" aria-label="掃描 QR code 或點擊加入艾飛樂官方 LINE">
+          <Image src={asset("/images/contact/line-official-qrcode.webp")} alt="艾飛樂官方 LINE QR code" width={540} height={540} sizes="160px" />
+        </a>
+      </section>
 
       <section className={styles.letter} aria-labelledby="inquiry-title">
         <div className={styles.letterHeading}>
-          <span className={styles.eyebrow}>LET’S CREATE TOGETHER</span>
-          <a className={styles.lineQr} href={LINKS.lineOA} target="_blank" rel="noopener noreferrer" aria-label="掃描 QR code 或點擊加入艾飛樂官方 LINE">
-            <Image src={asset("/images/contact/line-official-qrcode.webp")} alt="艾飛樂官方 LINE QR code" width={540} height={540} sizes="180px" />
-          </a>
-          <p className={styles.qrCaption}>掃描或點擊加入官方 LINE<br /><span>@153yhemn</span></p>
-          <div className={styles.lineContact}>
-            <a className={styles.lineButton} href={LINKS.lineOA} target="_blank" rel="noopener noreferrer">直接用 LINE 聊聊 <span aria-hidden>↗</span></a>
-            <p className={styles.handle}>官方帳號 @153yhemn</p>
-          </div>
           <h2 id="inquiry-title">寫下你的需求</h2>
-          <p>不必準備得很完整，從你的想法開始就好。<br />填好後，記得在 LINE 按下傳送。</p>
+          <p>不必準備得很完整，從你的想法開始就好。</p>
         </div>
         <ContactInquiryForm />
       </section>
 
       <section className={styles.details} aria-labelledby="studio-title">
         <p className={styles.eyebrow}>STUDIO INFORMATION</p>
-        <h2 id="studio-title">與你保持聯繫</h2>
+        <h2 id="studio-title">工作室資訊</h2>
+        <p className={styles.infoSubtitle}>與你保持聯繫</p>
         <dl>
           <div><dt>服務地區</dt><dd>全台・線上洽談</dd></div>
           <div><dt>營業時間</dt><dd>週一至週五 09:00–18:00<br /><small>例假日及國定假日暫停服務</small></dd></div>

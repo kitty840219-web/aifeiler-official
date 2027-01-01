@@ -98,8 +98,8 @@ html[data-view-mode="mobile"] .editorial-card-meta{font-size:11px}
 html[data-view-mode="mobile"] .editorial-card-excerpt{font-size:15px;line-height:1.6}
 html[data-view-mode="mobile"] .editorial-feature .editorial-card-excerpt{-webkit-line-clamp:1}
 html[data-view-mode="mobile"] .editorial-row .editorial-read{margin-top:4px}
-/* Keep the unchanged official 58px right rail clear of text/image controls. */
-@media(max-width:480px){.editorial-list-body{padding-right:54px}.editorial-section-title{white-space:normal}.editorial-maintenance-row{gap:6px;flex-wrap:wrap}.editorial-maintenance-row time{font-size:12px}}
+/* Keep compact maintenance rows readable. */
+@media(max-width:480px){.editorial-section-title{white-space:normal}.editorial-maintenance-row{gap:6px;flex-wrap:wrap}.editorial-maintenance-row time{font-size:12px}}
 @media(max-width:359px){.article-editorial .editorial-filters button,html[data-view-mode="mobile"] .article-editorial .editorial-filters button{font-size:12px}.article-editorial .editorial-masthead h1,html[data-view-mode="mobile"] .article-editorial .editorial-masthead h1{font-size:30px}.article-editorial .editorial-feature .editorial-card-title,html[data-view-mode="mobile"] .article-editorial .editorial-feature .editorial-card-title{font-size:18px}.article-editorial .editorial-feature{gap:8px;padding:10px}.editorial-card-meta{gap:3px}.editorial-dialog{padding:14px}}
 @media(prefers-reduced-motion:reduce){.article-editorial *{scroll-behavior:auto!important;transition:none!important}}
 
@@ -135,5 +135,68 @@ html[data-view-mode="mobile"] .editorial-card-excerpt{font-size:15px;line-height
   .editorial-card-excerpt{overflow-wrap:anywhere}
 }
 
-/* Fixed social rail remains unchanged; give filters the same safe right margin as content. */
-@media(max-width:480px){.article-editorial .editorial-filters{margin-right:54px}.editorial-subtitle{text-wrap:balance}}
+@media(max-width:480px){.editorial-subtitle{text-wrap:balance}}
+
+/* Final owner refinement: the paper card fills the available article width.
+   The original floating social rail may overlap its paper edge, but not the
+   important featured headline. No extra wrapper border or fixed text height. */
+.article-editorial .editorial-card-title{text-align:center;text-wrap:balance}
+.article-editorial .editorial-card{box-shadow:none}
+.article-editorial .editorial-feature{border:1px solid var(--ed-line);box-shadow:0 3px 10px #5f443315}
+.editorial-card-meta{justify-content:center}
+.editorial-card-image{border:0;border-radius:7px}
+.article-editorial .editorial-row .editorial-card-image{background:transparent}
+@media(max-width:767px){
+  .article-editorial .editorial-list{padding-inline:12px}
+  .article-editorial .editorial-filters{margin-inline:0}
+  .article-editorial .editorial-feature{
+    grid-template-columns:minmax(0,34%) minmax(0,1fr);
+    grid-template-areas:"heading heading" "picture metadata" "picture summary" "picture action";
+    align-items:center;gap:6px 12px;padding:34px 12px 15px;text-align:center
+  }
+  .editorial-feature .editorial-card-text{display:contents}
+  .article-editorial .editorial-feature .editorial-card-title{
+    grid-area:heading;width:100%;min-width:0;margin:0 0 9px;text-align:center;
+    padding-inline:3px 37px;font-size:20px;line-height:1.46
+  }
+  .editorial-feature .editorial-card-image{grid-area:picture;margin:0;max-width:none;align-self:center}
+  .editorial-feature .editorial-card-meta{grid-area:metadata;justify-content:center;padding-inline-end:28px}
+  .editorial-feature .editorial-card-excerpt{grid-area:summary;min-width:0;margin:2px 0;display:block;padding-inline-end:28px;text-align:center}
+  .editorial-feature .editorial-read{grid-area:action;margin:2px 28px 0 0;justify-self:center}
+  .editorial-feature-label{top:9px;left:12px}
+  .article-editorial .editorial-row{grid-template-columns:minmax(65px,24%) minmax(0,1fr);gap:10px;border:0;border-bottom:1px solid var(--ed-line);padding:13px 0;box-shadow:none}
+  .article-editorial .editorial-row .editorial-card-title{text-align:center;padding-inline-end:22px}
+  .editorial-row .editorial-card-meta{padding-inline-end:22px}
+  .editorial-row .editorial-card-excerpt{padding-inline-end:22px}
+  .editorial-row .editorial-read{margin-inline-end:22px}
+}
+/* The website's own mobile-preview toggle must use the same full-width layout. */
+html[data-view-mode="mobile"] .article-editorial .editorial-list{padding-inline:12px}
+html[data-view-mode="mobile"] .article-editorial .editorial-filters{margin-inline:0}
+html[data-view-mode="mobile"] .article-editorial .editorial-feature{
+  grid-template-columns:minmax(0,34%) minmax(0,1fr);
+  grid-template-areas:"heading heading" "picture metadata" "picture summary" "picture action";
+  align-items:center;gap:6px 12px;padding:34px 12px 15px;text-align:center
+}
+html[data-view-mode="mobile"] .editorial-feature .editorial-card-text{display:contents}
+html[data-view-mode="mobile"] .article-editorial .editorial-feature .editorial-card-title{
+  grid-area:heading;width:100%;min-width:0;margin:0 0 9px;text-align:center;
+  padding-inline:3px 37px;font-size:20px;line-height:1.46
+}
+html[data-view-mode="mobile"] .editorial-feature .editorial-card-image{grid-area:picture;margin:0;max-width:none;align-self:center}
+html[data-view-mode="mobile"] .editorial-feature .editorial-card-meta{grid-area:metadata;justify-content:center;padding-inline-end:28px}
+html[data-view-mode="mobile"] .editorial-feature .editorial-card-excerpt{grid-area:summary;min-width:0;margin:2px 0;display:block;padding-inline-end:28px;text-align:center}
+html[data-view-mode="mobile"] .editorial-feature .editorial-read{grid-area:action;margin:2px 28px 0 0;justify-self:center}
+html[data-view-mode="mobile"] .article-editorial .editorial-row{grid-template-columns:minmax(65px,24%) minmax(0,1fr);gap:10px;border:0;border-bottom:1px solid var(--ed-line);padding:13px 0;box-shadow:none}
+html[data-view-mode="mobile"] .article-editorial .editorial-row .editorial-card-title{text-align:center;padding-inline-end:22px}
+html[data-view-mode="mobile"] .editorial-row .editorial-card-meta,html[data-view-mode="mobile"] .editorial-row .editorial-card-excerpt{padding-inline-end:22px}
+html[data-view-mode="mobile"] .editorial-row .editorial-read{margin-inline-end:22px}
+@media(max-width:359px){
+  .article-editorial .editorial-feature,html[data-view-mode="mobile"] .article-editorial .editorial-feature{
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "picture" "metadata" "summary" "action";gap:8px;padding:34px 12px 14px
+  }
+  .article-editorial .editorial-feature .editorial-card-title,html[data-view-mode="mobile"] .article-editorial .editorial-feature .editorial-card-title{font-size:20px;padding-inline:3px 37px}
+  .editorial-feature .editorial-card-image,html[data-view-mode="mobile"] .editorial-feature .editorial-card-image{max-width:170px;justify-self:center}
+  .editorial-feature .editorial-card-meta,html[data-view-mode="mobile"] .editorial-feature .editorial-card-meta{padding-inline-end:0}
+  .editorial-feature .editorial-card-excerpt,html[data-view-mode="mobile"] .editorial-feature .editorial-card-excerpt{padding-inline-end:18px}
+}

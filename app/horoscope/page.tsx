@@ -1,12 +1,4 @@
 import type { Metadata } from "next";
-import ZodiacFortune from "@/components/horoscope/ZodiacFortune";
-import { SITE } from "@/lib/data/site";
-
-export const metadata: Metadata = {
-  title: `星座運勢 ｜ ${SITE.brand}`,
-  description: "選擇你的星座，查看今日運勢、個性與星座配對。",
-};
-
-export default function HoroscopePage() {
-  return <ZodiacFortune />;
-}
+import SoulLegacyRedirect from "@/components/SoulLegacyRedirect";
+export const metadata: Metadata = { title: "星座運勢已移至心靈陪伴", robots: { index: false, follow: true }, alternates: { canonical: "/soul-companion/" } };
+export default function Page() { return <SoulLegacyRedirect tab="zodiac" />; }
