@@ -71,6 +71,14 @@ const DEMO_SITES = [
     "url": "/demo/web-design/travel/"
   },
   {
+    "slug": "finance-hr",
+    "name": "企業財會與人資管理系統網站設計",
+    "brand": "AIFEILER ENTERPRISE｜艾飛樂企業系統",
+    "description": "企業財會・人資・員工自助｜三種角色工作台、帳務及薪資試算、請假核准、銀行匯率與文件下載。僅為可操作的虛構資料示範。",
+    "image": "/demo/web-design/finance-hr/banner.webp",
+    "url": "/demo/web-design/finance-hr/"
+  },
+  {
     "slug": "freight",
     "name": "物流報關系統網站設計",
     "brand": "AIFEILER GLOBAL FREIGHT｜艾飛樂物流",
@@ -81,9 +89,9 @@ const DEMO_SITES = [
 ];
 
 function DemoCard({ item }: { item: (typeof DEMO_SITES)[number] }) {
-  return (<PortfolioPreview slug={item.slug} title={item.brand} category={item.name} url={asset(item.url)}><article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${["travel","freight"].includes(item.slug) ? "sm:col-span-2" : ""}`}>
+  return (<PortfolioPreview slug={item.slug} title={item.brand} category={item.name} url={asset(item.url)}><article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${["travel","freight","finance-hr"].includes(item.slug) ? "sm:col-span-2" : ""}`}>
               <button type="button" data-portfolio-trigger aria-label={`查看${item.name}示範畫面`} className="block w-full">
-                <Image src={asset(item.image)} alt={item.slug === "travel" ? "艾飛樂旅行社精品旅行網站封面：極光、冰河湖與巴黎鐵塔" : `${item.brand} 實際網頁示範首頁`} width={960} height={item.slug === "travel" ? 640 : 540} className="h-auto w-full object-contain" sizes={["travel","freight"].includes(item.slug) ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"} />
+                <Image src={asset(item.image)} alt={item.slug === "travel" ? "艾飛樂旅行社精品旅行網站封面：極光、冰河湖與巴黎鐵塔" : item.slug === "finance-hr" ? "艾飛樂企業財會與人資管理系統原創作品橫幅" : `${item.brand} 實際網頁示範首頁`} width={960} height={item.slug === "travel" ? 640 : 540} className="h-auto w-full object-contain" sizes={["travel","freight","finance-hr"].includes(item.slug) ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"} />
               </button>
               <div className="flex flex-1 flex-col items-center px-5 py-5 text-center">
                 <p className="text-xs font-semibold tracking-[0.16em] text-gold-light">網站參考模板作品</p>
@@ -138,7 +146,7 @@ export default function WebsiteCollaborationPage() {
           <h2 id="demo-websites-heading" className="mt-2 font-serif text-2xl font-bold text-paper sm:text-3xl">作品集示範網站</h2>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
-          {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug === "freight"), ...DEMO_SITES.filter(item => !["travel","freight"].includes(item.slug))].map(item => <DemoCard key={item.slug} item={item} />)}
+          {[...DEMO_SITES.filter(item => item.slug === "travel"), ...DEMO_SITES.filter(item => item.slug === "freight"), ...DEMO_SITES.filter(item => item.slug === "finance-hr"), ...DEMO_SITES.filter(item => !["travel","freight","finance-hr"].includes(item.slug))].map(item => <DemoCard key={item.slug} item={item} />)}
         </div>
       </section>
       <section className="relative mx-auto grid w-full max-w-3xl gap-5 px-4 pb-20 sm:px-6" aria-labelledby="enterprise-cases-heading">
@@ -162,3 +170,4 @@ export default function WebsiteCollaborationPage() {
     </div>
   );
 }
+

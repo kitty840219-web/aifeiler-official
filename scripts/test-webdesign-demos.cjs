@@ -47,9 +47,9 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  await p.getByRole('heading',{name:'品牌與網站合作案例'}).waitFor();await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();const tabs=await p.locator('nav[aria-label="主要導覽"] a').evaluateAll(links=>links.map(a=>[a.getAttribute('href').replace(/\/$/,''),a.lastElementChild.textContent]));assert.deepEqual(tabs,[['/story','品牌故事'],['/works','最新文章'],['/works/catalog','商品型錄'],['/forest-adventure','森林冒險'],['/shop','每日一句'],['/horoscope','星座運勢'],['/tarot','塔羅占卜'],['/contact','聯絡我們']]);
  await p.getByRole('heading',{name:'美淑琳設計顧問有限公司'}).waitFor();
  await p.getByRole('heading',{name:'作品集示範網站',exact:true}).waitFor();
- assert.equal(await p.locator('[data-demo-card]').count(),7);assert.deepEqual(await p.locator('#demo-websites [data-demo-card]').evaluateAll(cards=>cards.map(x=>x.dataset.demoCard)),['travel','freight','architecture','coffee','shop','wellness','portfolio']);assert.equal(await p.locator('#demo-websites [data-new-year-card],#demo-websites [data-forest-card]').count(),0);
+ assert.equal(await p.locator('[data-demo-card]').count(),8);assert.deepEqual(await p.locator('#demo-websites [data-demo-card]').evaluateAll(cards=>cards.map(x=>x.dataset.demoCard)),['travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio']);assert.equal(await p.locator('#demo-websites [data-new-year-card],#demo-websites [data-forest-card]').count(),0);
  const cardSequence=await p.locator('[data-new-year-card], [data-forest-card], [data-demo-card], [data-enterprise-case]').evaluateAll(els=>els.map(el=>el.hasAttribute('data-new-year-card')?'new-year':el.hasAttribute('data-forest-card')?'forest':el.dataset.demoCard||'enterprise'));
- assert.deepEqual(cardSequence,['new-year','forest','travel','freight','architecture','coffee','shop','wellness','portfolio','enterprise']);
+ assert.deepEqual(cardSequence,['new-year','forest','travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio','enterprise']);
  const forestCard=p.locator('[data-forest-card]');assert.equal(await forestCard.count(),1);
  assert.match(await forestCard.innerText(),/原創互動遊戲作品/);assert.match(await forestCard.innerText(),/第 0 至 7 關測試/);
  assert.equal(await forestCard.locator('[data-portfolio-trigger]').count(),2);
@@ -58,6 +58,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
  
  const travelCard=p.locator('[data-demo-card="travel"]');
  assert.match(await travelCard.innerText(),/互動式網站設計/);
+ const financeCard=p.locator('[data-demo-card="finance-hr"]');assert.equal(await financeCard.count(),1);assert.match(await financeCard.innerText(),/企業財會與人資管理系統網站設計/);const financeImg=financeCard.locator('img');await financeImg.evaluate(im=>im.decode());assert.deepEqual(await financeImg.evaluate(im=>[im.naturalWidth,im.naturalHeight]),[1600,900]);if(size==='mobile')await financeCard.screenshot({path:dest+'/finance-hr-card-mobile.png'});
  const freightCard=p.locator('[data-demo-card="freight"]');assert.equal(await freightCard.count(),1);assert.match(await freightCard.innerText(),/艾飛樂物流/);assert.equal(await freightCard.locator('[data-portfolio-trigger]').count(),2);await freightCard.locator('img').evaluate(async im=>{im.loading='eager';await im.decode()});assert.ok(await freightCard.locator('img').evaluate(im=>im.naturalWidth>0));
  assert.match(await travelCard.innerText(),/AIFEILER TRAVEL｜艾飛樂旅行社/);assert.match(await travelCard.innerText(),/網站參考模板作品/);
  const travelImg=travelCard.locator('img');await travelImg.evaluate(im=>im.decode());assert.match(await travelImg.getAttribute('src'),/demo-travel-cover-20270101\.webp$/);assert.equal(await travelImg.evaluate(im=>im.naturalWidth),960);assert.equal(await travelImg.evaluate(im=>im.naturalHeight),640);assert.match(await travelImg.getAttribute('alt'),/精品旅行網站封面/);
@@ -71,7 +72,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
   const img=card.locator('img');await img.evaluate(async x=>{x.loading='eager';await x.decode();});assert.ok(await img.evaluate(x=>x.naturalWidth>0));
  }
  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:dest+'/collaboration-'+size+'.png',fullPage:true});
- for(const slug of ['new-year','forest','travel','freight','architecture','coffee','shop','wellness','portfolio']){
+ for(const slug of ['new-year','forest','travel','freight','finance-hr','architecture','coffee','shop','wellness','portfolio']){
   const selector=slug==='new-year'?'[data-new-year-card]':slug==='forest'?'[data-forest-card]':'[data-demo-card="'+slug+'"]';
   const card=p.locator(selector), trigger=card.locator('[data-portfolio-trigger]').last();
   assert.equal(await trigger.count(),1);
@@ -85,7 +86,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
   const expected=slug==='new-year'?'/new-year-2027/':slug==='forest'?'https://www.aifeiler-design.com/forest-adventure/?game=1&share=2':'/demo/web-design/'+slug+'/';
   assert.equal(await link.getAttribute('href'),expected);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-  if(slug==='travel'||slug==='freight')await dialog.screenshot({path:dest+'/portfolio-intro-'+slug+'-'+size+'.png'});
+  if(slug==='travel'||slug==='freight'||slug==='finance-hr')await dialog.screenshot({path:dest+'/portfolio-intro-'+slug+'-'+size+'.png'});
   if(size==='desktop'&&slug==='architecture'){const popupPromise=p.waitForEvent('popup');await link.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/demo\/web-design\/architecture\//);assert.match(await popup.locator('.demo-note').textContent(),/網站參考模板作品/);await popup.close();}
   await dialog.getByRole('button',{name:'關閉作品介紹'}).click();await dialog.waitFor({state:'hidden'});
   assert.equal(await p.evaluate(()=>document.body.style.overflow),'' );
@@ -500,4 +501,32 @@ for(const width of [390,1280]) {
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);await p.screenshot({path:dest+'/freight-documents-'+width+'.png',fullPage:true});await p.close();
  console.log('Public freight demo',width,'PASS');
 }
+// Finance/HR public-demo local state is isolated from the legacy accounting helper and owner-private Site.
+for(const width of [320,390,1280]){
+ const p=await safePage(b,{viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const base='http://127.0.0.1:'+http.address().port+'/demo/web-design/finance-hr/';
+ await p.goto(base+'#login');await p.getByRole('button',{name:'管理後台登入'}).click();
+ await p.locator('#roleLoginForm button').click();await p.locator('#content h1').waitFor();
+ assert.match(await p.locator('#crumb').innerText(),/總覽儀表板/);
+ assert.equal(await p.locator('.sidebar .brand-mark').evaluate(x=>getComputedStyle(x).backgroundColor),'rgba(0, 0, 0, 0)');
+ await p.goto(base+'#journals');await p.getByRole('button',{name:'快速登錄收支'}).click();
+ await p.locator('#entryForm select[name=kind]').selectOption('income');await p.locator('#entryForm input[name=description]').fill('示範快速入帳測試');await p.locator('#entryForm input[name=amount]').fill('1000');await p.locator('#entryForm button[type=submit]').click();
+ let row=p.locator('tr').filter({hasText:'示範快速入帳測試'});await row.getByRole('button',{name:'審核'}).click();await p.locator('#confirmApproval').click();
+ await p.goto(base+'#dashboard');assert.match(await p.locator('.metrics').innerText(),/298,000/);
+ await p.goto(base+'#reports');await p.getByRole('button',{name:'列印預覽'}).first().click();assert.match(await p.locator('.print-sheet').innerText(),/298000/);await p.locator('#closeModal').click();
+ for(const [format,magic] of [['PDF','%PDF'],['Excel','PK'],['CSV','']]){const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:format,exact:true}).first().click()]);const buf=await fs.readFile(await dl.path());if(magic)assert.equal(buf.subarray(0,magic.length).toString(),magic);else assert.equal(buf.subarray(0,3).toString('hex'),'efbbbf');}
+ await p.goto(base+'#calculators');await p.locator('#profitCalc button[type=submit]').click();assert.match(await p.locator('#profitResult').innerText(),/47.00%/);
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#profitCalc [data-calc-export="Excel"]').click()]);assert.equal((await fs.readFile(await dl.path())).subarray(0,2).toString(),'PK');
+ await p.goto(base+'#fx');await p.locator('#fxResult strong').waitFor();assert.match(await p.locator('#fxSourceStatus').innerText(),/快照/);await p.locator('#fxForm input[name=amount]').fill('200');await p.locator('#fxForm button[type=submit]').click();assert.match(await p.locator('#fxResult strong').innerText(),/NT\$/);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await p.locator('#roleLogout').click();await p.getByRole('button',{name:'員工後台登入'}).click();await p.locator('#roleLoginForm button').click();await p.getByRole('button',{name:'登入示範員工工作台'}).click();
+ await p.locator('#employeeLeave input[name=note]').fill('示範員工請假連動測試');await p.locator('#employeeLeave button').click();let last=p.locator('#content tr').filter({hasText:'待審核'}).last();let leaveId=(await last.locator('td').first().innerText());assert.match(leaveId,/^LV-/);
+ await p.locator('#roleLogout').click();await p.getByRole('button',{name:'人資後台登入'}).click();await p.locator('#roleLoginForm button').click();await p.goto(base+'#leaves');await p.locator('tr').filter({hasText:leaveId}).getByRole('button',{name:'核准',exact:true}).click();await p.locator('#confirmApproval').click();
+ await p.locator('#roleLogout').click();await p.getByRole('button',{name:'員工後台登入'}).click();await p.locator('#roleLoginForm button').click();await p.getByRole('button',{name:'登入示範員工工作台'}).click();await p.locator('tr').filter({hasText:leaveId}).waitFor();assert.match(await p.locator('tr').filter({hasText:leaveId}).innerText(),/已核准/);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
+ await p.screenshot({path:dest+'/finance-hr-employee-'+width+'.png'});await p.close();console.log('Public finance/HR role workflows and downloads',width,'PASS');
+}
+
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});
+
