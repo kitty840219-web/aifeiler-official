@@ -9,7 +9,6 @@ const paths = [
   "/works",
   "/works/catalog",
   "/shop",
-  "/pricing",
   "/ask",
   "/contact",
   "/phone-cases",

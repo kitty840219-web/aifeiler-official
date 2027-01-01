@@ -14,7 +14,6 @@ const sections = {
   '/learn': /^(app\/(learn|games)\/|lib\/(learning|games)\/)/,
   '/contact': /^(app\/contact\/|components\/ContactInquiryForm)/,
   '/phone-cases': /^(app\/phone-cases\/|lib\/data\/phoneCases\.)/,
-  '/pricing': /^(app\/pricing\/|lib\/data\/(pricing|quoteCalculator)\.)/,
   '/accounting': /^(app|lib)\/accounting\//,
 };
 
@@ -92,5 +91,4 @@ pages['/works/catalog'] = Math.max(pages['/works/catalog'] || 0, ...Object.value
 pages['/works/?category=catalog'] = pages['/works/catalog'];
 pages['/works/?category=maintenance'] = Math.max(0, ...Object.values(days));
 pages['/works'] = Math.max(0, ...Object.values(articles));
-pages['/shop#collaboration'] = pages['/shop'];
 writeFileSync('lib/data/recentContent.json', JSON.stringify({ articles, products, pages, days }, null, 2) + '\n');

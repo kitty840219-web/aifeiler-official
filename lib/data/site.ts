@@ -44,9 +44,7 @@ export const NAV = [
   { href: "/tarot", label: "塔羅占卜" },
   { href: "/forest-adventure", label: "森林冒險" },
   { href: "/phone-cases", label: "手機殼系列" },
-  { href: "/pricing", label: "服務報價" },
   { href: "/accounting", label: "會計小幫手" },
-  { href: "/shop#collaboration", label: "洽談合作" },
   { href: "/contact", label: "聯絡我們" },
 ];
 

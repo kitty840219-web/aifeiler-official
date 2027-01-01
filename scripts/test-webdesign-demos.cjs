@@ -241,12 +241,14 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  assert.equal(await portfolio.count(),1);assert.equal((await portfolio.getAttribute('href')).replace(/\/$/,''),'/website-collaboration');
  assert.ok((await portfolio.evaluate(a=>a.previousElementSibling?.textContent || '')).includes('商品服務與工具介紹'));
  await nav.getByRole('button',{name:/商品服務與工具介紹/}).click();
- assert.deepEqual(await p.locator('#menu-group-services a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/pricing','/ask']);
+ assert.deepEqual(await p.locator('#menu-group-services a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/ask']);
+ assert.equal(await nav.locator('a[href*="/pricing"]').count(),0);
  assert.equal(await nav.locator('a[href*="/line-guide"]').count(),0);
  assert.equal(await nav.locator('a[href*="/accounting"]').count(),0);
  await nav.getByRole('button',{name:/合作與聯絡/}).click();
  assert.equal(await p.locator('#menu-group-contact a[href*="website-collaboration"]').count(),0);
- assert.equal(await p.locator('#menu-group-contact a').count(),2);
+ assert.deepEqual(await p.locator('#menu-group-contact a').evaluateAll(links=>links.map(a=>a.getAttribute('href').replace(/\/$/,''))),['/contact']);
+ assert.equal(await nav.locator('a[href*="#collaboration"]').count(),0);
  if(size==='mobile')await p.screenshot({path:dest+'/header-menu-website-works-mobile.png'});
  await portfolio.click();await p.waitForURL(/\/website-collaboration\/?$/);await p.getByRole('heading',{name:'品牌與網站合作案例',exact:true}).waitFor();
  // Old accounting page is deliberately retained as a direct URL.
@@ -266,7 +268,11 @@ for(const [size,viewport] of Object.entries({mobile:{width:390,height:844},deskt
  const floatingLine=p.locator('nav[aria-label="浮動快捷連結"] a[title="官方 LINE"]');
  assert.equal(await floatingLine.getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');
  assert.equal(await p.getByRole('heading',{name:'如何使用官方 LINE',exact:true}).count(),0);
- await p.close();console.log('Retired video and LINE guide menu and route; existing video article categories, official LINE and portfolio retained',size,'PASS');
+ await p.goto(base+'/shop/',{waitUntil:'networkidle'});await p.locator('#peripheral-shop').waitFor();assert.equal(await p.locator('#collaboration').count(),0);assert.equal(await p.getByRole('heading',{name:'洽談合作',exact:true}).count(),0);assert.ok(await p.locator('a[href*="/phone-cases"]').count());assert.ok(await p.locator('a[href*="line.me/S/shop/sticker/author/1140025/new"]').count());
+ await p.goto(base+'/pricing/',{waitUntil:'domcontentloaded'});await p.waitForURL(url=>url.pathname==='/works/catalog/');
+ await p.locator('a[href="/works/catalog/custom-web-design/"]').first().waitFor();assert.ok(await p.locator('a[href="/works/catalog/line-official-account-design/"]').count());
+ assert.equal(await p.getByRole('heading',{name:/一站服務報價/}).count(),0);
+ await p.close();console.log('Retired video, LINE guide, pricing and independent collaboration promo; articles, official LINE, shop, catalog and portfolio retained',size,'PASS');
 }
 // Badge age uses real generated commit timestamps; simulate only the browser's clock.
 const recent=JSON.parse(await fs.readFile(path.resolve('lib/data/recentContent.json'),'utf8'));
