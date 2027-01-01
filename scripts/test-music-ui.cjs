@@ -6,8 +6,8 @@ const path=require('node:path');
 const root=path.resolve('out');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.json':'application/json','.txt':'text/plain; charset=utf-8'};
 const server=createServer(async(req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root+path.sep)&&f!==root)throw Error('outside root');if((await fs.stat(f)).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',types[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f))}catch{res.statusCode=404;res.end('not found')}});
-async function fixture(browser,width,height){
- const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
+async function fixture(browser,width,height,network){
+ const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<768,hasTouch:width<768,reducedMotion:network?'no-preference':'reduce'});
  // Do not download or render any existing music: native media methods and YT
  // events are simulated solely to verify timing, policy fallback and UI state.
  await p.route('**/images/home/fireworks.mp4',r=>r.abort());
@@ -41,7 +41,54 @@ async function fixture(browser,width,height){
    destroy(){log('yt-destroy');t.activeYT=false;}
   }};
  });
+ if(network){await p.addInitScript(conn=>{Object.defineProperty(navigator,'connection',{configurable:true,value:conn})},network)}
  return p;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function measureEntry(b,base,saveData,index){
+ const latency=450;
+ const p=await fixture(b,390,844,{saveData,effectiveType:'4g',downlink:10});
+ const requests=[];
+ await p.route(url=>url.origin===new URL(base).origin&&url.pathname.startsWith('/story')&&(url.pathname.endsWith('.txt')||url.searchParams.has('_rsc')),async route=>{
+  const r={request:route.request(),at:performance.now(),done:0};requests.push(r);
+  await sleep(latency);
+  await route.continue();
+ });
+ p.on('requestfinished',request=>{const record=requests.find(r=>r.request===request);if(record)record.done=performance.now()});
+ try{
+  await p.goto(base+'/',{waitUntil:'domcontentloaded'});
+  const link=p.getByRole('link',{name:'瞭解更多',exact:true});await link.waitFor();
+  await p.waitForFunction(()=>window.__musicTest.events.some(e=>e.name==='intro-play'));
+  // Let the single ordinary-network idle prefetch finish. In Save-Data
+  // mode, wait past its timeout to prove the route wasn't prefetched.
+  if(saveData){await sleep(1550);assert.equal(requests.length,0,'Save-Data route must not prefetch')}
+  else{
+   const deadline=performance.now()+7000;
+   while(performance.now()<deadline){
+    if(requests.length>0&&requests.every(r=>r.done)&&performance.now()-Math.max(...requests.map(r=>r.done))>700)break;
+    await sleep(100);
+   }
+   assert.ok(requests.length>0&&requests.every(r=>r.done),'normal network must request and finish the route before click');
+  }
+  assert.equal(await p.evaluate(()=>window.__musicTest.players),0,'prefetch must not start common audio');
+  const prefetchRequests=requests.length,start=performance.now();
+  await link.click({noWaitAfter:true});
+  let feedbackMs=null;
+  if(saveData){
+    await p.waitForFunction(()=>{const a=document.querySelector('[data-enter-site]');return a?.getAttribute('aria-busy')==='true'&&a.textContent.includes('正在前往')});
+    feedbackMs=Math.round(performance.now()-start);
+    assert.equal(await p.locator('[data-intro-video]').getAttribute('src'),null,'navigation stops intro network source while retaining poster');
+    assert.equal(await p.evaluate(()=>window.__musicTest.activeIntro),false);
+    if(index===0)await p.screenshot({path:'webdesign-demo-screens/entry-loading-mobile.png'});
+  }
+  await p.getByRole('heading',{name:'艾飛樂的故事',exact:true}).waitFor();
+  await p.waitForFunction(()=>{const h=[...document.querySelectorAll('main h1')].find(x=>x.textContent==='艾飛樂的故事');const wrapper=document.querySelector('[data-page-transition]');return h&&wrapper&&!document.querySelector('[data-enter-site]')&&h.getBoundingClientRect().height>0&&h.getBoundingClientRect().top>=0&&h.getBoundingClientRect().top<innerHeight&&getComputedStyle(wrapper).animationName==='none'});
+  const elapsed=Math.round(performance.now()-start);
+  if(saveData)assert.ok(requests.length>prefetchRequests,'cold navigation must make actual route request');
+  assert.equal(await p.evaluate(()=>window.__musicTest.overlaps),0);
+  if(!saveData&&index===0)await p.screenshot({path:'webdesign-demo-screens/entry-story-mobile.png'});
+  return {elapsed,feedbackMs,prefetchRequests,afterClickRequests:requests.length-prefetchRequests};
+ }finally{await p.close()}
 }
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;const b=await chromium.launch({headless:true});
@@ -120,5 +167,15 @@ async function fixture(browser,width,height){
  }
  await p.close();
  console.log('Direct forest/share and embedded routes exclude shared music PASS');
+ const cold=[],warm=[];
+ for(let i=0;i<3;i++){cold.push(await measureEntry(b,base,true,i));warm.push(await measureEntry(b,base,false,i))}
+ const median=xs=>xs.map(x=>x.elapsed).sort((a,b)=>a-b)[1];
+ console.log('Entry speed: controlled 450ms per story-route request; cold/Save-Data '+JSON.stringify(cold)+'; warm/prefetch '+JSON.stringify(warm)+'; median cold '+median(cold)+'ms / warm '+median(warm)+'ms');
+ assert.ok(median(warm)<median(cold),'prefetch must improve median visual arrival under the controlled network');
+ // Also exercise a reported slow connection independently from Save-Data.
+ const slow=await fixture(b,390,844,{saveData:false,effectiveType:'2g',downlink:0.3});let slowRequests=0;
+ await slow.route(url=>url.origin===new URL(base).origin&&url.pathname.startsWith('/story')&&(url.pathname.endsWith('.txt')||url.searchParams.has('_rsc')),async r=>{slowRequests++;await r.continue()});
+ await slow.goto(base+'/',{waitUntil:'domcontentloaded'});await slow.waitForFunction(()=>window.__musicTest.events.some(e=>e.name==='intro-play'));await sleep(1550);assert.equal(slowRequests,0);await slow.close();
+ console.log('Slow 2G route prefetch suppression PASS');
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

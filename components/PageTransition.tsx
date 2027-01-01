@@ -6,7 +6,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
   const pathname = usePathname();
 
   return (
-    <div key={pathname} className="animate-page-in">
+    <div key={pathname} data-page-transition className={pathname.replace(/\/+$/, "") === "/story" ? undefined : "animate-page-in"}>
       {children}
     </div>
   );

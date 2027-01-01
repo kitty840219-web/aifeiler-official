@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import SocialIcon from "@/components/SocialIcon";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LINKS, SITE } from "@/lib/data/site";
 import { asset } from "@/lib/basePath";
 
@@ -63,7 +63,7 @@ function IntroVideo({ src, poster }: { src: string; poster: string }) {
       video!.muted = true;
       video!.pause();
     }
-    function exit() { leaving = true; stop(); }
+    function exit() { leaving = true; release(); }
     function release() { stop(); video!.removeAttribute("src"); video!.load(); }
     function resume() {
       if (leaving || document.hidden) return;
@@ -117,8 +117,41 @@ export default function EntryGate() {
   return pathname === "/" ? <HomeCarousel /> : null;
 }
 
+// Only prefetch the primary destination, and avoid competing for precious
+// bandwidth on connections that advertise data savings or slow throughput.
+function allowsStoryPrefetch() {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+  return !connection?.saveData && !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "") && !(typeof connection?.downlink === "number" && connection.downlink > 0 && connection.downlink < 1);
+}
+
 function HomeCarousel() {
+  const router = useRouter();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [entering, setEntering] = useState(false);
+  const prefetched = useRef(false);
+  const navigationStarted = useRef(false);
+  const retryTimeout = useRef<number | null>(null);
+
+  const prefetchStory = useCallback(() => {
+    if (prefetched.current || navigationStarted.current || !allowsStoryPrefetch() || document.hidden) return;
+    prefetched.current = true;
+    router.prefetch("/story");
+  }, [router]);
+
+  useEffect(() => {
+    // A single low-priority prefetch after rendering the opening view.
+    if (!allowsStoryPrefetch()) return;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(prefetchStory, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(prefetchStory, 400);
+    return () => window.clearTimeout(id);
+  }, [prefetchStory]);
+
+  useEffect(() => () => {
+    if (retryTimeout.current !== null) window.clearTimeout(retryTimeout.current);
+  }, []);
   const nextSlide = (activeSlide + 1) % slides.length;
 
   useEffect(() => {
@@ -171,10 +204,26 @@ function HomeCarousel() {
           href="/story"
           prefetch={false}
           data-enter-site
-          onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) window.dispatchEvent(new Event("aifeiler-intro-exit")); }}
+          aria-label="瞭解更多"
+          aria-busy={entering}
+          onPointerEnter={prefetchStory}
+          onFocus={prefetchStory}
+          onClick={(event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (navigationStarted.current) { event.preventDefault(); return; }
+            navigationStarted.current = true;
+            setEntering(true);
+            window.dispatchEvent(new Event("aifeiler-intro-exit"));
+            // Leave the poster and immediate feedback visible until the
+            // actual destination is ready, with a retry on an interrupted load.
+            retryTimeout.current = window.setTimeout(() => {
+              navigationStarted.current = false;
+              setEntering(false);
+            }, 8000);
+          }}
           className="mt-6 inline-flex min-w-52 items-center justify-center rounded-full bg-[#5d554e]/95 px-7 py-4 text-base font-bold tracking-[0.2em] text-white shadow-[0_8px_20px_rgba(12,9,27,0.32)] transition hover:-translate-y-0.5 hover:bg-[#756a60]"
         >
-          瞭解更多
+          <span aria-live="polite">{entering ? "正在前往…" : "瞭解更多"}</span>
         </Link>
 
         <nav aria-label="艾飛樂社群連結" className="mt-6 flex w-full items-center justify-center gap-2 sm:gap-3">
