@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T00:52:41+08:00",
+  "checkedAt": "2027-01-02T03:55:07+08:00",
   "banks": [
     {
       "id": "bot",
@@ -137,7 +137,7 @@
       "terms": "https://www.landbank.com.tw/Item/Detail/%E6%94%BF%E5%BA%9C%E7%B6%B2%E7%AB%99%E8%B3%87%E6%96%99%E9%96%8B%E6%94%BE%E5%AE%A3%E5%91%8A",
       "quoteKind": "官方牌告",
       "quoteAt": "2026-12-31T23:00:00+08:00",
-      "retrievedAt": "2027-01-02T00:52:17+08:00",
+      "retrievedAt": "2027-01-02T03:54:27+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -234,7 +234,7 @@
       "quoteKind": "官方收盤",
       "quoteAt": "2026-12-31T16:11:00+08:00",
       "retrievedAt": "2027-01-02T00:52:41+08:00",
-      "status": "ok",
+      "status": "failed",
       "rates": {
         "USD": {
           "spotBuy": 33.045,
@@ -320,6 +320,283 @@
           "cashBuy": 4.84,
           "cashSell": 5.046
         }
+      },
+      "message": "官方來源本次無法確認，保留最近成功資料。"
+    },
+    {
+      "id": "hwa",
+      "name": "華泰銀行",
+      "source": "https://www.hwataibank.com.tw/personal/rate01-01/",
+      "terms": "https://www.hwataibank.com.tw/public/privacy-2/",
+      "quoteKind": "官方資料讀取時間",
+      "quoteAt": "2027-01-02T03:54:00+08:00",
+      "retrievedAt": "2027-01-02T03:54:51+08:00",
+      "status": "ok",
+      "rates": {
+        "USD": {
+          "spotBuy": 33.05,
+          "spotSell": 33.15,
+          "cashBuy": 32.75,
+          "cashSell": 33.295
+        },
+        "JPY": {
+          "spotBuy": 0.2018,
+          "spotSell": 0.2058,
+          "cashBuy": 0.1958,
+          "cashSell": 0.2068
+        },
+        "EUR": {
+          "spotBuy": 34.85,
+          "spotSell": 35.25,
+          "cashBuy": 34.6,
+          "cashSell": 35.5
+        },
+        "CNY": {
+          "spotBuy": 4.938,
+          "spotSell": 4.988,
+          "cashBuy": 4.859,
+          "cashSell": 5.067
+        },
+        "HKD": {
+          "spotBuy": 4.191,
+          "spotSell": 4.251,
+          "cashBuy": 4.121,
+          "cashSell": 4.271
+        },
+        "GBP": {
+          "spotBuy": 41.7,
+          "spotSell": 42.2,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CHF": {
+          "spotBuy": 37.71,
+          "spotSell": 38.15,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "AUD": {
+          "spotBuy": 21.38,
+          "spotSell": 21.58,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "NZD": {
+          "spotBuy": 17.58,
+          "spotSell": 17.78,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "SGD": {
+          "spotBuy": 25.32,
+          "spotSell": 25.52,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CAD": {
+          "spotBuy": 22.87,
+          "spotSell": 23.07,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "ZAR": {
+          "spotBuy": 1.782,
+          "spotSell": 1.902,
+          "cashBuy": null,
+          "cashSell": null
+        }
+      },
+      "sourceTimes": {
+        "spot": "2027-01-02T03:54:00+08:00",
+        "cash": "2027-01-02T03:54:00+08:00"
+      }
+    },
+    {
+      "id": "entie",
+      "name": "安泰銀行",
+      "source": "https://aebanking.entiebank.com.tw/AccessibleWebBank/exchangeRate",
+      "terms": "https://aebanking.entiebank.com.tw/AccessibleWebBank/exchangeRate",
+      "quoteKind": "官方更新日期時間",
+      "quoteAt": "2027-01-02T03:54:54+08:00",
+      "retrievedAt": "2027-01-02T03:54:55+08:00",
+      "status": "ok",
+      "rates": {
+        "HKD": {
+          "spotBuy": 4.191,
+          "spotSell": 4.251,
+          "cashBuy": 4.078,
+          "cashSell": 4.264
+        },
+        "CHF": {
+          "spotBuy": 37.84,
+          "spotSell": 38.04,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "EUR": {
+          "spotBuy": 34.78,
+          "spotSell": 35.14,
+          "cashBuy": 34.23,
+          "cashSell": 35.5
+        },
+        "USD": {
+          "spotBuy": 33.05,
+          "spotSell": 33.15,
+          "cashBuy": 32.73,
+          "cashSell": 33.37
+        },
+        "CAD": {
+          "spotBuy": 22.82,
+          "spotSell": 23.02,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "ZAR": {
+          "spotBuy": 1.799,
+          "spotSell": 1.879,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CNY": {
+          "spotBuy": 4.9407,
+          "spotSell": 4.9857,
+          "cashBuy": 4.8352,
+          "cashSell": 5.0282
+        },
+        "AUD": {
+          "spotBuy": 21.34,
+          "spotSell": 21.54,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "SGD": {
+          "spotBuy": 25.29,
+          "spotSell": 25.49,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "JPY": {
+          "spotBuy": 0.2017,
+          "spotSell": 0.2057,
+          "cashBuy": 0.1946,
+          "cashSell": 0.2072
+        },
+        "GBP": {
+          "spotBuy": 41.72,
+          "spotSell": 42.12,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "SEK": {
+          "spotBuy": 3,
+          "spotSell": 3.1,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "NZD": {
+          "spotBuy": 17.53,
+          "spotSell": 17.73,
+          "cashBuy": null,
+          "cashSell": null
+        }
+      },
+      "sourceTimes": {
+        "spot": "2027-01-02T03:54:54+08:00",
+        "cash": "2027-01-02T03:54:54+08:00"
+      }
+    },
+    {
+      "id": "feib",
+      "name": "遠東商銀",
+      "source": "https://ebank.feib.com.tw/APPMBK/FinancialInfo/exchangeRate",
+      "terms": "https://www.feib.com.tw/detail?id=311",
+      "quoteKind": "官方查詢時間（即期／現鈔分列）",
+      "quoteAt": "2027-01-02T03:55:01+08:00",
+      "retrievedAt": "2027-01-02T03:55:07+08:00",
+      "status": "ok",
+      "rates": {
+        "USD": {
+          "spotBuy": 33.038,
+          "spotSell": 33.138,
+          "cashBuy": 32.788,
+          "cashSell": 33.288
+        },
+        "JPY": {
+          "spotBuy": 0.2029,
+          "spotSell": 0.2044,
+          "cashBuy": 0.1996,
+          "cashSell": 0.2076
+        },
+        "CNY": {
+          "spotBuy": 4.923,
+          "spotSell": 4.999,
+          "cashBuy": 4.8515,
+          "cashSell": 5.0695
+        },
+        "EUR": {
+          "spotBuy": 34.77,
+          "spotSell": 35.12,
+          "cashBuy": 34.2442,
+          "cashSell": 35.4442
+        },
+        "HKD": {
+          "spotBuy": 4.192,
+          "spotSell": 4.247,
+          "cashBuy": 4.0892,
+          "cashSell": 4.2992
+        },
+        "AUD": {
+          "spotBuy": 21.26,
+          "spotSell": 21.6,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "GBP": {
+          "spotBuy": 41.71,
+          "spotSell": 42.13,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CHF": {
+          "spotBuy": 37.74,
+          "spotSell": 38.1,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "SGD": {
+          "spotBuy": 25.28,
+          "spotSell": 25.48,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "CAD": {
+          "spotBuy": 22.84,
+          "spotSell": 23,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "THB": {
+          "spotBuy": 0.9468,
+          "spotSell": 0.9995,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "NZD": {
+          "spotBuy": 17.45,
+          "spotSell": 17.79,
+          "cashBuy": null,
+          "cashSell": null
+        },
+        "ZAR": {
+          "spotBuy": 1.816,
+          "spotSell": 1.851,
+          "cashBuy": null,
+          "cashSell": null
+        }
+      },
+      "sourceTimes": {
+        "spot": "2027-01-02T03:55:01+08:00",
+        "cash": "2027-01-02T03:55:07+08:00"
       }
     }
   ]
