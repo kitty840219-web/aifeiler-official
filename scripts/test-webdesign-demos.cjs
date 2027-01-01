@@ -292,7 +292,8 @@ for(const [i,badgeCase] of badgeCases.entries()){
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'planner '+view+' '+size.width+' overflow');
   }
   await p.goto(base+'/travel-planner/#explore');
-  await p.locator('#destSearch').fill('京都');
+  await p.locator('#durationFilter').selectOption('short');assert.match(await p.locator('#resultCount').innerText(),/個旅行提案/);assert.equal(await p.locator('#destinationCards [data-plan="kyoto"]').count(),0);await p.locator('#durationFilter').selectOption('');await p.locator('#destinationCards [data-plan="singapore"]').locator('xpath=ancestor::article').locator('img').evaluate(im=>im.decode());
+  await p.locator('#destinationCards [data-plan="iceland-paris"]').click();await p.locator('#suggestedTripDialog').waitFor();assert.equal(await p.locator('#detailDest').inputValue(),'KEF');assert.equal(await p.locator('#detailReturnOrigin').inputValue(),'CDG');assert.match(await p.locator('.multi-note').innerText(),/KEF.*CDG/);await p.locator('#detailDate').fill(sampleDate);await p.locator('#detailFlightForm button[type=submit]').click();await p.locator('#detailSchedule h3').first().waitFor();assert.match(await p.locator('#detailSchedule').innerText(),/KEF → CDG/);assert.match(await p.locator('#detailSchedule').innerText(),/CDG → TPE/);await p.locator('#suggestedTripDialog [data-close]').click();await p.locator('#destSearch').fill('京都');
   await p.locator('#destinationCards [data-plan="kyoto"]').click();
   await p.locator('#suggestedTripDialog').waitFor({state:'visible'});
   assert.equal(await p.locator('#suggestedTripBody .route-detail>div').count(),7);
@@ -326,7 +327,7 @@ for(const [i,badgeCase] of badgeCases.entries()){
   assert.equal(await p.locator('#dayNav button').count(),7);
   assert.equal(await p.locator('#planDate').inputValue(),sampleDate);
   assert.match(await p.locator('#budgetTarget').innerText(),/30,000/);
-  assert.match(await p.locator('#dayItems').innerText(),/選定班表/);
+  assert.match(await p.locator('#dayItems').innerText(),/選定班表/);assert.equal(await p.locator('#budgetTotal').innerText(),'未估');assert.match(await p.locator('#budgetPending').innerText(),/尚未估價/);
   const boxes=await p.locator('#dayNav button').evaluateAll(els=>els.map(x=>x.getBoundingClientRect().width));
   assert.ok(Math.max(...boxes)-Math.min(...boxes)<2,'uniform day card widths');
   await p.locator('#dayNav [data-day="1"]').click();
@@ -347,7 +348,8 @@ for(const [i,badgeCase] of badgeCases.entries()){
   assert.equal(await p.locator('#planner').isVisible(),true);
   if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-itinerary-'+size.width+'.png',fullPage:true});
   const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#download').click()]);
-  const csv=await fs.readFile(await download.path(),'utf8');assert.match(csv,/伏見稻荷大社/);
+  const csv=await fs.readFile(await download.path(),'utf8');assert.match(csv,/伏見稻荷大社/);assert.match(csv,/未估/);
+  await p.goto(base+'/travel-planner/#saved');await p.locator('#savedCards [data-preview]').first().click();await p.locator('#savedPreviewDialog').waitFor();assert.match(await p.locator('#savedPreviewBody').innerText(),/伏見稻荷大社/);await p.locator('#savedPreviewDialog [data-close]').click();await p.locator('#checklist input').first().check();assert.match(await p.locator('#checkProgress').innerText(),/1 \/ 8/);const [savedExport]=await Promise.all([p.waitForEvent('download'),p.locator('#savedCards [data-export]').first().click()]);assert.match(await fs.readFile(await savedExport.path(),'utf8'),/伏見稻荷大社/);
   await p.goto(base+'/travel-planner/#lodging');
   await p.locator('#stayCustom').fill('清水寺');
   await p.locator('#findStay').click();assert.match(await p.locator('#stayCards').innerText(),/祇園・東山/);
