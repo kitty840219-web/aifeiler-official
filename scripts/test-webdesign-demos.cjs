@@ -313,6 +313,15 @@ for(const [i,badgeCase] of badgeCases.entries()){
   await p.locator('#activityForm button[type=submit]').click();
   assert.match(await p.locator('#budgetTotal').innerText(),/500/);
   assert.match(await p.locator('#dayItems').innerText(),/伏見稻荷大社/);
+  await p.locator('#saveTrip').click();
+  await p.locator('#savedPreviewDialog').waitFor({state:'visible'});
+  assert.equal(await p.locator('.saved-preview-day').count(),7);
+  assert.match(await p.locator('#savedPreviewBody').innerText(),/伏見稻荷大社/);
+  assert.match(await p.locator('#savedPreviewBody').innerText(),/NT\$ 500/);
+  if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-saved-preview-'+size.width+'.png'});
+  await p.locator('#resumeEditTrip').click();
+  assert.equal(await p.locator('#savedPreviewDialog').isVisible(),false);
+  assert.equal(await p.locator('#planner').isVisible(),true);
   if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-itinerary-'+size.width+'.png',fullPage:true});
   const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#download').click()]);
   const csv=await fs.readFile(await download.path(),'utf8');assert.match(csv,/伏見稻荷大社/);
