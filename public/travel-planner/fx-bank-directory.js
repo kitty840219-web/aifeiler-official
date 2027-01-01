@@ -4,12 +4,11 @@ const root=document.getElementById('fxBankDirectory');
 if(!root)return;
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 function link(label,url){const parsed=new URL(url);if(parsed.protocol!=='https:')throw Error('Invalid official link');const a=node('a',label+' ↗');a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a}
+window.fxDirectoryPromise=fetch(new URL('data/fx-bank-directory.json',document.baseURI),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Bank directory unavailable');return r.json()});
 async function render(){
  const msg=node('p','正在讀取官方銀行查詢名錄…','fx-dir-note');root.replaceChildren(msg);
  try {
-  const res=await fetch(new URL('data/fx-bank-directory.json',document.baseURI),{cache:'no-cache'});
-  if(!res.ok)throw Error('Bank directory unavailable');
-  const data=await res.json();if(data.version!==1||!Array.isArray(data.banks))throw Error('Invalid directory');
+  const data=await window.fxDirectoryPromise;if(data.version!==1||!Array.isArray(data.banks))throw Error('Invalid directory');
   const others=data.banks.filter(b=>b.mode==='link-only');
   const input=node('input');input.type='search';input.placeholder='搜尋銀行名稱或代碼';input.setAttribute('aria-label','搜尋銀行名稱或代碼');
   const count=node('p','','fx-dir-note');count.setAttribute('role','status');
