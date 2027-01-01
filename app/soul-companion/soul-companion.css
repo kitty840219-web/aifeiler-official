@@ -64,3 +64,8 @@ html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12p
 @media(min-width:701px){
  html[data-view-mode="mobile"] .soul-companion{padding-inline:20px}
 }
+/* Original quote module and tarot utility classes declare their own fonts.
+   Scope the approved genuine rounded typeface to every central text element,
+   including the original component modals; never touch shared website chrome. */
+.soul-companion :is(h1,h2,h3,h4,h5,p,button,label,legend,small,span,a,input,select,textarea,dt,dd,li,canvas){font-family:"Aifeiler Round",var(--font-noto-sans-tc),sans-serif!important}
+.soul-companion .soul-moon{font-family:serif!important}

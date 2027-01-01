@@ -26,6 +26,7 @@ const http=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://loc
    assert.equal(await p.locator('.soul-companion h1').first().textContent(),'心靈陪伴');
    assert.match(await p.locator('.soul-companion').evaluate(el=>getComputedStyle(el).fontFamily),/Aifeiler Round/);
    const q=p.locator('#panel-quote');await q.waitFor();
+   assert.match(await q.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily),/Aifeiler Round/);
    await q.getByRole('button',{name:'放大預覽',exact:true}).waitFor();
    await p.waitForFunction(()=>!document.querySelector('#panel-quote button[class*="zoomButton"]').disabled,{},{timeout:30000});
    assert.equal(await q.getByRole('button',{name:'我的收藏（1）'}).count(),1);
