@@ -47,8 +47,8 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         console.log('ARTICLE FEATURE WIDTH',engine,width,JSON.stringify(serviceHeading));
         await p.locator('[data-article-category="最新語錄"]').click();await p.locator('.editorial-row').first().waitFor();
         const fonts=await p.evaluate(()=>{const h=document.querySelector('.editorial-row .editorial-card-title'),body=document.querySelector('.editorial-card-excerpt'),date=document.querySelector('.editorial-card-meta'),cat=document.querySelector('.editorial-filters button'),read=document.querySelector('.editorial-row .editorial-read');return{heading:getComputedStyle(h).fontFamily,body:getComputedStyle(body).fontFamily,headingSize:parseFloat(getComputedStyle(h).fontSize),bodySize:parseFloat(getComputedStyle(body).fontSize),dateSize:parseFloat(getComputedStyle(date).fontSize),catSize:parseFloat(getComputedStyle(cat).fontSize),readSize:parseFloat(getComputedStyle(read).fontSize)}});
-        assert.match(story.h,/Noto Serif TC/);assert.match(story.b,/Noto Sans TC/);
-        assert.match(fonts.heading,/Noto Serif TC/);assert.match(fonts.body,/Noto Sans TC/);
+        assert.match(story.h,/^"Aifeiler Round"/);assert.match(story.b,/^"Aifeiler Round"/);
+        assert.match(fonts.heading,/^"Aifeiler Round"/);assert.match(fonts.body,/^"Aifeiler Round"/);
         assert.ok(fonts.headingSize>=18&&fonts.bodySize>=15&&fonts.dateSize>=13&&fonts.catSize>=14&&fonts.readSize>=14,JSON.stringify(fonts));
         const hero=p.locator('.editorial-feature img');await hero.evaluate(async x=>{await x.decode()});assert.equal(await hero.evaluate(x=>getComputedStyle(x).objectFit),'contain');
         await p.evaluate(()=>window.scrollTo(0,0));await p.evaluate(()=>document.fonts.ready);if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-light-'+width+'.png'});
@@ -56,7 +56,7 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         const original=records.find(a=>a.id==='quote-new-year-bloom-20261231');
         assert.deepEqual(await dialog.locator('.editorial-dialog-prose p').allTextContents(),Array.from(original.body));
         const details=await dialog.evaluate(d=>{const p=d.querySelector('.editorial-dialog-prose p'),h=d.querySelector('h2');return{font:getComputedStyle(p).fontFamily,heading:getComputedStyle(h).fontFamily,body:parseFloat(getComputedStyle(p).fontSize),line:parseFloat(getComputedStyle(p).lineHeight),pAlign:getComputedStyle(p).textAlign,hAlign:getComputedStyle(h).textAlign,detailWidth:d.clientWidth,scroll:d.scrollWidth}});
-        assert.match(details.font,/Noto Sans TC/);assert.match(details.heading,/Noto Serif TC/);assert.ok(details.body>=16&&details.line/details.body>=1.8&&details.pAlign==='center'&&details.hAlign==='center'&&details.scroll<=details.detailWidth+1,JSON.stringify(details));
+        assert.match(details.font,/^"Aifeiler Round"/);assert.match(details.heading,/^"Aifeiler Round"/);assert.ok(details.body>=16&&details.line/details.body>=1.8&&details.pAlign==='center'&&details.hAlign==='center'&&details.scroll<=details.detailWidth+1,JSON.stringify(details));
         const img=dialog.locator('.editorial-detail-image img').first();await img.evaluate(async x=>{x.loading='eager';await x.decode()});assert.equal(await img.evaluate(x=>getComputedStyle(x).objectFit),'contain');
         if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-detail-'+width+'.png'});await dialog.locator('.editorial-dialog-prose').scrollIntoViewIfNeeded();if(engine==='chromium')await p.screenshot({path:dest+'/article-editorial-prose-'+width+'.png'});
         await dialog.getByRole('button',{name:'分享文章'}).click();await p.waitForFunction(()=>window.__articleShare?.url?.includes('article=quote-new-year-bloom-20261231'));assert.equal((await p.evaluate(()=>window.__articleShare)).url,'https://www.aifeiler-design.com/works/?article=quote-new-year-bloom-20261231');

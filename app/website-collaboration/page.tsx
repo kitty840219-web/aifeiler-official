@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 
 const CASES = [
   {
+    slug: "meishulin",
     name: "美淑琳設計顧問有限公司",
+    previewTitle: "美淑琳設計顧問有限公司｜企業形象網站建置",
     category: "網站架設作品",
     description: "CTDC 臺灣｜設計、工程與專案管理的品牌網站，包含品牌關於頁、服務項目及案例分享。",
     image: "/images/website-collaboration/meishulin-home.webp",
@@ -150,17 +152,18 @@ export default function WebsiteCollaborationPage() {
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-paper/70">這裡收錄歷年為企業與公司設計的網站作品，依照公司的實際需求進行討論，規劃網站架構與功能，完成符合需求的網站。</p>
         </div>
         {CASES.map(item => (
-          <article data-enterprise-case key={item.url} className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
-            <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`查看${item.name}網站`}>
+          <PortfolioPreview key={item.url} slug={item.slug} title={item.previewTitle} category="歷年企業合作網站作品" url={item.url} caseStudy>
+          <article data-enterprise-case className="overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card">
+            <button type="button" data-portfolio-trigger className="block w-full" aria-label={`查看${item.name}作品介紹`}>
               <Image src={asset(item.image)} alt={item.imageAlt} width={1900} height={831} className="h-auto w-full object-contain" sizes="(max-width: 768px) 100vw, 720px" />
-            </a>
+            </button>
             <div className="px-5 py-6 text-center sm:px-8">
               <p className="text-xs font-semibold tracking-[0.2em] text-gold-light">{item.category}</p>
               <h2 className="mt-2 font-serif text-xl font-bold text-paper sm:text-2xl">{item.name}</h2>
               <p className="mt-3 text-sm leading-relaxed text-paper/75">{item.description}</p>
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">前往作品網站<span aria-hidden="true">↗</span></a>
+              <button type="button" data-portfolio-trigger aria-label={`開啟${item.name}作品介紹`} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟作品介紹<span aria-hidden="true">↗</span></button>
             </div>
-          </article>
+          </article></PortfolioPreview>
         ))}
       </section>
     </div>

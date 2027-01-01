@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import SoulCompanion from "./SoulCompanion";
 import { SITE } from "@/lib/data/site";
-import { asset } from "@/lib/basePath";
 import "./soul-companion.css";
 
 export const metadata: Metadata = {
@@ -11,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function SoulCompanionPage() {
-  return <><link rel="stylesheet" href={asset("/fonts/soul/rounded.css")} precedence="default" /><SoulCompanion /></>;
+  return <SoulCompanion />;
 }

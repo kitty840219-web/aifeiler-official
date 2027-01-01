@@ -1,0 +1,62 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {createServer}=require('node:http');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const root=path.resolve('out');
+const outDir=path.resolve('global-rounded-screens');
+const http=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');let f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+path.sep)&&f!==root)throw Error('invalid');if((await fs.stat(f)).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.otf':'font/otf','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f))}catch{res.statusCode=404;res.end('not found')}});
+const ROUTES=[
+ ['home','/'],
+ ['story','/story/'],
+ ['articles','/works/'],
+ ['maintenance','/works/?category=maintenance'],
+ ['catalog','/works/catalog/'],
+ ['catalog-detail','/works/catalog/custom-web-design/'],
+ ['portfolio','/website-collaboration/'],
+ ['contact','/contact/'],
+ ['soul','/soul-companion/'],
+ ['ask','/ask/'],
+ ['accounting','/accounting/'],
+ ['learn','/learn/spelling/'],
+];
+async function platforms(cdp,selector){
+ const {root}=await cdp.send('DOM.getDocument');
+ const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector});
+ if(!nodeId)return [];
+ const result=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+ return result.fonts.filter(x=>x.glyphCount>0);
+}
+(async()=>{
+ await fs.mkdir(outDir,{recursive:true});await new Promise(r=>http.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+http.address().port;
+ const browser=await chromium.launch({headless:true});
+ try{
+  let count=0;
+  for(const width of [320,390,430,1280])for(const theme of ['light','dark']){
+   const p=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
+   await p.addInitScript(({theme,width})=>{localStorage.setItem('aifeiler.theme',theme);sessionStorage.setItem('aifeiler-view-mode-v2',width>700?'desktop':'mobile');},{theme,width});
+   await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base||(/\.(?:mp3|wav|ogg|m4a|mp4|m4v|webm|aac)$/i).test(u.pathname)||r.request().resourceType()==='media')return r.abort();return r.continue()});
+   const cdp=await p.context().newCDPSession(p);await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+   for(const [name,route] of ROUTES){
+    await p.goto(base+route,{waitUntil:'domcontentloaded'});
+    await p.locator('body.site-shell').waitFor();await p.locator('main.site-content').waitFor();
+    if(name!=='home')await p.locator('.site-navbar-brand').waitFor();
+    if(name!=='catalog-detail')await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();
+    await p.evaluate(async()=>{const h=[...document.querySelectorAll("main.site-content h1, main.site-content h2")].find(el=>el.getBoundingClientRect().height>0&&/\p{Script=Han}/u.test(el.innerText));if(h)await document.fonts.load('700 24px "Aifeiler Round"',h.innerText);await document.fonts.ready;});
+    const info=await p.evaluate(()=>{const root=document.documentElement;const body=document.body;const r=el=>el?.getBoundingClientRect();const nav=document.querySelector('nav[aria-label="主要導覽"]');const social=document.querySelector('nav[aria-label="浮動快捷連結"]'); const main=document.querySelector('main.site-content');const headings=[...main.querySelectorAll('h1,h2')].filter(el=>r(el).height>0&&r(el).width>0&&/\p{Script=Han}/u.test(el.innerText));const heading=headings[0];if(heading)heading.setAttribute('data-font-qa-heading','true');const brand=document.querySelector('.site-navbar-brand > span:last-child > span:first-child');const labels=[...nav?.querySelectorAll('a')||[]].map(a=>{const label=a.lastElementChild;const bounds=r(a);const textRange=document.createRange();textRange.selectNodeContents(label);const text=r(label);const actual=textRange.getBoundingClientRect();return {label:label.textContent,linkWidth:bounds.width,actualWidth:actual.width,fit:actual.left>=bounds.left-1&&actual.right<=bounds.right+1,rounded:getComputedStyle(label).fontFamily.includes('Aifeiler Round')}});return {w:innerWidth,client:root.clientWidth,scroll:root.scrollWidth,body:body.scrollWidth,heading:heading?.innerText,headingFont:heading&&getComputedStyle(heading).fontFamily,brandFont:brand&&getComputedStyle(brand).fontFamily,nav:labels,social:social?{left:r(social).left,right:r(social).right}:null,main:{left:r(main).left,right:r(main).right}}});
+    assert.ok(info.scroll<=info.w+1,name+' '+width+' '+theme+' horizontal overflow');
+    assert.ok(info.main.left>=-1&&info.main.right<=info.w+1,name+' main bounds');
+    if(info.brandFont)assert.match(info.brandFont,/^"Aifeiler Round"/,name+' shared header font');
+    if(info.headingFont){assert.match(info.headingFont,/^"Aifeiler Round"/,name+' heading font');const fonts=await platforms(cdp,'[data-font-qa-heading="true"]');assert.ok(fonts.some(x=>/GenSenRounded/i.test(x.familyName+' '+x.postScriptName)),name+' actual heading platform not rounded: '+JSON.stringify(fonts));assert.ok(!fonts.some(x=>/Noto Serif|Songti/i.test(x.familyName+' '+x.postScriptName)),name+' unexpected serif glyphs')}
+    if(name!=='catalog-detail'||info.nav.length){assert.equal(info.nav.length,7,name+' seven-nav');assert.ok(info.nav.every(x=>x.rounded&&x.fit),name+' navigation label clipping: '+JSON.stringify(info.nav));}
+    if(info.social)assert.ok(info.social.left>=0&&info.social.right<=info.w+1,name+' right rail bounds');
+    if(width===390&&['story','articles','contact','portfolio','catalog','soul'].includes(name))await p.screenshot({path:path.join(outDir,name+'-'+width+'-'+theme+'.png')});
+    count++; console.log('ORDINARY ROUNDED',name,width,theme,'PASS');
+   }
+   await p.close();
+  }
+  console.log('ORDINARY ROUNDED total',count,'PASS');
+  // Standalone demo HTML is independent, not served inside the official font shell.
+  const p=await browser.newPage();await p.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());await p.goto(base+'/demo/web-design/architecture/',{waitUntil:'domcontentloaded'});assert.equal(await p.locator('body.site-shell').count(),0);await p.close();console.log('Independent demo font shell unchanged PASS');
+ }finally{await browser.close();http.close()}
+})().catch(e=>{console.error(e);process.exitCode=1;http.close()});

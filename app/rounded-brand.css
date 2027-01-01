@@ -1,0 +1,47 @@
+/*
+ * The owner's ordinary Aifeiler website now has one Chinese type family:
+ * the genuine GenSen Rounded TC (same licensed assets as Soul Companion).
+ * Scope to the official Next.js shell; independently branded static demos,
+ * game iframes, external readers/maps and media remain outside this stylesheet.
+ * Font metrics only: leave original weights, sizes, colors and layout rules.
+ */
+body.site-shell {
+  --aifeiler-brand-font: "Aifeiler Round", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-noto-sans-tc: var(--aifeiler-brand-font);
+  --font-noto-serif-tc: var(--aifeiler-brand-font);
+  font-family: var(--aifeiler-brand-font) !important;
+}
+/* A number of legacy editorial CSS modules hard-code Noto Serif or Songti
+   rather than inherit. Enforce the one family for central text and shared
+   navigation, including labels and modal text. Code/technical monospace and
+   symbolic decorative icons stay unchanged. */
+body.site-shell :is(main,header,footer,nav,section,article,aside,div,h1,h2,h3,h4,h5,h6,p,span,strong,b,em,i,small,a,button,label,legend,summary,figcaption,blockquote,li,ul,ol,dl,dt,dd,table,thead,tbody,tr,td,th,input,select,textarea,option,output,dialog,canvas):not(:where(pre,pre *,code,code *,kbd,kbd *,samp,samp *,svg,svg *,[data-font-independent],[data-font-independent] *,.soul-moon)) {
+  font-family: var(--aifeiler-brand-font) !important;
+}
+/* Long Chinese captions and words should never overflow merely because the
+   rounded family has slightly different advance widths. Keep defined line
+   breaks and don't apply this to intentionally animated marquee tracks. */
+body.site-shell :is(.site-navbar-brand,.site-bottom-nav a,.site-content .site-page-heading,.site-content .site-section-heading) {
+  min-width: 0;
+}
+body.site-shell .site-bottom-nav a > span:last-child {
+  white-space: nowrap;
+  max-width: 100%;
+}
+/* Cross-page phone audit: restore clearance only to readable/interactive
+   interiors where the genuine rounded glyphs widened. Paper edges, whole
+   frames and background blocks still extend beneath the translucent rail. */
+@media (max-width:767px) {
+  body.site-shell .article-editorial .editorial-feature :is(.editorial-card-title,.editorial-card-meta,.editorial-card-excerpt) {padding-inline-end:50px}
+  body.site-shell .article-editorial .editorial-feature .editorial-read {margin-inline-end:50px}
+  body.site-shell .article-editorial .editorial-row :is(.editorial-card-title,.editorial-card-meta,.editorial-card-excerpt) {padding-inline-end:52px}
+  body.site-shell .article-editorial .editorial-row .editorial-read {margin-inline-end:52px}
+  body.site-shell .editorial-maintenance-row {padding-inline-end:55px}
+  body.site-shell .editorial-maintenance-row > span {flex:1 1 130px;min-width:0}
+  body.site-shell .catalog-announcement {margin-inline:12px 68px}
+  body.site-shell main:has(#visitor-question) > section > p:not(:first-child) {padding-inline-end:50px}
+  body.site-shell main:has(#visitor-question) div:has(> [role="log"]) > :is([role="log"],form) {padding-inline-end:54px}
+  body.site-shell [data-accounting-view="home"] [class*="Accounting_askForm"] {margin-inline-end:42px}
+  body.site-shell [data-accounting-view="home"] [class*="Accounting_privacy"] {padding-inline-end:43px}
+  body.site-shell [data-accounting-view="home"] :is([class*="Accounting_prompts"],[class*="Accounting_categoryGrid"],[class*="Accounting_history"]) {padding-inline-end:46px}
+}

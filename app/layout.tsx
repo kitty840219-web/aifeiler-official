@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./fonts.css";
 import "./globals.css";
 import "./spacing.css";
+import "./rounded-brand.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
@@ -44,6 +45,7 @@ export default function RootLayout({
     <html
       lang="zh-Hant"
     >
+      <head><link rel="stylesheet" href={asset("/fonts/soul/rounded.css")} /></head>
       <body className="site-shell mx-auto flex min-h-screen w-full max-w-[430px] flex-col bg-night-dark font-sans text-paper shadow-[0_0_60px_rgba(0,0,0,0.4)] antialiased">
         <Script id="local-business-schema" type="application/ld+json" strategy="beforeInteractive">
           {JSON.stringify({
