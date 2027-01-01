@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError, URLError
 import json, sys, re, html, pathlib, math, time
+import travel_fx_extra as extra
 
 TAIPEI=ZoneInfo("Asia/Taipei")
 LAND="https://rate.landbank.com.tw/zh-TW/Foreign/"
@@ -109,7 +110,7 @@ def fetch(url):
         raw=f.read(2_000_001)
     if len(raw)>2_000_000:raise ValueError("oversized response")
     body=raw.decode("utf-8")
-    if "Challenge Validation" in body or "verify you are human" in body.lower():
+    if "Challenge Validation" in body or "verify you are human" in body.lower() or re.search(r"<title[^>]*>\s*(?:Block\.{0,3}|Access Denied)\s*</title>",body,re.I):
         raise ValueError("source verification challenge; no bypass")
     return body
 
@@ -130,15 +131,31 @@ def fetch_with_retry(url):
 def run(path,require_success=False):
     data=json.loads(path.read_text(encoding="utf-8"))
     if data.get("version")!=1: raise ValueError("unexpected stored snapshot")
-    providers={"land":(LAND,land_parse),"tbb":(TBB,tbb_parse)}
+    providers={"land":lambda: land_parse(fetch_with_retry(LAND)), "tbb":lambda: tbb_parse(fetch_with_retry(TBB)),
+        "hwa":lambda: extra.hwa_parse(fetch(extra.HWA)),
+        "entie":lambda: extra.entie_parse(fetch(extra.ENTIE)),
+        "feib":lambda: extra.feib_parse(fetch(extra.FEIB),fetch(extra.FEIB_CASH))}
+    # Data-only branch migration: append only missing newly verified seed banks.
+    # Do not overwrite fresher existing bank snapshots.
+    seed=pathlib.Path(__file__).resolve().parents[1]/"public/travel-planner/data/fx-rates.json"
+    if seed.exists():
+        seed_data=json.loads(seed.read_text(encoding="utf-8"))
+        present={b["id"] for b in data["banks"]}
+        data["banks"].extend(b for b in seed_data["banks"] if b["id"] in {"hwa","entie","feib"} and b["id"] not in present)
     successes=0
     for b in data["banks"]:
         if b["id"] not in providers:continue
-        url,parser=providers[b["id"]]
+        if b.get("blocked"):continue
         try:
-            quote,rates=parser(fetch_with_retry(url)); fetched=now()
+            result=providers[b["id"]](); fetched=now()
+            quote,rates=result[:2]
             if datetime.fromisoformat(quote)>datetime.fromisoformat(fetched):raise ValueError("future quote time")
             if datetime.fromisoformat(quote)<datetime.fromisoformat(b["quoteAt"]):raise ValueError("older quote than stored")
+            if len(result)>2:
+                times=result[2]
+                if any(datetime.fromisoformat(t)>datetime.fromisoformat(fetched) for t in times.values()):raise ValueError("future source time")
+                if any(k in b.get("sourceTimes",{}) and datetime.fromisoformat(t)<datetime.fromisoformat(b["sourceTimes"][k]) for k,t in times.items()):raise ValueError("older source time")
+                b["sourceTimes"]=times
             b.update(quoteAt=quote,retrievedAt=fetched,status="ok",rates=rates)
             b.pop("message",None)
             successes+=1
@@ -146,6 +163,8 @@ def run(path,require_success=False):
         except Exception as e:
             # Preserve last successful timestamp, quote time and numbers.
             b.update(status="failed",message="官方來源本次無法確認，保留最近成功資料。")
+            if b["id"] in {"hwa","entie","feib"} and ((isinstance(e,HTTPError) and e.code in (401,403,429)) or "verification challenge" in str(e)):
+                b.update(blocked=True,message="官方來源要求驗證或限制自動存取，已停止自動擷取，保留最後成功資料。")
             print(b["id"],"FAILED; kept last verified snapshot",type(e).__name__,str(e)[:140])
     data["checkedAt"]=now()
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
