@@ -252,4 +252,64 @@ for(const [i,badgeCase] of badgeCases.entries()){
  await p.goto(base+'/works/?article=quote-new-year-bloom-20261231',{waitUntil:'networkidle'});await dialog.waitFor();assert.equal(await badge.count(),0);await p.close();
  console.log('New year quote category, source links, original image, publication time and 24h expiry PASS');
 }
+
+/* Independent free-travel planner: mobile consistency, actual public schedule data, and editable itinerary. */
+{
+ const base='http://127.0.0.1:'+http.address().port;
+ const packed=JSON.parse(await fs.readFile(path.join(root,'travel-planner','data','schedule-tpe.json'),'utf8'));
+ const rows=JSON.parse(require('node:zlib').gunzipSync(Buffer.from(packed.data,'base64')).toString());
+ const route=rows.find(r=>r[2]==='TPE'&&r[3]==='KIX'&&r[8].includes('1'));
+ assert.ok(route,'TPE data has a valid Osaka record');
+ let sample=new Date(route[6]+'T12:00:00Z');while(sample.getUTCDay()!==1)sample.setUTCDate(sample.getUTCDate()+1);const sampleDate=sample.toISOString().slice(0,10);
+ assert.ok(sampleDate<=route[7],'sample date within schedule');
+ for(const size of [{width:320,height:780},{width:390,height:844},{width:1280,height:900}]){
+  const mobile=size.width<711;
+  const p=await b.newPage({viewport:size,deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce',acceptDownloads:true});
+  const failures=[];p.on('pageerror',e=>failures.push(e.message));
+  await p.clock.install({time:new Date(sampleDate+'T02:00:00Z')});
+  await p.goto(base+'/travel-planner/#home',{waitUntil:'networkidle'});
+  assert.equal(await p.locator('.campaign-card img').count(),4);
+  await p.locator('.campaign-card img').evaluateAll(async imgs=>Promise.all(imgs.map(im=>im.decode())));
+  for(const view of ['home','explore','lodging','planner','saved','flights']){
+   await p.goto(base+'/travel-planner/#'+view);await p.locator('#'+view).waitFor({state:'visible'});
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'planner '+view+' '+size.width+' overflow');
+  }
+  await p.goto(base+'/travel-planner/#explore');
+  await p.locator('#destSearch').fill('京都');
+  await p.locator('#destinationCards [data-plan="kyoto"]').click();
+  await p.locator('#suggestedTripDialog').waitFor({state:'visible'});
+  assert.equal(await p.locator('#suggestedTripBody .route-detail>div').count(),7);
+  await p.locator('#applySuggestedTrip').click();
+  await p.locator('#planner').waitFor({state:'visible'});
+  assert.equal(await p.locator('#dayNav button').count(),7);
+  const boxes=await p.locator('#dayNav button').evaluateAll(els=>els.map(x=>x.getBoundingClientRect().width));
+  assert.ok(Math.max(...boxes)-Math.min(...boxes)<2,'uniform day card widths');
+  await p.locator('#dayNav [data-day="1"]').click();
+  await p.locator('.timeline-card [data-edit]').first().click();
+  await p.locator('#editTitle').fill('伏見稻荷大社');
+  await p.locator('#editCost').fill('500');
+  await p.locator('#activityForm button[type=submit]').click();
+  assert.match(await p.locator('#budgetTotal').innerText(),/500/);
+  assert.match(await p.locator('#dayItems').innerText(),/伏見稻荷大社/);
+  if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-itinerary-'+size.width+'.png',fullPage:true});
+  const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#download').click()]);
+  const csv=await fs.readFile(await download.path(),'utf8');assert.match(csv,/伏見稻荷大社/);
+  await p.goto(base+'/travel-planner/#lodging');
+  await p.locator('#stayCustom').fill('清水寺');
+  await p.locator('#findStay').click();assert.match(await p.locator('#stayCards').innerText(),/祇園・東山/);
+  assert.match(await p.locator('#nearMap').getAttribute('href'),/google\.com\/maps\/search/);
+  if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-lodging-'+size.width+'.png',fullPage:true});
+  await p.locator('#stayCards [data-stay]').first().click();await p.locator('#planner').waitFor({state:'visible'});assert.match(await p.locator('#dayItems').innerText(),/住宿待確認/);
+  await p.goto(base+'/travel-planner/#flights');
+  await p.locator('#flightType').selectOption('單程');await p.locator('#flightDest').selectOption('KIX');await p.locator('#depart').fill(sampleDate);
+  await p.locator('#flightForm button[type=submit]').click();
+  await p.locator('#scheduleResults [data-booking]').first().waitFor();
+  await p.locator('#scheduleResults [data-booking]').first().click();await p.locator('#bookingDialog').waitFor({state:'visible'});
+  assert.match(await p.locator('#bookingLink').getAttribute('href'),/^https:\/\//);
+  await p.locator('#bookingDialog [data-close]').click();
+  if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-flights-'+size.width+'.png',fullPage:true});
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'schedule results overflow '+size.width);assert.deepEqual(failures,[]);
+  await p.close();console.log('Free-travel planner layout, editable route, CSV, lodging, flight details',size.width,'PASS');
+ }
+}
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});
