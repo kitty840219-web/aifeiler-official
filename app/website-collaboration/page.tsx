@@ -90,7 +90,7 @@ function DemoCard({ item }: { item: (typeof DEMO_SITES)[number] }) {
                 <h3 className="mt-2 font-serif text-xl font-bold text-paper">{item.name}</h3>
                 <p className="mt-1 text-xs font-semibold tracking-wider text-paper/70">{item.brand}</p>
                 <p className="mb-4 mt-3 text-sm leading-relaxed text-paper/75">{item.description}</p>
-                <button type="button" data-portfolio-trigger aria-label={`開啟${item.name}示範網站`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟示範網站<span aria-hidden="true">↗</span></button>
+                <button type="button" data-portfolio-trigger aria-label={`開啟${item.name}作品介紹`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-night-dark transition hover:bg-gold-light">開啟作品介紹<span aria-hidden="true">↗</span></button>
               </div>
             </article></PortfolioPreview>);
 }
