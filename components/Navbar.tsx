@@ -26,7 +26,8 @@ function NavbarInner() {
   useEffect(() => {
     if (open) window.dispatchEvent(new Event("aifeiler-analytics-preference-refresh"));
   }, [open]);
-  const path = pathname.replace(/\/$/, "") || "/";
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const exclusiveMusic = path === "/" || ["/forest-adventure", "/forest-game", "/new-year-2027"].some(base => path === base || path.startsWith(base + "/"));
   const isActive = (link: HeaderMenuLink) => {
     if (link.external || link.href.includes("#")) return false;
     if (link.href === "/works/catalog") return isCatalog;
@@ -107,7 +108,7 @@ function NavbarInner() {
             <span className="h-5 w-px bg-gold/20" aria-hidden />
             <ThemeToggle />
             <span className="h-5 w-px bg-gold/20" aria-hidden />
-            {path !== "/forest-adventure" && <BackgroundMusic />}
+            {!exclusiveMusic && <BackgroundMusic />}
           </div>
           <button
             aria-label={open ? "關閉選單" : "開啟選單"}
