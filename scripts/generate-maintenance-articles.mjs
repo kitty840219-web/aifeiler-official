@@ -12,7 +12,7 @@ const domains = [
   ['accounting', /(?:components|lib)\/accounting\/|app\/accounting\//, '會計小幫手', '/accounting/'],
   ['tarot', /(?:components|lib)\/tarot\/|app\/tarot\//, '塔羅占卜', '/tarot/'],
   ['horoscope', /(?:components|lib)\/horoscope\/|app\/horoscope\//, '星座運勢', '/horoscope/'],
-  ['pricing', /app\/pricing\/|components\/.*(?:Pricing|QuoteCalculator)/, '服務報價與試算', '/pricing/'],
+  ['pricing', /app\/pricing\/|components\/.*(?:Pricing|QuoteCalculator)/, '服務報價與試算', '/works/catalog/'],
   ['readers', /app\/(?:portfolio|videos)\/|components\/.*(?:Reader|Portfolio)/, '作品集與閱讀功能', '/portfolio/'],
   ['contact', /app\/(?:contact|line-guide)\/|components\/.*(?:Contact|LineGuide)/, '聯絡與 LINE 使用功能', '/contact/'],
   ['story', /app\/(?:story|about)\/|components\/(?:About|HomePageContent)/, '品牌故事與創作介紹', '/story/'],

@@ -1899,7 +1899,7 @@ export const ARTICLES: Article[] = [
       "最方便的是最上面那個「自動報價試算」——不用等我回覆，自己選需要的項目跟數量，就能馬上看到預估金額，喜歡的話可以直接透過 LINE 把試算結果送出來詢問，省掉來回對報價的時間。",
       "如果你也在想「這個服務大概多少錢」，歡迎直接進去點點看，有任何問題也可以直接跟我聊聊 💬",
     ],
-    link: { href: "/pricing", label: "查看服務報價 →" },
+    link: { href: "/works/catalog/", label: "查看商品服務方案 →" },
   },
   {
     id: "tarot-service-menu-launch",

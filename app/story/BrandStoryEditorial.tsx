@@ -278,7 +278,7 @@ export default function BrandStoryEditorial() {
  {reader==="shorts" && <>
 <ShortsCarousel videoIds={["iYy-q9ywHaA","h6KQl1rclN4","1hFpZvN0NT0","ONNtQSExMFo","X2LcFcb97O4"]}/>
 <p className="text-center mt-4">
-<a href="/videos/">更多影音創作</a>
+<a href="/works/?category=%E6%9C%80%E6%96%B0%E7%9F%AD%E7%89%87">更多影音創作</a>
 </p>
 </>}
  </div>}
