@@ -320,6 +320,12 @@ for(const [i,badgeCase] of badgeCases.entries()){
   await p.locator('#stayCustom').fill('清水寺');
   await p.locator('#findStay').click();assert.match(await p.locator('#stayCards').innerText(),/祇園・東山/);
   assert.match(await p.locator('#nearMap').getAttribute('href'),/google\.com\/maps\/search/);
+  await p.locator('#nearMap').click();
+  await p.locator('#stayMapDialog').waitFor({state:'visible'});
+  assert.match(await p.locator('#stayMapFrame').getAttribute('src'),/^https:\/\/www\.google\.com\/maps\/embed\?pb=/);
+  assert.match(await p.locator('#stayEmbeddedRegion').innerText(),/祇園/);
+  await p.locator('#stayMapDialog [data-close]').click();
+  assert.equal(await p.locator('#stayMapDialog').isVisible(),false);
   if(size.width===390||size.width===1280)await p.screenshot({path:dest+'/travel-planner-lodging-'+size.width+'.png',fullPage:true});
   await p.locator('#stayCards [data-stay]').first().click();await p.locator('#planner').waitFor({state:'visible'});assert.match(await p.locator('#dayItems').innerText(),/住宿待確認/);
   await p.goto(base+'/travel-planner/#flights');
