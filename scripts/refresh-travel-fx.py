@@ -149,9 +149,13 @@ def run(path,require_success=False):
         try:
             result=providers[b["id"]](); fetched=now()
             quote,rates=result[:2]
-            if len(result)>2:b["sourceTimes"]=result[2]
             if datetime.fromisoformat(quote)>datetime.fromisoformat(fetched):raise ValueError("future quote time")
             if datetime.fromisoformat(quote)<datetime.fromisoformat(b["quoteAt"]):raise ValueError("older quote than stored")
+            if len(result)>2:
+                times=result[2]
+                if any(datetime.fromisoformat(t)>datetime.fromisoformat(fetched) for t in times.values()):raise ValueError("future source time")
+                if any(k in b.get("sourceTimes",{}) and datetime.fromisoformat(t)<datetime.fromisoformat(b["sourceTimes"][k]) for k,t in times.items()):raise ValueError("older source time")
+                b["sourceTimes"]=times
             b.update(quoteAt=quote,retrievedAt=fetched,status="ok",rates=rates)
             b.pop("message",None)
             successes+=1
