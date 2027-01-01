@@ -5,7 +5,7 @@ import NewBadge, { pageTime } from "@/components/NewBadge";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { SITE } from "@/lib/data/site";
 import { HEADER_MENU, type HeaderMenuLink, type HeaderMenuGroup } from "@/lib/data/headerMenu";
 import { asset } from "@/lib/basePath";
@@ -23,6 +23,9 @@ function NavbarInner() {
   const [gameGroup, setGameGroup] = useState<string | null>(null);
   const isCatalog = pathname.startsWith("/works/catalog") || (pathname.startsWith("/works") && searchParams.get("category") === "catalog");
 
+  useEffect(() => {
+    if (open) window.dispatchEvent(new Event("aifeiler-analytics-preference-refresh"));
+  }, [open]);
   const path = pathname.replace(/\/$/, "") || "/";
   const isActive = (link: HeaderMenuLink) => {
     if (link.external || link.href.includes("#")) return false;
@@ -140,6 +143,11 @@ function NavbarInner() {
               </div>
             );
           })}
+          <details className="shrink-0 border-t border-paper/10 px-3 pt-2 text-xs text-paper/60">
+            <summary className="cursor-pointer py-2 hover:text-paper">隱私與統計設定</summary>
+            <p className="leading-relaxed">本站使用第一方匿名流量統計（頁面、點擊、來源、裝置與粗略地區，非身分識別）；不記錄姓名、輸入內容或完整網址。</p>
+            <button type="button" data-analytics-optout className="min-h-11 underline underline-offset-2">管理匿名統計</button>
+          </details>
         </nav>
       )}
     </header>
