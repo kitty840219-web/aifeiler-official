@@ -26,7 +26,7 @@ function show(sourceFallback=false){
  const bank=current.banks.find(b=>b.id===$('fxBank').value)||current.banks[0],from=$('fxFrom').value,to=$('fxTo').value,mode=$('fxMode').value;
  const raw=$('fxAmount').value, amount=raw===''?NaN:Number(raw), r=calculate(bank,from,to,mode,amount);
  const stale=Date.now()-new Date(current.checkedAt).getTime()>3*3600000;
- $('fxLastUpdate').textContent='最後檢查：'+stamp(current.checkedAt)+'（台灣時間）'+(sourceFallback?'｜站內備份':stale?'｜資料可能未及刷新':'');
+ const latest=current.banks.map(b=>b.retrievedAt).filter(x=>x&&Number.isFinite(+new Date(x))).sort((a,b)=>+new Date(b)-+new Date(a))[0];$('fxLastUpdate').textContent='最後成功更新：'+stamp(latest)+' ｜ 最後檢查：'+stamp(current.checkedAt)+'（台灣時間）'+(sourceFallback?'｜站內備份':stale?'｜資料可能未及刷新':'');
  $('fxBankLink').href=official[bank.id];
  $('fxResult').innerHTML='<span>預估可換得・'+esc(bank.name)+'</span><strong>'+(r?esc(money(r.n,to)):'—')+'</strong><small>'+esc(from===to?'請選擇不同幣別':!Number.isFinite(amount)?'請輸入有效金額':!r?'此銀行尚無所需匯率':bank.quoteKind+' · '+stamp(bank.quoteAt))+'</small>';
  $('fxFormula').textContent=from===to?'請選擇不同幣別。':!r?'相關牌告未提供或金額無效時，不推測匯率。':r.cross?'交叉試算：先依 '+from+' 銀行買入 '+rateFmt(r.buy)+' 換算台幣，再依 '+to+' 銀行賣出 '+rateFmt(r.sell)+' 換算；非銀行直接外幣交易價。':from==='TWD'?'台幣金額 ÷ 銀行'+(mode==='cash'?'現鈔':'即期')+'賣出 '+rateFmt(r.sell)+'；未含費用。':'外幣金額 × 銀行'+(mode==='cash'?'現鈔':'即期')+'買入 '+rateFmt(r.buy)+'；未含費用。';

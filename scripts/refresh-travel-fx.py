@@ -8,7 +8,8 @@ a verification challenge. Do not bypass or repeatedly request the blocked source
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.request import urlopen, Request
-import json, sys, re, html, pathlib, math
+from urllib.error import HTTPError, URLError
+import json, sys, re, html, pathlib, math, time
 
 TAIPEI=ZoneInfo("Asia/Taipei")
 LAND="https://rate.landbank.com.tw/zh-TW/Foreign/"
@@ -112,6 +113,20 @@ def fetch(url):
         raise ValueError("source verification challenge; no bypass")
     return body
 
+def fetch_with_retry(url):
+    # One controlled retry for ordinary transient transport errors only.
+    # Verification or access-denied responses are never retried or bypassed.
+    try:
+        return fetch(url)
+    except HTTPError as e:
+        if e.code not in (502,503,504): raise
+    except (ConnectionResetError, TimeoutError):
+        pass
+    except URLError as e:
+        if not isinstance(e.reason,(ConnectionResetError,TimeoutError)): raise
+    time.sleep(3)
+    return fetch(url)
+
 def run(path,require_success=False):
     data=json.loads(path.read_text(encoding="utf-8"))
     if data.get("version")!=1: raise ValueError("unexpected stored snapshot")
@@ -121,7 +136,7 @@ def run(path,require_success=False):
         if b["id"] not in providers:continue
         url,parser=providers[b["id"]]
         try:
-            quote,rates=parser(fetch(url)); fetched=now()
+            quote,rates=parser(fetch_with_retry(url)); fetched=now()
             if datetime.fromisoformat(quote)>datetime.fromisoformat(fetched):raise ValueError("future quote time")
             if datetime.fromisoformat(quote)<datetime.fromisoformat(b["quoteAt"]):raise ValueError("older quote than stored")
             b.update(quoteAt=quote,retrievedAt=fetched,status="ok",rates=rates)
