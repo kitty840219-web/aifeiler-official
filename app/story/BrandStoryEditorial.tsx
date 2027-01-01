@@ -78,7 +78,7 @@ export default function BrandStoryEditorial() {
 </article>
 <article className="story-chapter">
 <p className="story-chapter-name">01　第一章</p>
-<h3>讓溫柔，成為創作的起點。</h3>
+<h3>讓溫柔<br />成為創作的起點</h3>
 <div className="story-chapter-copy">
 <p>2022 年，艾飛樂正式成立。</p>
 <p>我希望透過插畫與文字，讓那些難以言喻的心情，能有一個<span className="accent accent-mauve">溫柔的出口</span>。</p>
