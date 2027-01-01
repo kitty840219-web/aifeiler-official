@@ -31,7 +31,7 @@ export default function ArticleList({ articles }: { articles: Article[] }) {
   const articleTags = Array.from(new Set(articles.map((article) => article.tag)));
   const categories = [
     "全部文章",
-    ...preferredCategories.filter((tag) => tag !== "系統維護" && (tag === "最新短片" || articleTags.includes(tag))),
+    ...preferredCategories.filter((tag) => tag === "最新短片" || articleTags.includes(tag)),
     ...articleTags.filter((tag) => tag !== "商品型錄" && !preferredCategories.includes(tag)),
   ];
   const routeCategory = searchParams.get("category");
