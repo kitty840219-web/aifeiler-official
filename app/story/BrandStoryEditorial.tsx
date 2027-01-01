@@ -67,7 +67,7 @@ export default function BrandStoryEditorial() {
 </div>
 <div className="story-editorial">
 <article className="story-chapter">
-<p className="story-chapter-name">01　前言</p>
+<p className="story-chapter-name">前言</p>
 <h3>從陌生城市開始</h3>
 <div className="story-chapter-copy">
 <p>考上中興大學後，我離開熟悉的家鄉，獨自來到臺中，開始一段新的生活。</p>
@@ -77,7 +77,7 @@ export default function BrandStoryEditorial() {
 </div>
 </article>
 <article className="story-chapter">
-<p className="story-chapter-name">02　第一章</p>
+<p className="story-chapter-name">01　第一章</p>
 <h3>讓溫柔，成為創作的起點。</h3>
 <div className="story-chapter-copy">
 <p>2022 年，艾飛樂正式成立。</p>
@@ -87,7 +87,7 @@ export default function BrandStoryEditorial() {
 </div>
 </article>
 <article className="story-chapter">
-<p className="story-chapter-name">03　第二章</p>
+<p className="story-chapter-name">02　第二章</p>
 <h3>讓一句話，成為一顆星。</h3>
 <div className="story-chapter-copy">
 <p>最初，創作只是我安放情緒的一種方式。</p>
@@ -97,7 +97,7 @@ export default function BrandStoryEditorial() {
 </div>
 </article>
 <article className="story-chapter">
-<p className="story-chapter-name">04　第三章</p>
+<p className="story-chapter-name">03　第三章</p>
 <h3>讓創作，走進日常</h3>
 <div className="story-chapter-copy">
 <p>2023 年，艾飛樂再次受邀接受 Podcast 專訪，也迎來更多品牌合作與創作的機會。</p>
@@ -108,7 +108,7 @@ export default function BrandStoryEditorial() {
 </div>
 </article>
 <article className="story-chapter">
-<p className="story-chapter-name">05　第四章</p>
+<p className="story-chapter-name">04　第四章</p>
 <h3>小艾誕生，陪伴有了形狀。</h3>
 <div className="story-chapter-copy">
 <p>2024 年，艾飛樂迎來第一個原創 IP 角色「小艾」。戴著草帽、綁著雙辮、帶著微笑的她，總有一隻藍鳥陪在身旁。她承載著艾飛樂的創作理念，也成為語錄作品中最熟悉的身影。</p>
@@ -118,7 +118,7 @@ export default function BrandStoryEditorial() {
 </div>
 </article>
 <article className="story-chapter">
-<p className="story-chapter-name">06　第五章</p>
+<p className="story-chapter-name">05　第五章</p>
 <h3>打造屬於艾飛樂的創作世界</h3>
 <div className="story-chapter-copy">
 <p>2026 年，艾飛樂迎來全新的真人風格 AI 原創角色「施晏妤 Abby」。我把工作、職涯與生活裡的故事改編成短劇與影像，讓真實的感受有了新的表達方式。</p>
@@ -130,7 +130,7 @@ export default function BrandStoryEditorial() {
 </div>
 </article>
 <article className="story-chapter">
-<p className="story-chapter-name">07　第六章</p>
+<p className="story-chapter-name">06　第六章</p>
 <h3>為自己，創造更多可能</h3>
 <div className="story-chapter-copy">
 <p>2027 年，艾飛樂迎來新的開始。從記錄生活與心情的插畫語錄，到逐漸發展成自己的斜槓品牌，如今我想讓艾飛樂成為自己最完整、最有代表性的作品集。</p>
