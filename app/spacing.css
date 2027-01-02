@@ -49,7 +49,7 @@ html[data-view-mode="mobile"] .site-content .article-case-title { font-size: 1.0
 .site-content .site-section :is(p,li) { line-height:var(--site-leading-body); }
 .site-content .site-section p.site-kicker { line-height:var(--site-leading-heading); }
 /* Keep the complete toolbar readable on narrow phones without horizontal squeezing. */
-@media (max-width:360px) {
+@media (max-width:460px) {
   .site-navbar-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--site-gap-title); }
   .site-navbar-brand { grid-column:1; grid-row:1; min-width:0; }
   .site-navbar-controls { display:contents; }
@@ -61,7 +61,7 @@ html[data-view-mode="mobile"] .site-content .article-case-title { font-size: 1.0
 .site-navbar-brand, .site-navbar-brand > span:last-child { min-width: 0; }
 .site-navbar-brand > span:last-child { overflow-wrap: anywhere; }
 .site-navbar-controls { flex-shrink: 0; }
-@media (max-width: 360px) {
+@media (max-width: 460px) {
   .site-music-playlist {
     left: 50%;
     right: auto;
@@ -69,6 +69,30 @@ html[data-view-mode="mobile"] .site-content .article-case-title { font-size: 1.0
     width: min(20rem, calc(100vw - 2rem));
   }
 }
-@media (min-width: 361px) and (max-width: 767px) {
+@media (min-width: 461px) and (max-width: 767px) {
   .site-music-playlist { width: min(20rem, calc(100vw - 4.75rem)); }
 }
+
+/* Owner-approved two-line shared brand lockup. Only this Header uses the new
+   transparent wordmark; the original circular character and other assets stay. */
+.site-navbar-brand-copy { display: flex; flex-direction: column; align-items: flex-start; flex: 0 1 auto; }
+.site-navbar-wordmark { display: flex; align-items: center; width: 140px; max-width: 100%; }
+.site-navbar-wordmark img { display: block; width: 100%; height: auto; object-fit: contain; }
+.site-navbar-wordmark .site-navbar-wordmark-day { display: none; }
+html[data-theme="light"] .site-navbar-wordmark .site-navbar-wordmark-day { display: block; }
+html[data-theme="light"] .site-navbar-wordmark .site-navbar-wordmark-night { display: none; }
+.site-navbar-brand-subtitle { display: block; color: #d8c39c; font-size: 12px; line-height: 18px; letter-spacing: 0.02em; white-space: nowrap; }
+html[data-theme="light"] .site-navbar-brand-subtitle { color: #70532b; }
+
+/* A manually selected phone view also keeps its existing 430px shell even
+   on wider windows; apply the compact arrangement to that view as well. */
+html[data-view-mode="mobile"] .site-navbar-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--site-gap-title); }
+html[data-view-mode="mobile"] .site-navbar-brand { grid-column:1; grid-row:1; min-width:0; }
+html[data-view-mode="mobile"] .site-navbar-controls { display:contents; }
+html[data-view-mode="mobile"] .site-navbar-tools { grid-column:1 / -1; grid-row:2; justify-self:center; }
+html[data-view-mode="mobile"] .site-navbar-menu { grid-column:2; grid-row:1; }
+html[data-view-mode="mobile"] .site-music-playlist { left:50%; right:auto; transform:translateX(-50%); width:min(20rem, calc(100vw - 2rem)); }
+
+/* Keep anchored controls below the taller two-row sticky header in compact view. */
+html[data-view-mode="mobile"]:has(.site-navbar-row) { scroll-padding-top: 146px; }
+@media(max-width:460px) { html:has(.site-navbar-row) { scroll-padding-top:146px; } }

@@ -574,3 +574,11 @@ html:not([data-theme="light"]) .story-ending-footer{background:#28243d}
 /* Owner permits paper/card edges beneath the unchanged fixed social shortcuts. */
 @container brand-story (max-width: 640px){.brand-story-v6 .editorial,.brand-story-v6 .manifesto,.brand-story-v6 .cta{padding-inline:16px}.brand-story-v6 .timeline article{padding-inline:14px 42px}}
 @container brand-story (max-width: 340px){.brand-story-v6 .editorial,.brand-story-v6 .manifesto,.brand-story-v6 .cta{padding-inline:14px}}
+
+/* Keep the user-selected story and creator reading areas continuous with the
+   surrounding navy star field. Their legacy decorative tinted rectangles
+   should not reintroduce a second dark background; daytime is untouched. */
+html:not([data-theme="light"]) .brand-story-v6 #story,
+html:not([data-theme="light"]) .brand-story-v6 #creator {
+  background: transparent;
+}

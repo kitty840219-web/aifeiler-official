@@ -32,7 +32,7 @@ async function platforms(cdp,selector){
  const browser=await chromium.launch({headless:true});
  try{
   let count=0;
-  for(const width of [320,390,430,1280,1440])for(const theme of ['light','dark']){
+  for(const width of [320,390,430,461,1280,1440])for(const theme of ['light','dark']){
    const p=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
    await p.addInitScript(({theme,width})=>{localStorage.setItem('aifeiler.theme.v2',theme);sessionStorage.setItem('aifeiler-view-mode-v2',width>700?'desktop':'mobile');},{theme,width});
    await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base||(/\.(?:mp3|wav|ogg|m4a|mp4|m4v|webm|aac)$/i).test(u.pathname)||r.request().resourceType()==='media')return r.abort();return r.continue()});
@@ -48,6 +48,15 @@ async function platforms(cdp,selector){
     assert.ok(info.scroll<=info.w+1,name+' '+width+' '+theme+' horizontal overflow');
     assert.ok(info.main.left>=-1&&info.main.right<=info.w+1,name+' main bounds');
     if(info.brandFont)assert.match(info.brandFont,/^"Aifeiler Round"/,name+' shared header font');
+    if(await p.locator('.site-navbar-brand').count()){
+      const brand=p.locator('.site-navbar-brand');const logo=brand.locator('.site-navbar-wordmark img:visible');assert.equal(await logo.count(),1,name+' only one theme wordmark visible');
+      await logo.evaluate(async img=>{await img.decode()});
+      const lockup=await brand.evaluate(el=>{const logo=el.querySelector('.site-navbar-wordmark img:not([style*="display: none"])');const visible=[...el.querySelectorAll('.site-navbar-wordmark img')].find(x=>getComputedStyle(x).display!=='none');const sub=el.querySelector('.site-navbar-brand-subtitle'),icon=el.querySelector(':scope > span:first-child'),tools=document.querySelector('.site-navbar-tools'),menu=document.querySelector('.site-navbar-menu');const rect=x=>{const r=x.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};const tr=document.createRange();tr.selectNodeContents(sub);const sr=tr.getBoundingClientRect();return {logo:rect(visible),src:visible.getAttribute('src'),natural:[visible.naturalWidth,visible.naturalHeight],avatar:rect(icon),avatarSrc:icon.querySelector('img').getAttribute('src'),subtitle:sub.textContent,subColor:getComputedStyle(sub).color,sub:rect(sub),subText:{left:sr.left,right:sr.right},tools:rect(tools),menu:rect(menu),brand:rect(el)}});
+      assert.match(lockup.src,theme==='dark'?/aifeiler-wordmark-night\.png$/:/aifeiler-wordmark-day\.png$/);assert.deepEqual(lockup.natural,[1200,266]);assert.ok(lockup.logo.width>=138&&lockup.logo.height>=30,name+' wordmark squashed '+JSON.stringify(lockup));assert.equal(lockup.subtitle,'艾飛樂數位文創工作室');assert.equal(lockup.subColor,theme==='dark'?'rgb(216, 195, 156)':'rgb(112, 83, 43)');assert.match(lockup.avatarSrc,/nav-about\.webp$/);assert.equal(lockup.avatar.width,40);assert.equal(lockup.avatar.height,40);
+      assert.ok(lockup.subText.left>=lockup.brand.left&&lockup.subText.right<=lockup.brand.right+1&&lockup.sub.height===18,name+' subtitle clipped '+JSON.stringify(lockup));assert.ok(lockup.logo.left>=lockup.avatar.right&&lockup.logo.bottom<=lockup.sub.top+1&&lockup.sub.left===lockup.logo.left,name+' two-row alignment');assert.ok(lockup.brand.right<=lockup.menu.left+1,name+' brand and menu overlap');
+      assert.ok(lockup.tools.top>=lockup.brand.bottom-1||lockup.tools.left>=lockup.brand.right-1,name+' brand toolbar overlaps '+JSON.stringify(lockup));assert.ok(lockup.tools.left>=0&&lockup.tools.right<=width+1&&lockup.menu.right<=width+1,name+' controls outside viewport');
+      if(name==='story'&&[320,390,1280].includes(width))await p.locator('body.site-shell > header').screenshot({path:path.join(outDir,'brand-wordmark-'+width+'-'+theme+'.png')});
+    }
     if(info.headingFont){assert.match(info.headingFont,/^"Aifeiler Round"/,name+' heading font');const fonts=await platforms(cdp,'[data-font-qa-heading="true"]');assert.ok(fonts.some(x=>/GenSenRounded/i.test(x.familyName+' '+x.postScriptName)),name+' actual heading platform not rounded: '+JSON.stringify(fonts));assert.ok(!fonts.some(x=>/Noto Serif|Songti/i.test(x.familyName+' '+x.postScriptName)),name+' unexpected serif glyphs')}
     if(width>=768)assert.equal(info.nav.length,0,name+' desktop dock not visible');else if(name!=='catalog-detail'||info.nav.length){assert.equal(info.nav.length,7,name+' seven-nav');assert.ok(info.nav.every(x=>x.rounded&&x.fit),name+' navigation label clipping: '+JSON.stringify(info.nav));}
     if(info.social)assert.ok(info.social.left>=0&&info.social.right<=info.w+1,name+' right rail bounds');

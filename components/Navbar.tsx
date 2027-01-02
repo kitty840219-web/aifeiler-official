@@ -96,9 +96,12 @@ function NavbarInner() {
               className="object-cover"
             />
           </span>
-          <span className="leading-tight">
-            <span className="block font-serif text-base font-bold text-paper">艾飛樂 {SITE.brandEn}</span>
-            <span className="block text-xs text-paper/60">數位文創工作室</span>
+          <span className="site-navbar-brand-copy leading-tight">
+            <span className="site-navbar-wordmark">
+              <Image src={asset("/images/nav/aifeiler-wordmark-night.png")} alt="AIFEILER" width={1200} height={266} className="site-navbar-wordmark-night" unoptimized />
+              <Image src={asset("/images/nav/aifeiler-wordmark-day.png")} alt="AIFEILER" width={1200} height={266} className="site-navbar-wordmark-day" unoptimized />
+            </span>
+            <span className="site-navbar-brand-subtitle">艾飛樂數位文創工作室</span>
           </span>
         </Link>
 
