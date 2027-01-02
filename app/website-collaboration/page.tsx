@@ -91,7 +91,7 @@ const DEMO_SITES = [
 ];
 
 function DemoCard({ item }: { item: (typeof DEMO_SITES)[number] }) {
-  return (<PortfolioPreview slug={item.slug} title={item.brand} category={item.name} url={asset(item.url)}><article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${["travel","freight","finance-hr"].includes(item.slug) ? "sm:col-span-2" : ""}`}>
+  return (<PortfolioPreview slug={item.slug} title={item.slug === "travel" ? `${item.brand} & 艾飛樂自由行旅遊規劃` : item.brand} category={item.name} url={asset(item.url)} related={item.slug === "travel" ? { slug: "travel-planner", title: "艾飛樂自由行旅遊規劃", url: asset("/travel-planner/") } : undefined}><article data-demo-card={item.slug} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-paper/15 bg-night shadow-card ${["travel","freight","finance-hr"].includes(item.slug) ? "sm:col-span-2" : ""}`}>
               <button type="button" data-portfolio-trigger aria-label={`查看${item.name}示範畫面`} className="block w-full">
                 <Image src={asset(item.image)} alt={item.slug === "travel" ? "艾飛樂旅行社精品旅行網站封面：極光、冰河湖與巴黎鐵塔" : item.slug === "finance-hr" ? "艾飛樂企業財會與人資管理系統原創作品橫幅" : `${item.brand} 實際網頁示範首頁`} width={960} height={item.slug === "travel" ? 640 : 540} className="h-auto w-full object-contain" sizes={["travel","freight","finance-hr"].includes(item.slug) ? "(max-width: 768px) 100vw, 720px" : "(max-width: 640px) 100vw, 360px"} />
               </button>
