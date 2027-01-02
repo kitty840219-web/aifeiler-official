@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T14:27:51+08:00",
+  "checkedAt": "2027-01-02T14:28:10+08:00",
   "banks": [
     {
       "id": "bot",
@@ -137,8 +137,8 @@
       "terms": "https://www.landbank.com.tw/Item/Detail/%E6%94%BF%E5%BA%9C%E7%B6%B2%E7%AB%99%E8%B3%87%E6%96%99%E9%96%8B%E6%94%BE%E5%AE%A3%E5%91%8A",
       "quoteKind": "官方牌告",
       "quoteAt": "2026-12-31T23:00:00+08:00",
-      "retrievedAt": "2027-01-02T09:54:06+08:00",
-      "status": "failed",
+      "retrievedAt": "2027-01-02T14:27:46+08:00",
+      "status": "ok",
       "rates": {
         "USD": {
           "spotBuy": 33.024,
@@ -224,8 +224,7 @@
           "cashBuy": 4.867,
           "cashSell": 5.032
         }
-      },
-      "message": "官方來源本次無法確認，保留最近成功資料。"
+      }
     },
     {
       "id": "tbb",
@@ -329,8 +328,8 @@
       "source": "https://www.hwataibank.com.tw/personal/rate01-01/",
       "terms": "https://www.hwataibank.com.tw/public/privacy-2/",
       "quoteKind": "官方資料讀取時間",
-      "quoteAt": "2027-01-02T14:27:00+08:00",
-      "retrievedAt": "2027-01-02T14:27:07+08:00",
+      "quoteAt": "2027-01-02T14:28:00+08:00",
+      "retrievedAt": "2027-01-02T14:28:10+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -407,8 +406,8 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T14:27:00+08:00",
-        "cash": "2027-01-02T14:27:00+08:00"
+        "spot": "2027-01-02T14:28:00+08:00",
+        "cash": "2027-01-02T14:28:00+08:00"
       }
     },
     {
@@ -572,7 +571,7 @@
         },
         "CAD": {
           "spotBuy": 22.84,
-          "spotSell": 23.0,
+          "spotSell": 23,
           "cashBuy": null,
           "cashSell": null
         },
