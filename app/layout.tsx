@@ -5,6 +5,7 @@ import "./globals.css";
 import "./spacing.css";
 import "./rounded-brand.css";
 import "./dark-contrast.css";
+import "./ordinary-night.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";

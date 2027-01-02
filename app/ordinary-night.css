@@ -1,0 +1,16 @@
+/* Ordinary official-site night background. Scope to the shared page
+   transition + normal header; embedded pages and independent games/demos do
+   not inherit the override. Keep the existing theme variables so buttons,
+   card backgrounds, navigation and other branded surfaces retain their colors. */
+html:not([data-theme="light"]):has(body.site-shell > header):has([data-ordinary-night-surface]),
+html:not([data-theme="light"]) body.site-shell:has(> header):has([data-ordinary-night-surface]),
+html:not([data-theme="light"]) body.site-shell:has(> header) .site-content:has(> [data-ordinary-night-surface]) {
+  background-color: #11172e;
+}
+
+/* Main full-page wrappers and full-width content sections, not nested cards.
+   Background images (including authored home art and stars) stay intact. */
+html:not([data-theme="light"]) body.site-shell:has(> header) [data-ordinary-night-surface] > :is(div,main,section).bg-night-dark,
+html:not([data-theme="light"]) body.site-shell:has(> header) [data-ordinary-night-surface] > div > section.bg-night-dark {
+  background-color: #11172e;
+}
