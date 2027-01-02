@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T14:28:10+08:00",
+  "checkedAt": "2027-01-02T16:54:13+08:00",
   "banks": [
     {
       "id": "bot",
@@ -137,7 +137,7 @@
       "terms": "https://www.landbank.com.tw/Item/Detail/%E6%94%BF%E5%BA%9C%E7%B6%B2%E7%AB%99%E8%B3%87%E6%96%99%E9%96%8B%E6%94%BE%E5%AE%A3%E5%91%8A",
       "quoteKind": "官方牌告",
       "quoteAt": "2026-12-31T23:00:00+08:00",
-      "retrievedAt": "2027-01-02T14:27:46+08:00",
+      "retrievedAt": "2027-01-02T16:53:50+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -233,7 +233,7 @@
       "terms": "https://www.tbb.com.tw/zh-tw/about/legal-disclaimers/statements/privacy-copyrights",
       "quoteKind": "官方收盤",
       "quoteAt": "2026-12-31T16:11:00+08:00",
-      "retrievedAt": "2027-01-02T14:27:03+08:00",
+      "retrievedAt": "2027-01-02T16:53:54+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -328,8 +328,8 @@
       "source": "https://www.hwataibank.com.tw/personal/rate01-01/",
       "terms": "https://www.hwataibank.com.tw/public/privacy-2/",
       "quoteKind": "官方資料讀取時間",
-      "quoteAt": "2027-01-02T14:28:00+08:00",
-      "retrievedAt": "2027-01-02T14:28:10+08:00",
+      "quoteAt": "2027-01-02T16:53:00+08:00",
+      "retrievedAt": "2027-01-02T16:54:00+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -406,8 +406,8 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T14:28:00+08:00",
-        "cash": "2027-01-02T14:28:00+08:00"
+        "spot": "2027-01-02T16:53:00+08:00",
+        "cash": "2027-01-02T16:53:00+08:00"
       }
     },
     {
@@ -416,9 +416,9 @@
       "source": "https://aebanking.entiebank.com.tw/AccessibleWebBank/exchangeRate",
       "terms": "https://aebanking.entiebank.com.tw/AccessibleWebBank/exchangeRate",
       "quoteKind": "官方更新日期時間",
-      "quoteAt": "2027-01-02T09:54:25+08:00",
-      "retrievedAt": "2027-01-02T09:54:26+08:00",
-      "status": "failed",
+      "quoteAt": "2027-01-02T16:54:05+08:00",
+      "retrievedAt": "2027-01-02T16:54:06+08:00",
+      "status": "ok",
       "rates": {
         "HKD": {
           "spotBuy": 4.191,
@@ -500,10 +500,9 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T09:54:25+08:00",
-        "cash": "2027-01-02T09:54:25+08:00"
-      },
-      "message": "官方來源本次無法確認，保留最近成功資料。"
+        "spot": "2027-01-02T16:54:05+08:00",
+        "cash": "2027-01-02T16:54:05+08:00"
+      }
     },
     {
       "id": "feib",
@@ -511,8 +510,8 @@
       "source": "https://ebank.feib.com.tw/APPMBK/FinancialInfo/exchangeRate",
       "terms": "https://www.feib.com.tw/detail?id=311",
       "quoteKind": "官方查詢時間（即期／現鈔分列）",
-      "quoteAt": "2027-01-02T14:27:49+08:00",
-      "retrievedAt": "2027-01-02T14:27:51+08:00",
+      "quoteAt": "2027-01-02T16:54:11+08:00",
+      "retrievedAt": "2027-01-02T16:54:13+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -595,8 +594,8 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T14:27:49+08:00",
-        "cash": "2027-01-02T14:27:50+08:00"
+        "spot": "2027-01-02T16:54:11+08:00",
+        "cash": "2027-01-02T16:54:12+08:00"
       }
     }
   ]
