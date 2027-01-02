@@ -100,8 +100,8 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
   const expected=slug==='new-year'?'/new-year-2027/':slug==='forest'?'https://www.aifeiler-design.com/forest-adventure/?game=1&share=2':'/demo/web-design/'+slug+'/';
   assert.equal(await link.getAttribute('href'),expected);
   if(slug==='travel'){
-    await dialog.getByRole('heading',{name:'AIFEILER TRAVEL｜艾飛樂旅行社 AND 艾飛樂自由行網站',exact:true}).waitFor();
-    const switcher=dialog.locator('[data-related-switch]');await switcher.waitFor();const agencyTab=switcher.getByRole('button',{name:'艾飛樂旅行社',exact:true}),plannerTab=switcher.getByRole('button',{name:'艾飛樂自由行網站',exact:true});
+    await dialog.getByRole('heading',{name:'AIFEILER TRAVEL｜艾飛樂旅行社 & 艾飛樂自由行旅遊規劃',exact:true}).waitFor();
+    const switcher=dialog.locator('[data-related-switch]');await switcher.waitFor();const agencyTab=switcher.getByRole('button',{name:'艾飛樂旅行社',exact:true}),plannerTab=switcher.getByRole('button',{name:'艾飛樂自由行旅遊規劃',exact:true});
     assert.equal(await agencyTab.getAttribute('aria-pressed'),'true');assert.equal(await plannerTab.getAttribute('aria-pressed'),'false');assert.equal(await dialog.locator('[data-related-portfolio-intro]').count(),0);assert.ok(await dialog.locator('[data-preview-screen]').count()>=3);
     const tabsOrder=await dialog.evaluate(d=>!!(d.querySelector('[data-related-switch]').compareDocumentPosition(d.querySelector('[data-preview-screen]'))&Node.DOCUMENT_POSITION_FOLLOWING));assert.equal(tabsOrder,true);
     await switcher.scrollIntoViewIfNeeded();await dialog.screenshot({path:dest+'/portfolio-travel-switch-'+size+'.png'});
@@ -138,7 +138,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
 }
 {const p=await safePage(b,{viewport:{width:320,height:568},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  await p.goto('http://127.0.0.1:'+http.address().port+'/website-collaboration/',{waitUntil:'networkidle'});
- await p.locator('[data-demo-card="travel"] [data-portfolio-trigger]').last().click();const d=p.locator('dialog[data-portfolio-preview="travel"]');await d.waitFor();await d.getByRole('heading',{name:'AIFEILER TRAVEL｜艾飛樂旅行社 AND 艾飛樂自由行網站',exact:true}).waitFor();
+ await p.locator('[data-demo-card="travel"] [data-portfolio-trigger]').last().click();const d=p.locator('dialog[data-portfolio-preview="travel"]');await d.waitFor();await d.getByRole('heading',{name:'AIFEILER TRAVEL｜艾飛樂旅行社 & 艾飛樂自由行旅遊規劃',exact:true}).waitFor();
  const close=d.getByRole('button',{name:'關閉作品介紹'});await close.waitFor();assert.ok(await close.evaluate(x=>{let b=x.getBoundingClientRect();return b.width>=40&&b.right<=innerWidth&&b.left>=0}));
  assert.ok(await d.evaluate(x=>x.scrollWidth<=x.clientWidth+1));await d.locator('[data-planner-tab]').click();await d.locator('[data-related-preview-screen]').first().waitFor();assert.ok(await d.evaluate(x=>x.scrollWidth<=x.clientWidth+1));await d.screenshot({path:dest+'/portfolio-travel-planner-320.png'});await close.click();await d.waitFor({state:'hidden'});await p.close();console.log('Travel work-intro 320px title, switch, and close PASS');}
 for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mobile:{width:390,height:844}})){
