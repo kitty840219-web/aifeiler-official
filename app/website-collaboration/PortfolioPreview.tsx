@@ -79,7 +79,7 @@ export default function PortfolioPreview({ slug, title, category, url, children,
       >
         <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#bd9c66]/30 bg-[#142339] px-5 py-4 sm:px-8">
           <div className="min-w-0"><p className="text-[10px] font-bold tracking-[0.2em] text-[#d6bd8e]">AIFEILER · DESIGN PORTFOLIO</p>
-          <h2 id={headingId} className="mt-1 font-serif text-lg font-bold leading-snug sm:text-2xl">{title}</h2></div>
+          <h2 id={headingId} className="mt-1 break-words font-serif text-lg font-bold leading-snug sm:text-2xl">{title}</h2></div>
           <button type="button" onClick={close} aria-label="關閉作品介紹" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#d6bd8e]/60 bg-[#1d314a] text-3xl leading-none text-[#f5eddb] hover:bg-[#354965] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e0c894]">×</button>
         </header>
         <div className="px-5 pb-8 pt-5 sm:px-8">
