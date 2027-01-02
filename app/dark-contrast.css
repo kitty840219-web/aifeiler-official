@@ -11,10 +11,10 @@ html:not([data-theme="light"]) body.site-shell [class*="FlipBookReader_reader"] 
 html:not([data-theme="light"]) body.site-shell [class*="FlipBookReader_expanded"] {color:#5b4567}
 html:not([data-theme="light"]) body.site-shell [class*="FlipBookReader_expanded"] [class*="FlipBookReader_hint"] {color:#6c5876}
 html:not([data-theme="light"]) body.site-shell [class*="ShortsCarousel_total"] {opacity:.85}
-/* The floating rail remains in its existing place with translucent shell;
-   only its small identifying text gets an opaque, contrasting background. */
+/* Keep the existing translucent rail, icon circles, positions, and click
+   targets. The identifying labels are plain cream text, without pills. */
 html:not([data-theme="light"]) body.site-shell nav[aria-label="浮動快捷連結"] {opacity:1}
-html:not([data-theme="light"]) body.site-shell nav[aria-label="浮動快捷連結"] a > span:last-child {color:#fff9ef;background:#29233e;border-radius:4px;padding:1px 3px}
+html:not([data-theme="light"]) body.site-shell nav[aria-label="浮動快捷連結"] a > span:last-child {color:#fff9ef;background:transparent;border-radius:0;padding:1px 3px}
 /* Embedded Daily Quote has a dark main surface but retains light stationery
    cards and local controls, so it needs both contrasting ink colors. */
 html:not([data-theme="light"]) body.site-shell .soul-quote [class*="DailyQuote_eyebrow"] {color:#e8c68a}

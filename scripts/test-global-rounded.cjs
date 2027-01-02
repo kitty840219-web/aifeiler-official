@@ -37,6 +37,7 @@ async function platforms(cdp,selector){
    await p.addInitScript(({theme,width})=>{localStorage.setItem('aifeiler.theme.v2',theme);sessionStorage.setItem('aifeiler-view-mode-v2',width>700?'desktop':'mobile');},{theme,width});
    await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base||(/\.(?:mp3|wav|ogg|m4a|mp4|m4v|webm|aac)$/i).test(u.pathname)||r.request().resourceType()==='media')return r.abort();return r.continue()});
    const cdp=await p.context().newCDPSession(p);await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+   let articleMasthead=null;
    for(const [name,route] of ROUTES){
     await p.goto(base+route,{waitUntil:'domcontentloaded'});
     await p.locator('body.site-shell').waitFor();await p.locator('main.site-content').waitFor();
@@ -50,6 +51,31 @@ async function platforms(cdp,selector){
     if(info.headingFont){assert.match(info.headingFont,/^"Aifeiler Round"/,name+' heading font');const fonts=await platforms(cdp,'[data-font-qa-heading="true"]');assert.ok(fonts.some(x=>/GenSenRounded/i.test(x.familyName+' '+x.postScriptName)),name+' actual heading platform not rounded: '+JSON.stringify(fonts));assert.ok(!fonts.some(x=>/Noto Serif|Songti/i.test(x.familyName+' '+x.postScriptName)),name+' unexpected serif glyphs')}
     if(name!=='catalog-detail'||info.nav.length){assert.equal(info.nav.length,7,name+' seven-nav');assert.ok(info.nav.every(x=>x.rounded&&x.fit),name+' navigation label clipping: '+JSON.stringify(info.nav));}
     if(info.social)assert.ok(info.social.left>=0&&info.social.right<=info.w+1,name+' right rail bounds');
+    if(info.social){
+     const rail=p.locator('nav[aria-label="浮動快捷連結"]');
+     const visual=await rail.evaluate(n=>({rail:getComputedStyle(n).backgroundColor,labels:[...n.querySelectorAll('a')].map(a=>{const l=a.lastElementChild,c=getComputedStyle(l),b=getComputedStyle(a),r=a.getBoundingClientRect();return{text:l.textContent,background:c.backgroundColor,backgroundImage:c.backgroundImage,border:c.borderTopWidth,shadow:c.boxShadow,color:c.color,href:a.getAttribute('href'),circle:b.borderRadius,buttonBackground:b.backgroundColor,w:r.width,h:r.height};})}));
+     assert.deepEqual(visual.labels.map(x=>x.text),['LINE','FB','IG','Dcard'],name+' original shortcut labels');
+     assert.ok(visual.labels.every(x=>x.background==='rgba(0, 0, 0, 0)'&&x.backgroundImage==='none'&&x.border==='0px'&&x.shadow==='none'),name+' text label still has a pill or border '+JSON.stringify(visual));
+     assert.ok(visual.labels.every(x=>x.href&&x.w>=44&&x.h>=44&&parseFloat(x.circle)>=20&&x.buttonBackground!=='rgba(0, 0, 0, 0)'),name+' shortcut circles or click target changed '+JSON.stringify(visual));
+     assert.notEqual(visual.rail,'rgba(0, 0, 0, 0)',name+' transparent rail shell must remain');
+     if(theme==='dark')assert.ok(visual.labels.every(x=>x.color==='rgb(255, 249, 239)'),name+' dark label cream ink');
+    }
+    if(name==='articles'){
+     articleMasthead=await p.locator('.editorial-masthead').evaluate(el=>{
+      const h=el.querySelector('h1'),k=el.querySelector('.editorial-kicker'),sub=el.querySelector('.editorial-subtitle'),bg=getComputedStyle(el.closest('.article-editorial'));
+      return {height:el.getBoundingClientRect().height,title:getComputedStyle(h).fontSize,kicker:getComputedStyle(k).fontSize,subtitle:getComputedStyle(sub).fontSize,titleColor:getComputedStyle(h).color,kickerColor:getComputedStyle(k).color,subtitleColor:getComputedStyle(sub).color,bg:bg.backgroundColor,stars:bg.backgroundImage};
+     });
+    }
+    if(name==='catalog'){
+     const hero=p.locator('[data-catalog-masthead]');await hero.waitFor();await hero.locator('[data-catalog-hero-art]').evaluate(im=>im.decode());
+     const v=await hero.evaluate(el=>{const h=el.querySelector('h1'),copy=el.querySelector('[data-catalog-hero-copy]'),k=el.querySelector('[data-catalog-kicker]'),sub=el.querySelector('[data-catalog-subtitle]'),im=el.querySelector('[data-catalog-hero-art]'),bg=getComputedStyle(el.parentElement),style=getComputedStyle(el),r=el.getBoundingClientRect(),c=copy.getBoundingClientRect(),i=im.getBoundingClientRect(),ticker=document.querySelector('.catalog-announcement'),dm=document.querySelector('img[alt="艾飛樂限時限定預購新品"]');return {height:r.height,title:getComputedStyle(h).fontSize,kicker:getComputedStyle(k).fontSize,subtitle:getComputedStyle(sub).fontSize,titleColor:getComputedStyle(h).color,kickerColor:getComputedStyle(k).color,subtitleColor:getComputedStyle(sub).color,bg:bg.backgroundColor,stars:bg.backgroundImage,align:getComputedStyle(copy).textAlign,titleText:h.textContent,subtitleText:sub.textContent,artNatural:[im.naturalWidth,im.naturalHeight],artFit:getComputedStyle(im).objectFit,artContained:i.top>=r.top-1&&i.bottom<=r.bottom+1&&i.left>=r.left-1&&i.right<=r.right+1,sideBySide:c.right<=i.left+1&&c.left>=r.left-1&&c.top>=r.top-1&&c.bottom<=r.bottom+1,frame:style.borderTopWidth,shadow:style.boxShadow,order:Boolean(ticker&&dm&&(el.compareDocumentPosition(ticker)&Node.DOCUMENT_POSITION_FOLLOWING)&&(ticker.compareDocumentPosition(dm)&Node.DOCUMENT_POSITION_FOLLOWING)),ticker:[...ticker.querySelector('.catalog-announcement-copy').querySelectorAll('span')].map(s=>s.textContent),dmSrc:dm?.getAttribute('src')}});
+     assert.ok(articleMasthead,name+' matching article masthead required');
+     for(const key of ['height','title','kicker','subtitle','titleColor','kickerColor','subtitleColor','bg','stars'])assert.equal(v[key],articleMasthead[key],name+' masthead mismatch '+key+' at '+width+' '+theme);
+     assert.equal(v.titleText,'商品型錄');assert.equal(v.subtitleText,'艾飛樂原創插畫周邊商品型錄。');assert.equal(v.align,'left');assert.deepEqual(v.artNatural,[929,1000]);assert.equal(v.artFit,'contain');assert.ok(v.artContained&&v.sideBySide,name+' complete character and copy must fit horizontally '+JSON.stringify(v));assert.equal(v.frame,'0px');assert.equal(v.shadow,'none');
+     assert.ok(v.order,name+' hero/ticker/DM order');assert.deepEqual(v.ticker,['2026/12/31–2027/2/28｜期間限定主題商品陸續上架中，歡迎選購。','也提供客製化印刷服務。','更多商品及客製資訊，歡迎洽詢官方 LINE：@153yhemn。']);assert.match(v.dmSrc,/\/images\/catalog\/banner\.webp$/);
+     if(width===390||width===1280){await p.screenshot({path:path.join(outDir,'catalog-masthead-'+width+'-'+theme+'.png')});await p.locator('nav[aria-label="浮動快捷連結"]').screenshot({path:path.join(outDir,'social-labels-'+width+'-'+theme+'.png')});}
+     console.log('CATALOG MATCH ARTICLE MASTHEAD / UNFRAMED SOCIAL LABELS',width,theme,'PASS');
+    }
     // Footer is shared by ordinary official pages, but the purple story close is independent.
     if(name==='story'){
      const storyFooter=p.locator('footer.story-ending-footer');await storyFooter.waitFor();assert.equal(await storyFooter.getByText('重新觀看開場畫面',{exact:true}).count(),0);

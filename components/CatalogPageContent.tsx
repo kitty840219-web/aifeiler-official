@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Star from "@/components/Star";
 import ProductCatalog from "@/components/ProductCatalog";
 import { asset } from "@/lib/basePath";
+import styles from "./CatalogPageContent.module.css";
 
 const catalogAnnouncement = [
   "2026/12/31–2027/2/28｜期間限定主題商品陸續上架中，歡迎選購。",
@@ -11,13 +11,15 @@ const catalogAnnouncement = [
 
 export default function CatalogPageContent() {
   return <div className="min-h-screen bg-night-dark">
-    <section className="site-page-heading relative overflow-hidden bg-night-dark pb-6 pt-8 text-center">
-      <div className="bg-stars pointer-events-none absolute inset-0 opacity-30" />
-      <div className="relative mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="mb-3 flex items-center justify-center gap-2"><Star className="h-3 w-3 text-gold-light" /><p className="text-xs font-semibold tracking-[0.35em] text-gold-light sm:text-sm">CATALOG</p><Star className="h-3 w-3 text-gold-light" delay="1s" /></div>
-        <h1 className="font-serif text-3xl font-bold text-paper sm:text-4xl">商品型錄</h1>
+    <section className={styles.top} aria-labelledby="catalog-hero-title">
+      <div data-catalog-masthead className={styles.masthead}>
+        <div data-catalog-hero-copy className={styles.copy}>
+          <p data-catalog-kicker className={styles.kicker}>CATALOG</p>
+          <h1 id="catalog-hero-title">商品型錄</h1>
+          <p data-catalog-subtitle className={styles.subtitle}>艾飛樂原創插畫周邊商品型錄。</p>
+        </div>
+        <Image src={asset("/images/home/home-shop.webp")} alt="小艾與艾飛樂周邊商品" width={929} height={1000} data-catalog-hero-art className={styles.art} sizes="(max-width: 767px) 41vw, 180px" priority />
       </div>
-      <div className="animate-glow-pulse relative mx-auto mt-4 h-40 w-40"><Image src={asset("/images/home/home-shop.webp")} alt="小艾與艾飛樂周邊商品" fill className="object-contain" sizes="160px" /></div>
       <div className="catalog-announcement relative mt-4 overflow-hidden">
         <div className="catalog-announcement-track animate-marquee flex w-max whitespace-nowrap">
           {[0, 1].map(copy => (
