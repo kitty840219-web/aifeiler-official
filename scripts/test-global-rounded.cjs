@@ -32,7 +32,7 @@ async function platforms(cdp,selector){
  const browser=await chromium.launch({headless:true});
  try{
   let count=0;
-  for(const width of [320,390,430,1280,1440])for(const theme of ['light','dark']){
+  for(const width of [320,390,430,461,1280,1440])for(const theme of ['light','dark']){
    const p=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
    await p.addInitScript(({theme,width})=>{localStorage.setItem('aifeiler.theme.v2',theme);sessionStorage.setItem('aifeiler-view-mode-v2',width>700?'desktop':'mobile');},{theme,width});
    await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base||(/\.(?:mp3|wav|ogg|m4a|mp4|m4v|webm|aac)$/i).test(u.pathname)||r.request().resourceType()==='media')return r.abort();return r.continue()});
