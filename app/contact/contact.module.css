@@ -182,3 +182,28 @@
  .hero .art,:global(html[data-view-mode="mobile"]) .hero .art{height:122px;max-width:106px;margin-right:4px}
  .hero .lead,:global(html[data-view-mode="mobile"]) .hero .lead{font-size:14px}
 }
+
+/* Owner correction: centered mascot first, unchanged introduction second,
+   contact heading directly above the official LINE panel. */
+.page .hero,:global(html[data-view-mode]) .page .hero {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto;
+  justify-items:center;
+  gap:10px;
+  padding:12px 0 0;
+  margin-bottom:20px;
+}
+.page .hero .art,:global(html[data-view-mode]) .page .hero .art {
+  grid-row:1;grid-column:1;justify-self:center;
+  margin:0 auto;
+}
+.page .hero .intro {grid-row:2;grid-column:1;margin:0 auto;}
+.page .hero .titleBlock,:global(html[data-view-mode]) .page .hero .titleBlock {
+  grid-row:3;grid-column:1;justify-self:center;
+  padding:4px 0 0;margin:0 auto;text-align:center;
+}
+.page .hero :is(.headingEyebrow,h1,.lead) {text-align:center;}
+@media(max-width:800px){
+  .page .hero,:global(html[data-view-mode]) .page .hero {gap:8px;padding-top:12px;}
+  .page .hero .titleBlock,:global(html[data-view-mode]) .page .hero .titleBlock {max-width:calc(100% - 80px);}
+}
