@@ -140,7 +140,7 @@ async function measureEntry(b,base,saveData,index){
   assert.equal(await p.evaluate(()=>window.__musicTest.events.find(e=>e.name==='yt-create').playlist),null,'single video, no advancing playlist');
   await p.evaluate(()=>{window.__musicTest.seconds=27.5});
   const playCount=await p.evaluate(()=>window.__musicTest.events.filter(e=>e.name==='yt-play').length);
-  await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/最新文章/}).click();await p.waitForURL(/\/works\/?$/);
+  if(width>=768){await p.getByRole('button',{name:'開啟選單'}).click();const menu=p.getByRole('navigation',{name:'主要選單'});await menu.getByRole('link',{name:/最新文章/}).click();}else await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/最新文章/}).click();await p.waitForURL(/\/works\/?$/);
   await p.getByRole('heading',{name:'最新文章',exact:true}).waitFor();
   assert.deepEqual(await p.evaluate(()=>[window.__musicTest.players,window.__musicTest.videoId,window.__musicTest.seconds,window.__musicTest.events.filter(e=>e.name==='yt-play').length]),[1,selectedVideo,27.5,playCount]);
   // Natural completion must loop the same selected song, with no next track.
@@ -167,7 +167,7 @@ async function measureEntry(b,base,saveData,index){
   if(width===390)await p.screenshot({path:'webdesign-demo-screens/music-inner-mobile.png'});
   await p.getByRole('button',{name:'關閉背景音樂',exact:true}).click();
   await p.getByRole('button',{name:'播放背景音樂',exact:true}).waitFor();
-  await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/心靈陪伴/}).click();await p.waitForURL(/\/soul-companion\/?$/);
+  if(width>=768){await p.getByRole('button',{name:'開啟選單'}).click();const menu=p.getByRole('navigation',{name:'主要選單'});await menu.getByRole('button',{name:/心靈探索館/}).click();await menu.getByRole('link',{name:/心靈陪伴/}).click();}else await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/心靈陪伴/}).click();await p.waitForURL(/\/soul-companion\/?$/);
   assert.equal(await p.evaluate(()=>window.__musicTest.activeYT),false);
   await p.reload({waitUntil:'domcontentloaded'});await p.getByRole('button',{name:'播放背景音樂',exact:true}).waitFor();
   assert.equal(await p.evaluate(()=>window.__musicTest.players),0);
@@ -175,7 +175,7 @@ async function measureEntry(b,base,saveData,index){
   await p.getByRole('button',{name:'播放背景音樂',exact:true}).click();await p.getByRole('button',{name:'關閉背景音樂',exact:true}).waitFor();
   assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,42.25]);
   await p.evaluate(()=>{window.__musicTest.seconds=15.75});
-  await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/森林冒險/}).click();await p.waitForURL(/\/forest-adventure\/?$/);
+  if(width>=768){await p.getByRole('button',{name:'開啟選單'}).click();const menu=p.getByRole('navigation',{name:'主要選單'});await menu.getByRole('button',{name:/心靈探索館/}).click();await menu.getByRole('link',{name:/森林探索冒險/}).click();}else await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/森林冒險/}).click();await p.waitForURL(/\/forest-adventure\/?$/);
   await p.locator('#forest-adventure-music').waitFor({state:'attached'});
   assert.equal(await p.locator('[data-background-music]').count(),0);
   await p.waitForFunction(()=>window.__musicTest.events.some(e=>e.name==='yt-destroy')&&!window.__musicTest.activeYT);

@@ -42,7 +42,7 @@ const active=(id='verified-window')=>({schemaVersion:1,active:true,windowId:id,s
    await o.page.screenshot({path:path.join(outDir,'maintenance-notice-'+width+'-'+theme+'.png')});
    if(theme==='light')await o.page.keyboard.press('Escape');else await o.page.getByRole('button',{name:'我知道了'}).click();
    await modal.waitFor({state:'hidden'});
-   assert.ok(await o.page.locator('nav[aria-label="主要導覽"]').isVisible());
+   assert.equal(await o.page.locator('.site-bottom-nav').isVisible(),width<768);assert.ok(await o.page.getByRole('button',{name:'開啟選單'}).isVisible());
    await visit(o,'/contact/');await o.page.waitForTimeout(200);assert.equal(await modal.count(),0,'same window must not open again');
    o.set(active('second-window-'+width+'-'+theme));await visit(o,'/story/');await modal.waitFor({state:'visible'});
    await o.ctx.close();console.log('MAINTENANCE MODAL active '+width+' '+theme+' visibility, focus, close, one per session window, next window PASS');
