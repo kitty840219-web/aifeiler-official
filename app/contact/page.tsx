@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Star from "@/components/Star";
 import ContactInquiryForm from "@/components/ContactInquiryForm";
 import GoogleReviews from "@/components/GoogleReviews";
 import { LINKS, SITE } from "@/lib/data/site";
@@ -15,19 +14,16 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className={styles.page} data-contact-editorial>
-      <header className={styles.hero} aria-labelledby="contact-title" data-contact-portfolio-header>
-        <div className={`${styles.heroStars} bg-stars pointer-events-none absolute inset-0 opacity-30`} aria-hidden="true" />
+      <header className={styles.hero} aria-labelledby="contact-title" data-contact-journal-header>
         <div className={styles.titleBlock}>
           <div className={styles.headingEyebrow} data-contact-eyebrow>
-            <Star className="h-3 w-3 text-gold-light" />
             <p>A NOTE TO AIFEILER</p>
-            <Star className="h-3 w-3 text-gold-light" delay="1s" />
           </div>
           <h1 id="contact-title">聯絡我們</h1>
           <p className={styles.lead}>讓你的想法，慢慢成形。</p>
         </div>
         <div className={styles.art}>
-          <Image src={asset("/images/contact/contact-collaboration-cutout.webp")} alt="小艾帶著筆記本，聆聽你的想法" fill priority sizes="(min-width: 801px) 180px, 118px" className="object-contain" />
+          <Image src={asset("/images/contact/contact-collaboration-cutout.webp")} alt="小艾帶著筆記本，聆聽你的想法" fill priority sizes="(min-width: 801px) 200px, 122px" className="object-contain" />
         </div>
         <div className={styles.intro} data-contact-intro>
           <p>每一份創作，<br />都從一次對話開始。</p>

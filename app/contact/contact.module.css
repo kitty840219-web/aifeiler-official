@@ -130,19 +130,55 @@
  :global(html[data-view-mode="mobile"]) .page :is(.lineCard,.letter,.details){padding-inline:54px}
 }
 
-/* Use the official portfolio's starry heading language. The contact card
-   surfaces, original artwork, text and form safe insets remain unchanged. */
-:global(html:not([data-theme="light"])) .page{background:rgb(var(--color-night-dark))}
-.page .hero{position:relative;isolation:isolate;text-align:center;border:0;outline:0;box-shadow:none}
-.heroStars{z-index:-1}
-.hero .headingEyebrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;color:rgb(var(--color-gold-light))}
-.hero .headingEyebrow p{font-size:12px;font-weight:600;letter-spacing:.3em;color:inherit;line-height:1.5;margin:0}
-.page .hero h1{font-size:30px;line-height:1.2;letter-spacing:0;font-weight:700;margin:0 0 12px;color:rgb(var(--color-paper))}
-.hero .lead{color:rgb(var(--color-paper))}
-.hero .intro{color:rgb(var(--color-paper) / .88)}
-@media(min-width:640px){
- .hero .headingEyebrow p{font-size:14px}
- .page .hero h1{font-size:36px}
+
+/* Contact journal opening: the same localized visual language as the
+   approved /works masthead, with the original contact illustration and
+   six-line introduction. Form/card colors and control insets stay intact. */
+.page{
+ --journal-paper:#f8efe1;--journal-ink:#4e2d42;--journal-muted:#796966;--journal-sage:#6d7453;
+ padding-top:0;
 }
-:global(html[data-view-mode="mobile"]) .page .hero h1{font-size:30px}
-:global(html[data-view-mode="mobile"]) .hero .headingEyebrow p{font-size:12px}
+:global(html[data-theme="light"]) .page{
+ background-color:var(--journal-paper);
+ background-image:radial-gradient(ellipse at 12% 25%,#b7996c0b,transparent 55%),repeating-linear-gradient(104deg,#99765507 0px,#99765507 1px,transparent 1px,transparent 5px);
+}
+:global(html:not([data-theme="light"])) .page{
+ --journal-paper:#11172e;--journal-ink:#f5dfb4;--journal-muted:#c9c1d0;--journal-sage:#c1c9a4;
+ background-color:var(--journal-paper);
+ background-image:radial-gradient(circle at 15% 10%,#e6d0a580 0 1px,transparent 1.5px),radial-gradient(circle at 76% 36%,#e6d0a580 0 1px,transparent 1.5px);
+ background-size:140px 190px,173px 213px;
+}
+:global(html[data-view-mode]) .page{padding-top:0}
+.page .hero{
+ display:grid;grid-template-columns:minmax(0,420px) minmax(120px,220px);grid-template-rows:minmax(200px,auto) auto;
+ justify-content:center;align-items:center;gap:0 36px;max-width:1056px;margin:0 auto 26px;padding:0;
+ border:0;outline:0;box-shadow:none
+}
+.hero .titleBlock{grid-row:1;grid-column:1;justify-self:stretch;text-align:left;padding:0 0 0 20px}
+.hero .headingEyebrow{display:block;margin:0;color:var(--journal-sage);text-align:left}
+.hero .headingEyebrow p{color:inherit;font-size:12px;font-weight:700;letter-spacing:.13em;line-height:1.5;margin:0;white-space:nowrap}
+.page .hero h1{font-size:clamp(38px,5vw,58px);font-weight:750;line-height:1.22;letter-spacing:.05em;color:var(--journal-ink);text-align:left;margin:7px 0 9px}
+.hero .lead{font-size:15px;font-weight:400;line-height:1.55;color:var(--journal-muted);margin:0;text-align:left}
+.hero .art{grid-row:1;grid-column:2;justify-self:center;align-self:center;width:100%;height:176px;max-width:200px;margin:0}
+.hero .art::before{display:none}
+.hero .art img{filter:drop-shadow(0 4px 3px #80542a18)}
+.hero .intro{grid-row:2;grid-column:1/-1;justify-self:center;width:100%;max-width:680px;text-align:center;margin:0 auto 4px;padding:0 4px;color:var(--journal-muted)}
+@media(max-width:800px){
+ .page .hero{grid-template-columns:minmax(0,1fr) minmax(92px,36%);grid-template-rows:minmax(148px,auto) auto;gap:0 12px;margin-bottom:24px}
+ .hero .titleBlock{padding:0 0 0 14px}
+ .hero .art{height:132px;max-width:122px;margin-right:8px}
+ .hero .headingEyebrow p{font-size:10px}
+ .page .hero h1{font-size:34px}
+ .hero .lead{font-size:15px;line-height:1.6}
+}
+:global(html[data-view-mode="mobile"]) .page .hero{grid-template-columns:minmax(0,1fr) minmax(92px,36%);grid-template-rows:minmax(148px,auto) auto;gap:0 12px;margin-bottom:24px}
+:global(html[data-view-mode="mobile"]) .hero .titleBlock{padding:0 0 0 14px}
+:global(html[data-view-mode="mobile"]) .hero .art{height:132px;max-width:122px;margin-right:8px}
+:global(html[data-view-mode="mobile"]) .hero .headingEyebrow p{font-size:10px}
+:global(html[data-view-mode="mobile"]) .page .hero h1{font-size:34px}
+:global(html[data-view-mode="mobile"]) .hero .lead{font-size:15px;line-height:1.6}
+@media(max-width:359px){
+ .page .hero h1,:global(html[data-view-mode="mobile"]) .page .hero h1{font-size:30px}
+ .hero .art,:global(html[data-view-mode="mobile"]) .hero .art{height:122px;max-width:106px;margin-right:4px}
+ .hero .lead,:global(html[data-view-mode="mobile"]) .hero .lead{font-size:14px}
+}
