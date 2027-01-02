@@ -99,6 +99,24 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
   const link=dialog.getByRole('link',{name:/前往作品網站/});
   const expected=slug==='new-year'?'/new-year-2027/':slug==='forest'?'https://www.aifeiler-design.com/forest-adventure/?game=1&share=2':'/demo/web-design/'+slug+'/';
   assert.equal(await link.getAttribute('href'),expected);
+  if(slug==='travel'){
+    const related=dialog.locator('[data-related-portfolio-intro]');await related.waitFor();
+    await related.getByRole('heading',{name:'艾飛樂自由行旅遊規劃',exact:true}).waitFor();
+    await related.locator('[data-related-preview-screen]').first().waitFor();
+    assert.equal(await related.locator('[data-related-preview-screen]').count(),5);
+    for(const screen of await related.locator('[data-related-preview-screen] img').all()){
+      await screen.evaluate(async im=>{im.loading='eager';await im.decode()});assert.ok(await screen.evaluate(im=>im.naturalWidth>0&&getComputedStyle(im).objectFit==='contain'));
+    }
+    const text=await related.innerText();for(const phrase of ['日期與天數設定','外幣匯率比較','公開班表與航空官網','景點和住宿區域地圖','每日行程自行編輯','收藏與行程下載','自由行如何操作'])assert.ok(text.includes(phrase),phrase);
+    const second=dialog.locator('[data-related-preview-visit]');assert.equal(await second.getAttribute('href'),'/travel-planner/');assert.equal(await second.getAttribute('target'),'_blank');assert.match(await second.innerText(),/前往作品集網站二/);assert.match(await link.innerText(),/前往作品網站/);assert.equal(await link.getAttribute('href'),'/demo/web-design/travel/');
+    const order=await dialog.evaluate(d=>{const section=d.querySelector('[data-related-portfolio-intro]'),first=d.querySelector('[data-preview-visit]');return !!(section.compareDocumentPosition(first)&Node.DOCUMENT_POSITION_FOLLOWING)});
+    assert.equal(order,true);
+    await related.getByRole('heading',{name:'艾飛樂自由行旅遊規劃',exact:true}).scrollIntoViewIfNeeded();
+    await dialog.screenshot({path:dest+'/portfolio-travel-planner-intro-'+size+'.png'});
+    await second.scrollIntoViewIfNeeded();const a=await link.boundingBox(),b=await second.boundingBox();assert.ok(a&&b&&b.x>a.x&&Math.abs(a.y-b.y)<2,'travel CTAs should be side by side');
+    assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1));await dialog.screenshot({path:dest+'/portfolio-travel-planner-dual-cta-'+size+'.png'});
+    if(size==='desktop'){const popupPromise=p.waitForEvent('popup');await second.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/travel-planner\//);assert.match(await popup.title(),/自由行旅遊規劃/);await popup.close();}
+  }else{assert.equal(await dialog.locator('[data-related-portfolio-intro],[data-related-preview-visit]').count(),0)}
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   if(slug==='travel'||slug==='freight'||slug==='finance-hr')await dialog.screenshot({path:dest+'/portfolio-intro-'+slug+'-'+size+'.png'});
   if(size==='desktop'&&slug==='architecture'){const popupPromise=p.waitForEvent('popup');await link.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/demo\/web-design\/architecture\//);assert.match(await popup.locator('.demo-note').textContent(),/網站參考模板作品/);await popup.close();}
