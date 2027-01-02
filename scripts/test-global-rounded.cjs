@@ -117,5 +117,6 @@ async function platforms(cdp,selector){
   assert.equal(await first.evaluate(()=>localStorage.getItem('aifeiler.theme.v2')),'dark');await themeContext.close();console.log('Default night mode, explicit day persists across navigation/reload/open tabs, dark selection synchronized PASS');
   // Standalone demo HTML is independent, not served inside the official font shell.
   const p=await browser.newPage();await p.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());await p.goto(base+'/demo/web-design/architecture/',{waitUntil:'domcontentloaded'});assert.equal(await p.locator('body.site-shell').count(),0);await p.close();console.log('Independent demo font shell unchanged PASS');
+  require('node:child_process').execFileSync(process.execPath,['scripts/test-maintenance-notice.cjs'],{stdio:'inherit'});
  }finally{await browser.close();http.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;http.close()});
