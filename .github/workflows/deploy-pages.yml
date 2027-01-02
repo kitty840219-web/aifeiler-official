@@ -45,6 +45,9 @@ jobs:
       - name: Install browser for accounting interaction tests
         if: github.event_name == 'pull_request'
         run: npx playwright install chromium webkit --with-deps
+      - name: Verify standalone anonymous analytics preferences without real traffic
+        if: github.event_name == 'pull_request'
+        run: node scripts/test-analytics-preferences.cjs
       - name: Verify brand story editorial order and modal interactions
         if: github.event_name == 'pull_request'
         run: node scripts/test-story-editorial.cjs
