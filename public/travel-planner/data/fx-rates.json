@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-02T09:54:30+08:00",
+  "checkedAt": "2027-01-02T14:27:51+08:00",
   "banks": [
     {
       "id": "bot",
@@ -138,7 +138,7 @@
       "quoteKind": "官方牌告",
       "quoteAt": "2026-12-31T23:00:00+08:00",
       "retrievedAt": "2027-01-02T09:54:06+08:00",
-      "status": "ok",
+      "status": "failed",
       "rates": {
         "USD": {
           "spotBuy": 33.024,
@@ -224,7 +224,8 @@
           "cashBuy": 4.867,
           "cashSell": 5.032
         }
-      }
+      },
+      "message": "官方來源本次無法確認，保留最近成功資料。"
     },
     {
       "id": "tbb",
@@ -233,8 +234,8 @@
       "terms": "https://www.tbb.com.tw/zh-tw/about/legal-disclaimers/statements/privacy-copyrights",
       "quoteKind": "官方收盤",
       "quoteAt": "2026-12-31T16:11:00+08:00",
-      "retrievedAt": "2027-01-02T07:43:27+08:00",
-      "status": "failed",
+      "retrievedAt": "2027-01-02T14:27:03+08:00",
+      "status": "ok",
       "rates": {
         "USD": {
           "cashBuy": 32.895,
@@ -320,8 +321,7 @@
           "spotBuy": 4.94,
           "spotSell": 4.986
         }
-      },
-      "message": "官方來源本次無法確認，保留最近成功資料。"
+      }
     },
     {
       "id": "hwa",
@@ -329,8 +329,8 @@
       "source": "https://www.hwataibank.com.tw/personal/rate01-01/",
       "terms": "https://www.hwataibank.com.tw/public/privacy-2/",
       "quoteKind": "官方資料讀取時間",
-      "quoteAt": "2027-01-02T07:43:00+08:00",
-      "retrievedAt": "2027-01-02T07:43:32+08:00",
+      "quoteAt": "2027-01-02T14:27:00+08:00",
+      "retrievedAt": "2027-01-02T14:27:07+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -407,8 +407,8 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T07:43:00+08:00",
-        "cash": "2027-01-02T07:43:00+08:00"
+        "spot": "2027-01-02T14:27:00+08:00",
+        "cash": "2027-01-02T14:27:00+08:00"
       }
     },
     {
@@ -419,7 +419,7 @@
       "quoteKind": "官方更新日期時間",
       "quoteAt": "2027-01-02T09:54:25+08:00",
       "retrievedAt": "2027-01-02T09:54:26+08:00",
-      "status": "ok",
+      "status": "failed",
       "rates": {
         "HKD": {
           "spotBuy": 4.191,
@@ -503,7 +503,8 @@
       "sourceTimes": {
         "spot": "2027-01-02T09:54:25+08:00",
         "cash": "2027-01-02T09:54:25+08:00"
-      }
+      },
+      "message": "官方來源本次無法確認，保留最近成功資料。"
     },
     {
       "id": "feib",
@@ -511,8 +512,8 @@
       "source": "https://ebank.feib.com.tw/APPMBK/FinancialInfo/exchangeRate",
       "terms": "https://www.feib.com.tw/detail?id=311",
       "quoteKind": "官方查詢時間（即期／現鈔分列）",
-      "quoteAt": "2027-01-02T09:54:29+08:00",
-      "retrievedAt": "2027-01-02T09:54:30+08:00",
+      "quoteAt": "2027-01-02T14:27:49+08:00",
+      "retrievedAt": "2027-01-02T14:27:51+08:00",
       "status": "ok",
       "rates": {
         "USD": {
@@ -571,7 +572,7 @@
         },
         "CAD": {
           "spotBuy": 22.84,
-          "spotSell": 23,
+          "spotSell": 23.0,
           "cashBuy": null,
           "cashSell": null
         },
@@ -595,8 +596,8 @@
         }
       },
       "sourceTimes": {
-        "spot": "2027-01-02T09:54:29+08:00",
-        "cash": "2027-01-02T09:54:30+08:00"
+        "spot": "2027-01-02T14:27:49+08:00",
+        "cash": "2027-01-02T14:27:50+08:00"
       }
     }
   ]
