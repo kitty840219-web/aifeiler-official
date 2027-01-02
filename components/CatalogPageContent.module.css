@@ -1,0 +1,53 @@
+/* Same compact, unframed editorial masthead as the latest articles, using
+   the catalog's own existing character and wording. Scope only above DM. */
+.top {
+  --catalog-hero-paper: #f8efe1;
+  --catalog-hero-title: #4e2d42;
+  --catalog-hero-muted: #796966;
+  --catalog-hero-sage: #6d7453;
+  position: relative;
+  overflow: hidden;
+  padding: 0 0 24px;
+  background-color: var(--catalog-hero-paper);
+  background-image: radial-gradient(ellipse at 12% 25%,#b7996c0b,transparent 55%),repeating-linear-gradient(104deg,#99765507 0px,#99765507 1px,transparent 1px,transparent 5px);
+}
+:global(html:not([data-theme="light"])) .top {
+  --catalog-hero-paper: #11172e;
+  --catalog-hero-title: #f5dfb4;
+  --catalog-hero-muted: #c9c1d0;
+  --catalog-hero-sage: #c1c9a4;
+  background-image: radial-gradient(circle at 15% 10%,#e6d0a580 0 1px,transparent 1.5px),radial-gradient(circle at 76% 36%,#e6d0a580 0 1px,transparent 1.5px);
+  background-size: 140px 190px,173px 213px;
+}
+.masthead {
+  box-sizing: border-box;
+  max-width: 1056px;
+  height: 200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  padding: 12px 20px;
+}
+.copy { min-width: 0; text-align: left; }
+.kicker { margin: 0; color: var(--catalog-hero-sage); font-size: 13px; font-weight: 700; letter-spacing: .13em; line-height: 1.5; white-space: nowrap; }
+.copy h1 { margin: 7px 0 9px; color: var(--catalog-hero-title); font-size: clamp(38px,5vw,58px); line-height: 1.22; letter-spacing: .05em; font-weight: 750; }
+.subtitle { margin: 0; color: var(--catalog-hero-muted); font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+.art { display: block; flex-shrink: 0; height: 100%; width: auto; max-width: 42%; object-fit: contain; object-position: center; filter: drop-shadow(0 4px 3px #80542a18); }
+@media (max-width: 767px) {
+  .masthead { height: 148px; gap: 12px; justify-content: space-around; padding: 8px 14px; }
+  .copy h1 { font-size: 34px; }
+  .kicker { font-size: 12px; }
+  .subtitle { font-size: 15px; line-height: 1.65; }
+  .art { max-width: 41%; }
+}
+:global(html[data-view-mode="mobile"]) .masthead { height: 148px; gap: 12px; justify-content: space-around; padding: 8px 14px; }
+:global(html[data-view-mode="mobile"]) .copy h1 { font-size: 34px; }
+:global(html[data-view-mode="mobile"]) .kicker { font-size: 12px; }
+:global(html[data-view-mode="mobile"]) .subtitle { font-size: 15px; }
+:global(html[data-view-mode="mobile"]) .art { max-width: 41%; }
+@media(max-width:480px) { .subtitle { text-wrap: balance; } }
+@media(max-width:359px) {
+  .copy h1, :global(html[data-view-mode="mobile"]) .copy h1 { font-size: 30px; }
+}
