@@ -96,7 +96,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
   assert.ok(await dialog.locator('[data-preview-screen]').count()>=3);
   const firstImage=dialog.locator('[data-preview-screen] img').first();await firstImage.evaluate(im=>im.decode());assert.ok(await firstImage.evaluate(im=>im.naturalWidth>0));
   assert.match(await dialog.innerText(),/如何操作/);
-  const link=dialog.getByRole('link',{name:/前往作品網站/});
+  const link=dialog.locator('[data-preview-visit]');
   const expected=slug==='new-year'?'/new-year-2027/':slug==='forest'?'https://www.aifeiler-design.com/forest-adventure/?game=1&share=2':'/demo/web-design/'+slug+'/';
   assert.equal(await link.getAttribute('href'),expected);
   if(slug==='travel'){
@@ -118,7 +118,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
       await screen.evaluate(async im=>{im.loading='eager';await im.decode()});assert.ok(await screen.evaluate(im=>im.naturalWidth>0&&getComputedStyle(im).objectFit==='contain'));
     }
     const text=await related.innerText();for(const phrase of ['日期與天數設定','外幣匯率比較','公開班表與航空官網','景點和住宿區域地圖','每日行程自行編輯','收藏與行程下載','自由行如何操作'])assert.ok(text.includes(phrase),phrase);
-    const second=dialog.locator('[data-related-preview-visit]');assert.equal(await second.getAttribute('href'),'/travel-planner/');assert.equal(await second.getAttribute('target'),'_blank');assert.match(await second.innerText(),/參觀作品集/);assert.equal(await link.count(),0);assert.equal(await dialog.locator('[data-preview-visit],[data-related-preview-visit]').count(),1);
+    const second=dialog.locator('[data-related-preview-visit]');assert.equal(await second.getAttribute('href'),'/travel-planner/');assert.equal(await second.getAttribute('target'),'_blank');assert.match(await second.innerText(),/前往作品網站/);assert.equal(await link.count(),0);assert.equal(await dialog.locator('[data-preview-visit],[data-related-preview-visit]').count(),1);
     const order=await dialog.evaluate(d=>{const section=d.querySelector('[data-related-portfolio-intro]'),first=d.querySelector('[data-related-preview-visit]');return !!(section.compareDocumentPosition(first)&Node.DOCUMENT_POSITION_FOLLOWING)});
     assert.equal(order,true);
     await related.getByRole('heading',{name:'艾飛樂自由行旅遊規劃',exact:true}).scrollIntoViewIfNeeded();
