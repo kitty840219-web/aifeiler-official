@@ -33,6 +33,16 @@ const http=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://loc
 
    assert.match(await p.locator('.soul-companion').evaluate(el=>getComputedStyle(el).fontFamily),/Aifeiler Round/);
    const q=p.locator('#panel-quote');await q.waitFor();
+   const quoteGeometry=await q.evaluate(panel=>{
+    const info=panel.querySelector('[class*="quoteInfo"]'),world=panel.querySelector('[class*="world"]'),rect=e=>e.getBoundingClientRect(),mid=e=>{const b=rect(e);return (b.left+b.right)/2};
+    const rows=[...info.querySelectorAll(':scope > [class*="caption"],:scope > [class*="readable"],:scope > [class*="actions"],:scope > [class*="downloads"]'),world.querySelector(':scope > [class*="actions"]')];
+    const rail=rect(document.querySelector('nav[aria-label="浮動快捷連結"]'));
+    return {frame:getComputedStyle(info).borderWidth,background:getComputedStyle(info).backgroundColor,viewport:document.documentElement.clientWidth/2,infoCenter:mid(info),rows:rows.map((row,i)=>({i,center:mid(row),buttons:[...row.querySelectorAll('button')].map(b=>({right:rect(b).right,height:rect(b).height}))})),railLeft:rail.left};
+   });
+   assert.equal(quoteGeometry.frame,'0px','Daily quote frame should be removed');
+   assert.equal(quoteGeometry.background,'rgba(0, 0, 0, 0)');
+   if(width<701){for(const row of quoteGeometry.rows){assert.ok(Math.abs(row.center-quoteGeometry.viewport)<=3,'Daily quote row not centered '+JSON.stringify(row));for(const btn of row.buttons){assert.ok(btn.right<=quoteGeometry.railLeft+1,'Daily quote control overlaps social rail');assert.ok(btn.height>=44,'Daily quote touch target too short');}}}
+
    assert.match(await q.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily),/Aifeiler Round/);
    await q.getByRole('button',{name:'放大預覽',exact:true}).waitFor();
    await p.waitForFunction(()=>!document.querySelector('#panel-quote button[class*="zoomButton"]').disabled,{},{timeout:30000});
