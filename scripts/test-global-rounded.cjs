@@ -32,7 +32,7 @@ async function platforms(cdp,selector){
  const browser=await chromium.launch({headless:true});
  try{
   let count=0;
-  for(const width of [320,390,430,1280])for(const theme of ['light','dark']){
+  for(const width of [320,390,430,1280,1440])for(const theme of ['light','dark']){
    const p=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
    await p.addInitScript(({theme,width})=>{localStorage.setItem('aifeiler.theme.v2',theme);sessionStorage.setItem('aifeiler-view-mode-v2',width>700?'desktop':'mobile');},{theme,width});
    await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base||(/\.(?:mp3|wav|ogg|m4a|mp4|m4v|webm|aac)$/i).test(u.pathname)||r.request().resourceType()==='media')return r.abort();return r.continue()});
@@ -42,14 +42,14 @@ async function platforms(cdp,selector){
     await p.goto(base+route,{waitUntil:'domcontentloaded'});
     await p.locator('body.site-shell').waitFor();await p.locator('main.site-content').waitFor();
     if(name!=='home')await p.locator('.site-navbar-brand').waitFor();
-    if(name!=='catalog-detail')await p.locator('nav[aria-label="主要導覽"] a').first().waitFor();
+    if(name!=='catalog-detail'){const dock=p.locator('.site-bottom-nav');await dock.waitFor({state:'attached'});assert.equal(await dock.isVisible(),width<768,name+' dock visibility');}
     await p.evaluate(async()=>{const h=[...document.querySelectorAll("main.site-content h1, main.site-content h2")].find(el=>el.getBoundingClientRect().height>0&&/\p{Script=Han}/u.test(el.innerText));if(h)await document.fonts.load('700 24px "Aifeiler Round"',h.innerText);await document.fonts.ready;});
-    const info=await p.evaluate(()=>{const root=document.documentElement;const body=document.body;const r=el=>el?.getBoundingClientRect();const nav=document.querySelector('nav[aria-label="主要導覽"]');const social=document.querySelector('nav[aria-label="浮動快捷連結"]'); const main=document.querySelector('main.site-content');const headings=[...main.querySelectorAll('h1,h2')].filter(el=>r(el).height>0&&r(el).width>0&&/\p{Script=Han}/u.test(el.innerText));const heading=headings[0];if(heading)heading.setAttribute('data-font-qa-heading','true');const brand=document.querySelector('.site-navbar-brand > span:last-child > span:first-child');const labels=[...nav?.querySelectorAll('a')||[]].map(a=>{const label=a.lastElementChild;const bounds=r(a);const textRange=document.createRange();textRange.selectNodeContents(label);const text=r(label);const actual=textRange.getBoundingClientRect();return {label:label.textContent,linkWidth:bounds.width,actualWidth:actual.width,fit:actual.left>=bounds.left-1&&actual.right<=bounds.right+1,rounded:getComputedStyle(label).fontFamily.includes('Aifeiler Round')}});return {w:innerWidth,client:root.clientWidth,scroll:root.scrollWidth,body:body.scrollWidth,heading:heading?.innerText,headingFont:heading&&getComputedStyle(heading).fontFamily,brandFont:brand&&getComputedStyle(brand).fontFamily,nav:labels,social:social?{left:r(social).left,right:r(social).right}:null,main:{left:r(main).left,right:r(main).right}}});
+    const info=await p.evaluate(()=>{const root=document.documentElement;const body=document.body;const r=el=>el?.getBoundingClientRect();const nav=document.querySelector('nav[aria-label="主要導覽"]');const social=document.querySelector('nav[aria-label="浮動快捷連結"]'); const main=document.querySelector('main.site-content');const headings=[...main.querySelectorAll('h1,h2')].filter(el=>r(el).height>0&&r(el).width>0&&/\p{Script=Han}/u.test(el.innerText));const heading=headings[0];if(heading)heading.setAttribute('data-font-qa-heading','true');const brand=document.querySelector('.site-navbar-brand > span:last-child > span:first-child');const labels=[...(nav&&getComputedStyle(nav).display!=='none'?nav.querySelectorAll('a'):[])].map(a=>{const label=a.lastElementChild;const bounds=r(a);const textRange=document.createRange();textRange.selectNodeContents(label);const text=r(label);const actual=textRange.getBoundingClientRect();return {label:label.textContent,linkWidth:bounds.width,actualWidth:actual.width,fit:actual.left>=bounds.left-1&&actual.right<=bounds.right+1,rounded:getComputedStyle(label).fontFamily.includes('Aifeiler Round')}});return {w:innerWidth,client:root.clientWidth,scroll:root.scrollWidth,body:body.scrollWidth,heading:heading?.innerText,headingFont:heading&&getComputedStyle(heading).fontFamily,brandFont:brand&&getComputedStyle(brand).fontFamily,nav:labels,social:social?{left:r(social).left,right:r(social).right}:null,main:{left:r(main).left,right:r(main).right}}});
     assert.ok(info.scroll<=info.w+1,name+' '+width+' '+theme+' horizontal overflow');
     assert.ok(info.main.left>=-1&&info.main.right<=info.w+1,name+' main bounds');
     if(info.brandFont)assert.match(info.brandFont,/^"Aifeiler Round"/,name+' shared header font');
     if(info.headingFont){assert.match(info.headingFont,/^"Aifeiler Round"/,name+' heading font');const fonts=await platforms(cdp,'[data-font-qa-heading="true"]');assert.ok(fonts.some(x=>/GenSenRounded/i.test(x.familyName+' '+x.postScriptName)),name+' actual heading platform not rounded: '+JSON.stringify(fonts));assert.ok(!fonts.some(x=>/Noto Serif|Songti/i.test(x.familyName+' '+x.postScriptName)),name+' unexpected serif glyphs')}
-    if(name!=='catalog-detail'||info.nav.length){assert.equal(info.nav.length,7,name+' seven-nav');assert.ok(info.nav.every(x=>x.rounded&&x.fit),name+' navigation label clipping: '+JSON.stringify(info.nav));}
+    if(width>=768)assert.equal(info.nav.length,0,name+' desktop dock not visible');else if(name!=='catalog-detail'||info.nav.length){assert.equal(info.nav.length,7,name+' seven-nav');assert.ok(info.nav.every(x=>x.rounded&&x.fit),name+' navigation label clipping: '+JSON.stringify(info.nav));}
     if(info.social)assert.ok(info.social.left>=0&&info.social.right<=info.w+1,name+' right rail bounds');
     if(info.social&&await p.locator('nav[aria-label="浮動快捷連結"]').isVisible()){
      const rail=p.locator('nav[aria-label="浮動快捷連結"]');
@@ -79,17 +79,17 @@ async function platforms(cdp,selector){
     // Footer is shared by ordinary official pages, but the purple story close is independent.
     if(name==='story'){
      const storyFooter=p.locator('footer.story-ending-footer');await storyFooter.waitFor();assert.equal(await storyFooter.getByText('重新觀看開場畫面',{exact:true}).count(),0);
-     assert.equal(await storyFooter.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(81, 74, 103)':'rgb(40, 36, 61)');
+     assert.equal(await storyFooter.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(81, 74, 103)':'rgb(40, 36, 61)');if(width>=768)assert.equal(await storyFooter.locator('.story-ending-footer-copy').evaluate(f=>parseFloat(getComputedStyle(f).paddingBottom)),24);
     }else{
      const footer=p.locator('footer.site-ordinary-footer');await footer.waitFor();assert.equal(await footer.getByText('重新觀看開場畫面',{exact:true}).count(),0);assert.match(await footer.locator('.site-ordinary-footer-copy').innerText(),/©\s*20\d{2}\s*艾飛樂語錄/);
      assert.equal(await footer.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(253, 249, 240)':'rgb(24, 21, 66)');
      assert.equal(await p.locator('main.site-content').evaluate(m=>parseFloat(getComputedStyle(m).paddingBottom)),0);
      if(name!=='home'){
       await p.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await p.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res))));
-      const geometry=await footer.evaluate(f=>{const r=f.getBoundingClientRect(),copy=f.querySelector('.site-ordinary-footer-copy').getBoundingClientRect(),nav=document.querySelector('nav[aria-label="主要導覽"]')?.getBoundingClientRect();return{topInset:copy.top-r.top,copyBottom:copy.bottom,navTop:nav?.top??null,footBottom:r.bottom,viewport:innerHeight}});
+      const geometry=await footer.evaluate(f=>{const r=f.getBoundingClientRect(),copy=f.querySelector('.site-ordinary-footer-copy').getBoundingClientRect(),dock=document.querySelector('.site-bottom-nav'),nav=dock&&getComputedStyle(dock).display!=='none'?dock.getBoundingClientRect():null;return{topInset:copy.top-r.top,copyBottom:copy.bottom,navTop:nav?.top??null,footBottom:r.bottom,viewport:innerHeight,footerPadding:parseFloat(getComputedStyle(f).paddingBottom)}});
       assert.ok(geometry.topInset<=14&&geometry.topInset>=0,name+' copyright not moved up '+JSON.stringify(geometry));
-      if(geometry.navTop!==null)assert.ok(geometry.copyBottom<=geometry.navTop-3&&geometry.navTop-geometry.copyBottom<=45,name+' copyright blocked or excessive gap '+JSON.stringify(geometry));
-      if(width===390&&['articles','contact'].includes(name))await p.screenshot({path:path.join(outDir,'ordinary-footer-'+name+'-'+theme+'.png')});
+      if(geometry.navTop!==null)assert.ok(geometry.copyBottom<=geometry.navTop-3&&geometry.navTop-geometry.copyBottom<=45,name+' copyright blocked or excessive gap '+JSON.stringify(geometry));else if(width>=768&&name!=='catalog-detail')assert.equal(geometry.footerPadding,14,name+' desktop nav safe area removed');
+      if([390,1280,1440].includes(width)&&['articles','contact'].includes(name))await p.screenshot({path:path.join(outDir,'ordinary-footer-'+name+'-'+width+'-'+theme+'.png')});
       await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
      }
     }
@@ -99,6 +99,19 @@ async function platforms(cdp,selector){
    await p.close();
   }
   console.log('ORDINARY ROUNDED total',count,'PASS');
+  // The dock is hidden only on a desktop computer in web mode, never on a
+  // touch tablet or when the owner explicitly switches back to phone mode.
+  for(const spec of [{width:768,hasTouch:true,isMobile:true,mode:'desktop',visible:true},{width:1024,hasTouch:true,isMobile:true,mode:'desktop',visible:true},{width:390,hasTouch:true,isMobile:true,mode:'mobile',visible:true},{width:1280,hasTouch:false,isMobile:false,mode:'desktop',visible:false},{width:1440,hasTouch:false,isMobile:false,mode:'desktop',visible:false}]){
+    const p=await browser.newPage({viewport:{width:spec.width,height:900},deviceScaleFactor:1,hasTouch:spec.hasTouch,isMobile:spec.isMobile,reducedMotion:'reduce'});
+    await p.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===base&&r.request().resourceType()!=='media'&&!/\.(?:mp3|wav|ogg|m4a|mp4|webm|aac)$/i.test(u.pathname)&&!u.pathname.endsWith('/analytics.js')?r.continue():r.abort()});
+    await p.addInitScript(mode=>{sessionStorage.setItem('aifeiler-view-mode-v2',mode);localStorage.setItem('aifeiler-analytics-optout-v1','1');HTMLMediaElement.prototype.play=function(){return Promise.resolve()};HTMLMediaElement.prototype.pause=function(){}},spec.mode);
+    await p.goto(base+'/story/',{waitUntil:'domcontentloaded'});const dock=p.locator('.site-bottom-nav');await dock.waitFor({state:'attached'});assert.equal(await dock.isVisible(),spec.visible,'device-specific dock visibility '+JSON.stringify(spec));
+    if(!spec.visible){await p.getByRole('button',{name:'開啟選單'}).click();const menu=p.getByRole('navigation',{name:'主要選單'});await menu.waitFor();for(const href of ['/story','/works','/works/catalog','/website-collaboration'])assert.equal(await menu.locator('a[href="'+href+'/"]').count(),1,'desktop top menu '+href);await menu.getByRole('button',{name:/心靈探索館/}).click();for(const href of ['/forest-adventure','/soul-companion'])assert.equal(await menu.locator('a[href="'+href+'/"]').count(),1,'desktop top menu '+href);await menu.getByRole('button',{name:/合作與聯絡/}).click();assert.equal(await menu.locator('a[href="/contact/"]').count(),1);await p.getByRole('button',{name:'關閉選單'}).click();
+      await p.getByRole('button',{name:/目前為網頁版/}).click();await dock.waitFor({state:'visible'});assert.equal(await dock.locator('a').count(),7);await p.getByRole('button',{name:/目前為手機版/}).click();await dock.waitFor({state:'hidden'});
+      await p.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await p.screenshot({path:path.join(outDir,'desktop-no-bottom-dock-'+spec.width+'.png')});
+    }else{assert.equal(await dock.locator('a').count(),7);assert.equal(await dock.getByRole('link',{name:/商品型錄/}).count(),1)}
+    await p.close();console.log('RESPONSIVE DOCK',JSON.stringify(spec),'PASS');
+  }
   // First release visit uses night mode even if a previous-version theme
   // was light. A new explicit choice persists across actual routes and tabs.
   const themeContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});
