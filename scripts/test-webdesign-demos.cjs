@@ -101,7 +101,7 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
   assert.equal(await link.getAttribute('href'),expected);
   if(slug==='travel'){
     await dialog.getByRole('heading',{name:'AIFEILER TRAVEL｜艾飛樂旅行社 & 艾飛樂自由行旅遊規劃',exact:true}).waitFor();
-    const switcher=dialog.locator('[data-related-switch]');await switcher.waitFor();const agencyTab=switcher.getByRole('button',{name:'艾飛樂旅行社',exact:true}),plannerTab=switcher.getByRole('button',{name:'艾飛樂自由行旅遊規劃',exact:true});
+    const switcher=dialog.locator('[data-related-switch]');await switcher.waitFor();const agencyTab=switcher.getByRole('button',{name:'艾飛樂旅行社網站',exact:true}),plannerTab=switcher.getByRole('button',{name:'艾飛樂自由行規劃',exact:true});
     assert.equal(await agencyTab.getAttribute('aria-pressed'),'true');assert.equal(await plannerTab.getAttribute('aria-pressed'),'false');assert.equal(await dialog.locator('[data-related-portfolio-intro]').count(),0);assert.ok(await dialog.locator('[data-preview-screen]').count()>=3);
     const tabsOrder=await dialog.evaluate(d=>!!(d.querySelector('[data-related-switch]').compareDocumentPosition(d.querySelector('[data-preview-screen]'))&Node.DOCUMENT_POSITION_FOLLOWING));assert.equal(tabsOrder,true);
     await switcher.scrollIntoViewIfNeeded();await dialog.screenshot({path:dest+'/portfolio-travel-switch-'+size+'.png'});
