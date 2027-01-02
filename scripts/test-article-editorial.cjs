@@ -36,7 +36,8 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         await p.waitForFunction(()=>document.documentElement.dataset.theme);
         assert.equal(await p.locator('[data-article-category="最新語錄"]').getAttribute('aria-pressed'),'true');
         for(const c of CATS){
-          await p.locator('[data-article-category="'+c+'"]').click();
+          const category=p.locator('[data-article-category="'+c+'"]');
+          await category.evaluate(el=>{const head=document.querySelector('body.site-shell > header')?.getBoundingClientRect();const rail=document.querySelector('nav[aria-label="浮動快捷連結"]')?.getBoundingClientRect();const r=el.getBoundingClientRect();const y=((head?.bottom||0)+Math.min(rail?.top||innerHeight,innerHeight))/2;scrollBy({top:r.top+r.height/2-y,behavior:'instant'})});await category.click();
           const expected=records.filter(a=>c==='全部文章'?a.tag!=='系統維護':a.tag===c).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>a.id);
           await p.waitForFunction(({c,n})=>document.querySelector('[data-article-category="'+c+'"]').getAttribute('aria-pressed')==='true'&&document.querySelectorAll('[data-article-id]').length===n,{c,n:expected.length});
           const ids=await p.locator('[data-article-id]').evaluateAll(x=>x.map(a=>a.dataset.articleId));assert.deepEqual(ids,expected,engine+' '+width+' '+c);
@@ -47,7 +48,7 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         }
         // The owner's long services headline is the exact regression: the
         // card now extends to the paper's edge while important title glyphs stay clear of shortcut buttons.
-        await p.locator('[data-article-category="服務資訊"]').click();
+        const serviceFilter=p.locator('[data-article-category="服務資訊"]');await serviceFilter.evaluate(el=>{const head=document.querySelector('body.site-shell > header')?.getBoundingClientRect();const rail=document.querySelector('nav[aria-label="浮動快捷連結"]')?.getBoundingClientRect();const r=el.getBoundingClientRect();const y=((head?.bottom||0)+Math.min(rail?.top||innerHeight,innerHeight))/2;scrollBy({top:r.top+r.height/2-y,behavior:'instant'})});await serviceFilter.click();
         const service=p.locator('[data-article-id="service-social-content-design-20261231"]');await service.waitFor();
         await p.evaluate(()=>window.scrollTo(0,0));await p.evaluate(()=>document.fonts.ready);
         const serviceHeading=await service.evaluate(card=>{const h=card.querySelector('.editorial-card-title'),r=h.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(h);const lineRects=[...range.getClientRects()].filter(x=>x.width>1&&x.height>1),rows=new Set(lineRects.map(x=>Math.round(x.top)));const buttons=[...document.querySelectorAll('nav[aria-label="浮動快捷連結"] a')].map(x=>x.getBoundingClientRect());return{text:h.textContent,width:r.width,lines:Math.round(h.clientHeight/parseFloat(getComputedStyle(h).lineHeight)),aligned:getComputedStyle(h).textAlign,font:parseFloat(getComputedStyle(h).fontSize),cardWidth:card.getBoundingClientRect().width,titleOverRail:lineRects.some(a=>buttons.some(b=>a.right>b.left+1&&a.left<b.right-1&&a.bottom>b.top+1&&a.top<b.bottom-1))}});
