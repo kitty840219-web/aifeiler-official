@@ -1,0 +1,146 @@
+1:"$Sreact.fragment"
+2:I[2593,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],""]
+3:I[7862,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+4:I[8918,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+5:I[6071,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+6:I[955,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+7:I[3360,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+8:I[7877,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+9:I[7121,[],""]
+a:I[4581,[],""]
+14:I[7123,[],"default",1]
+:HL["/_next/static/css/6099a084ab8248cc.css","style"]
+:HL["/_next/static/css/9e3bcc1ce9820ae3.css","style"]
+:HL["/_next/static/css/f0abe137b26b3ef6.css","style"]
+:HL["/fonts/soul/rounded.css","style"]
+12:X
+0:{"P":null,"c":["","forest-adventure",""],"q":"","i":false,"f":[[["",{"children":["forest-adventure",{"children":["__PAGE__",{},"$undefined","$undefined",4608]},"$undefined","$undefined",4608]},"$undefined","$undefined",4624],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/6099a084ab8248cc.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/9e3bcc1ce9820ae3.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/f0abe137b26b3ef6.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-Hant","children":[["$","head",null,{"children":["$","link",null,{"rel":"stylesheet","href":"/fonts/soul/rounded.css"}]}],["$","body",null,{"className":"site-shell mx-auto flex min-h-screen w-full max-w-[430px] flex-col bg-night-dark font-sans text-paper shadow-[0_0_60px_rgba(0,0,0,0.4)] antialiased","children":[["$","$L2",null,{"id":"local-business-schema","type":"application/ld+json","strategy":"beforeInteractive","children":"{\"@context\":\"https://schema.org\",\"@type\":[\"ProfessionalService\",\"OnlineStore\"],\"name\":\"艾飛樂數位文創個人工作室\",\"alternateName\":[\"艾飛樂語錄\",\"Aifeiler\"],\"url\":\"https://www.aifeiler-design.com/\",\"logo\":\"https://www.aifeiler-design.com/images/brand/hero-cover.webp\",\"image\":\"https://www.aifeiler-design.com/images/brand/hero-cover.webp\",\"description\":\"插畫語錄、LINE 貼圖、社群視覺、品牌合作與客製周邊設計。\",\"telephone\":\"+886-9-5806-0596\",\"email\":\"kitty840219@gmail.com\",\"areaServed\":{\"@type\":\"Country\",\"name\":\"台灣\"},\"sameAs\":[\"https://www.instagram.com/aibi_0219/\",\"https://www.instagram.com/dreamstar_illustration/\",\"https://www.instagram.com/imabby_0219/\",\"https://www.youtube.com/@aibi_0219\",\"https://www.pro360.com.tw/service/288626\"],\"founder\":{\"@type\":\"Person\",\"name\":\"Ivy\"},\"knowsAbout\":[\"插畫設計\",\"LINE 貼圖設計\",\"社群視覺\",\"客製周邊\",\"品牌合作\"]}"}],["$","$L2",null,{"id":"aifeiler-anonymous-analytics","src":"/analytics.js","strategy":"afterInteractive"}],["$","$L2",null,{"id":"theme-init","strategy":"beforeInteractive","children":"(function(){try{var t=localStorage.getItem(\"aifeiler.theme.v2\");if(t===\"light\")document.documentElement.setAttribute(\"data-theme\",\"light\");else document.documentElement.removeAttribute(\"data-theme\");}catch(e){document.documentElement.removeAttribute(\"data-theme\");}})();"}],["$","$L2",null,{"id":"view-mode-init","strategy":"beforeInteractive","children":"\n(function () {\n  try {\n    var saved = sessionStorage.getItem('aifeiler-view-mode-v2');\n    var mode = saved === 'mobile' || saved === 'desktop'\n      ? saved\n      : (window.innerWidth >= 768 ? 'desktop' : 'mobile');\n    document.documentElement.dataset.viewMode = mode;\n  } catch (_) {\n    document.documentElement.dataset.viewMode = window.innerWidth >= 768 ? 'desktop' : 'mobile';\n  }\n})();"}],["$","$L3",null,{}],["$","$L4",null,{}],["$","$L5",null,{}],["$","$L6",null,{}],["$","$L7",null,{}],["$","main",null,{"className":"site-content flex-1 bg-night-dark pb-20","children":["$","$L8",null,{"children":["$","$L9",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$La",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],"$Lb"]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}],"$Lc","$Ld","$Le","$Lf"]}]]}]]}],{"children":["$L10",{"children":["$L11",{},null,false,null]},null,false,"$12"]},null,false,null],"$L13",false]],"m":"$undefined","G":["$14",[]],"S":true,"h":null,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"dZ8LNKg56C8U-b4FUNE8U"}
+15:I[5384,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+16:I[2575,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+17:I[3885,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+18:I[5446,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","7177","static/chunks/app/layout-3978d58b6bc224c3.js"],"default"]
+1e:I[484,[],"ViewportBoundary"]
+20:I[484,[],"MetadataBoundary"]
+21:"$Sreact.suspense"
+b:["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]
+c:["$","$L15",null,{}]
+d:["$","$L16",null,{}]
+e:["$","$L17",null,{}]
+f:["$","$L18",null,{}]
+10:["$","$1","c",{"children":[null,["$","$L9",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$La",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}]
+19:T14ab,
+        html:has(.forest-direct), body.site-shell:has(.forest-direct) {
+          height: 100dvh; min-height: 0 !important; overflow: hidden;
+        }
+        body.site-shell:has(.forest-direct) > .site-content {
+          display: flex; flex: 1 1 0%; min-height: 0; padding: 0 !important; overflow: hidden;
+        }
+        body.site-shell:has(.forest-direct) .site-content > .animate-page-in {
+          display: flex; flex: 1; min-height: 0; width: 100%; animation: none;
+          transform: none; opacity: 1;
+        }
+        body.site-shell:has(.forest-direct) > footer,
+        body.site-shell:has(.forest-direct) nav[aria-label="浮動快捷連結"] {
+          display: none !important;
+        }
+        body.site-shell:has(.forest-direct) > .site-bottom-nav {
+          position: relative; flex-shrink: 0; bottom: auto; left: auto; translate: none; transform: none;
+          margin-inline: auto; width: 100%; max-width: none;
+        }
+        .forest-direct { flex: 1; display: flex; flex-direction: column; height: 100%; width: 100%; min-height: 0; overflow: hidden; background: #173e4d; }
+        .forest-direct > .forest-notice { flex: 0 0 auto; margin: 0 0 2px; border-radius: 0; }
+        .forest-stage { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; width: 100%; overflow: hidden; background: #173e4d; }
+        .forest-stage iframe { display: block; flex: 1 1 0%; height: 0; min-height: 0; width: 100%; border: 0; }
+        .forest-stage-toolbar { position: relative; display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 6px; padding: 2px 8px; background: #173e4d; }
+        html[data-forest-share-view="true"] body.site-shell > header,
+        html[data-forest-share-view="true"] body.site-shell > .site-bottom-nav,
+        html[data-forest-share-view="true"] body.site-shell > footer,
+        html[data-forest-share-view="true"] body.site-shell > .night-only-decor,
+        html[data-forest-share-view="true"] .forest-direct > .forest-notice,
+        body.site-shell:has(.forest-stage[data-standalone="true"]) > header,
+        body.site-shell:has(.forest-stage[data-standalone="true"]) > .site-bottom-nav,
+        body.site-shell:has(.forest-stage[data-standalone="true"]) > footer,
+        body.site-shell:has(.forest-stage[data-standalone="true"]) > .night-only-decor,
+        .forest-direct:has(.forest-stage[data-standalone="true"]) > .forest-notice { display: none !important; }
+        .forest-stage[data-standalone="true"] { background: #173e4d; }
+        .forest-stage-toolbar .forest-share-button { min-width: 64px; }
+        .forest-share-panel {
+          position: absolute; right: 8px; bottom: calc(100% + 6px); z-index: 3; box-sizing: border-box;
+          width: min(310px, calc(100% - 16px)); max-height: min(450px, 67dvh); overflow: auto;
+          overscroll-behavior: contain; padding: 12px; display: grid; gap: 7px;
+          border: 1px solid #d9bc81; border-radius: 12px; background: #173e4d; color: #fff0d7; box-shadow: 0 4px 20px #102832bd;
+        }
+        .forest-share-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+        .forest-share-panel p { margin: 0; font-size: 12px; line-height: 1.45; color: #fff0d7; }
+        .forest-share-panel a, .forest-share-panel button {
+          display: flex; min-height: 44px; align-items: center; justify-content: center; padding: 7px 10px;
+          font-size: 14px; color: #fff0d7; text-align: center; text-decoration: none; border: 1px solid #d9bc815e;
+          border-radius: 8px; background: #244c56; cursor: pointer; touch-action: manipulation;
+        }
+        .forest-share-panel .forest-share-heading button { width: 44px; min-width: 44px; font-size: 24px; }
+        .forest-share-panel input { min-width: 0; width: 100%; font-size: 16px; padding: 7px; color: #fff0d7; border: 1px solid #d9bc815e; background: #102832; border-radius: 6px; }
+        .forest-share-panel a:focus-visible, .forest-share-panel button:focus-visible, .forest-share-panel input:focus-visible { outline: 2px solid #ffedbb; outline-offset: 1px; }
+        .forest-share-panel .forest-share-hint { color: #f0dcac; }
+        .forest-expand-button { display: inline-flex; min-width: 44px; height: 36px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; font-size: 12px; color: #fff0d7; background: #244c56; border: 1px solid #d9bc815e; border-radius: 9px; cursor: pointer; touch-action: manipulation; }
+        .forest-expand-button svg { width: 21px; height: 21px; }
+        .forest-expand-button:focus-visible { outline: 2px solid #ffedbb; outline-offset: 1px; }
+        html[data-forest-share-view="true"] .forest-stage,
+        .forest-stage[data-expanded="true"], .forest-stage:fullscreen {
+          position: fixed; inset: 0; z-index: 10000; width: 100vw; max-width: none; height: 100vh; height: 100dvh; box-sizing: border-box; margin: 0;
+          padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+          overscroll-behavior: none; background: #173e4d;
+        }
+        .forest-stage[data-expanded="true"] .forest-stage-toolbar, .forest-stage:fullscreen .forest-stage-toolbar { padding-bottom: 4px; }
+      11:["$","$1","c",{"children":[["$","div",null,{"className":"forest-direct","children":[["$","style",null,{"children":"$19"}],"$L1a","$L1b","$L1c"]}],null,"$L1d"]}]
+13:["$","$1","h",{"children":[null,["$","$L1e",null,{"children":"$L1f"}],["$","div",null,{"hidden":true,"children":["$","$L20",null,{"children":["$","$21",null,{"name":"Next.Metadata","children":"$L22"}]}]}],null]}]
+24:I[4844,["1699","static/chunks/app/forest-adventure/page-05820ece2891303f.js"],"default"]
+25:I[484,[],"OutletBoundary"]
+12:C
+1a:["$","script",null,{"dangerouslySetInnerHTML":{"__html":"if(new URLSearchParams(location.search).get(\"game\")===\"1\")document.documentElement.dataset.forestShareView=\"true\";"}}]
+23:T7bb,
+        .forest-notice {
+          display: flex; align-items: center; gap: 8px;
+          min-height: 32px; min-width: 0; overflow: hidden;
+          border-radius: 10px; padding: 5px 9px;
+          background: #fff3cf; border: 1px solid #e3c278;
+          color: #664b28; font-size: 12px; line-height: 1.5;
+        }
+        .forest-notice-viewport { min-width: 0; flex: 1; overflow: hidden; }
+        .forest-notice-track {
+          display: flex; width: max-content;
+          animation: forest-notice-scroll 22s linear infinite;
+        }
+        .forest-notice-copy { flex: 0 0 auto; white-space: nowrap; padding-inline-end: 32px; }
+        .forest-notice:hover .forest-notice-track,
+        .forest-notice:focus-within .forest-notice-track,
+        .forest-notice-toggle:checked ~ .forest-notice-viewport .forest-notice-track {
+          animation-play-state: paused;
+        }
+        .forest-notice-control {
+          display: grid; place-items: center; flex-shrink: 0;
+          width: 24px; height: 24px; border-radius: 6px;
+          background: #f0dfae; cursor: pointer;
+        }
+        .forest-notice-control .resume { display: none; }
+        .forest-notice-toggle:checked + .forest-notice-control .pause { display: none; }
+        .forest-notice-toggle:checked + .forest-notice-control .resume { display: inline; }
+        .forest-notice-toggle:focus-visible + .forest-notice-control {
+          outline: 2px solid #664b28; outline-offset: 2px;
+        }
+        @keyframes forest-notice-scroll {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .forest-notice-control, .forest-notice-toggle { display: none; }
+          .forest-notice-track { animation: none; width: auto; display: block; }
+          .forest-notice-copy { white-space: normal; padding: 0; }
+          .forest-notice-copy + .forest-notice-copy { display: none; }
+        }
+      1b:["$","aside",null,{"className":"forest-notice mb-4","aria-label":"遊戲開發公告","children":[["$","style",null,{"children":"$23"}],["$","span",null,{"className":"sr-only","children":"森林探索冒險開發測試中，第零至第七關已開放體驗，後續關卡陸續設計，敬請耐心等候。"}],["$","input",null,{"type":"checkbox","id":"forest-notice-pause","className":"forest-notice-toggle sr-only","aria-label":"暫停公告跑馬燈"}],["$","label",null,{"className":"forest-notice-control","htmlFor":"forest-notice-pause","title":"暫停或繼續公告跑馬燈","aria-hidden":"true","children":[["$","span",null,{"className":"pause","children":"Ⅱ"}],["$","span",null,{"className":"resume","children":"▶"}]]}],["$","div",null,{"className":"forest-notice-viewport","aria-hidden":"true","children":["$","div",null,{"className":"forest-notice-track","children":[["$","span",null,{"className":"forest-notice-copy","children":["📢 ","森林探索冒險開發測試中，第零至第七關已開放體驗，後續關卡陸續設計，敬請耐心等候。"]}],["$","span",null,{"className":"forest-notice-copy","children":["📢 ","森林探索冒險開發測試中，第零至第七關已開放體驗，後續關卡陸續設計，敬請耐心等候。"]}]]}]}]]}]
+1c:["$","$L24",null,{"src":"/forest-game/index.html?v=forest-map-26"}]
+1d:["$","$L25",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@26"}]}]
+1f:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+27:I[6869,[],"IconMark"]
+22:[["$","title","0",{"children":"森林探索冒險｜艾飛樂語錄"}],["$","meta","1",{"name":"description","content":"跟著小艾走進會呼吸的紙藝森林，和十二位家人一起挑戰相撲、森林冒險、紅包、拉麵五子棋、套圈圈與旅遊落落方塊。"}],["$","meta","2",{"name":"keywords","content":"艾飛樂,艾飛樂數位文創個人工作室,插畫設計,LINE貼圖設計,社群視覺,客製周邊,品牌合作"}],["$","link","3",{"rel":"canonical","href":"https://www.aifeiler-design.com/forest-adventure/"}],["$","meta","4",{"name":"google-site-verification","content":"HIlZvTSxdy_jgOn7TJSAinN1u6BSojHTQw92r3y2K4s"}],["$","meta","5",{"property":"og:title","content":"艾飛樂的家族森林冒險"}],["$","meta","6",{"property":"og:description","content":"和十二位家人一起探險！第0至7關開放：相撲、冒險、紅包、五子棋、套圈圈、落落方塊、章魚燒小廚師和富士山雪地滑行。"}],["$","meta","7",{"property":"og:url","content":"https://www.aifeiler-design.com/forest-adventure/?game=1&share=2"}],["$","meta","8",{"property":"og:image","content":"https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg"}],["$","meta","9",{"property":"og:image:type","content":"image/jpeg"}],["$","meta","10",{"property":"og:image:width","content":"1200"}],["$","meta","11",{"property":"og:image:height","content":"630"}],["$","meta","12",{"property":"og:image:alt","content":"艾飛樂的家族森林冒險遊戲主視覺"}],["$","meta","13",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","14",{"name":"twitter:title","content":"艾飛樂的家族森林冒險"}],["$","meta","15",{"name":"twitter:description","content":"和十二位家人一起探險！第0至7關開放：相撲、冒險、紅包、五子棋、套圈圈、落落方塊、章魚燒小廚師和富士山雪地滑行。"}],["$","meta","16",{"name":"twitter:image","content":"https://www.aifeiler-design.com/images/forest-game/share-banner-v2.jpg"}],["$","meta","17",{"name":"twitter:image:alt","content":"艾飛樂的家族森林冒險遊戲主視覺"}],["$","link","18",{"rel":"icon","href":"/icon.png?8cc3144627b8f908","type":"image/png","sizes":"256x256"}],["$","$L27","19",{}]]
+26:null

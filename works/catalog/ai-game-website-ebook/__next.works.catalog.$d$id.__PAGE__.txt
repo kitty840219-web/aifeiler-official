@@ -1,0 +1,23 @@
+1:"$Sreact.fragment"
+2:I[5973,["8500","static/chunks/8500-f4d7bfbe7500f274.js","8437","static/chunks/8437-572fdccb9561e536.js","1759","static/chunks/1759-a26a7e9cf7897a4b.js","9095","static/chunks/app/works/catalog/%5Bid%5D/page-b2a0fd81f93c85bd.js"],"default"]
+3:I[484,[],"OutletBoundary"]
+4:"$Sreact.suspense"
+8:I[484,[],"ViewportBoundary"]
+9:I[484,[],"MetadataBoundary"]
+a:I[6869,[],"IconMark"]
+c:I[7121,[],""]
+d:I[4581,[],""]
+7:X
+f:X
+f:C
+0:{"buildId":"dZ8LNKg56C8U-b4FUNE8U","data":[{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"item":{"id":"ai-game-website-ebook","name":"用 AI 做出我的第一個遊戲網站｜電子書 — 艾飛樂","category":"電子書","series":"AI 遊戲網站教材","image":"/images/catalog/ai-game-website-ebook/00.webp","price":"NT$380","shopeeUrl":null,"digitalService":true,"gallery":["/images/catalog/ai-game-website-ebook/00.webp","/images/catalog/ai-game-website-ebook/01.webp","/images/catalog/ai-game-website-ebook/02.webp","/images/catalog/ai-game-website-ebook/03.webp","/images/catalog/ai-game-website-ebook/04.webp","/images/catalog/ai-game-website-ebook/05.webp","/images/catalog/ai-game-website-ebook/06.webp","/images/catalog/ai-game-website-ebook/07.webp","/images/catalog/ai-game-website-ebook/08.webp","/images/catalog/ai-game-website-ebook/09.webp","/images/catalog/ai-game-website-ebook/10.webp"],"description":"從一句指令到第一款能玩的遊戲。以艾飛樂實際開發互動遊戲網站的經驗為主軸，帶領初學者從 AI 協作、遊戲構想與指令撰寫，逐步理解製作、測試、修正及 GitHub 網站發布。","intro":"完整電子書教材製作中，即將推出。現階段開放前 10 頁免費試閱，不開放付款或下載完整教材。正式推出後，請透過官方 LINE 聯絡小編辦理付款，收到電子書驗證密碼後，即可在官網驗證並自行下載完整 PDF。","features":["AI 協作與遊戲網站製作入門","操作步驟、畫面與箭頭流程說明","從遊戲規則到指令撰寫、測試和修正","以實際遊戲案例理解 GitHub 網站發布","電子書 PDF 數位教材（無實體寄送）"]}}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":"$@6","staleTime":"$7","varyParams":null},{"rsc":["$","$1","h",{"children":[null,["$","$L8",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","div",null,{"hidden":true,"children":["$","$L9",null,{"children":["$","$4",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"用 AI 做出我的第一個遊戲網站｜電子書 — 艾飛樂｜艾飛樂商品型錄"}],["$","meta","1",{"name":"description","content":"艾飛樂數位文創個人工作室提供插畫語錄、LINE 貼圖、社群視覺、品牌合作與客製周邊設計；由 Ivy 創作，歡迎透過官方 LINE 洽談合作。"}],["$","meta","2",{"name":"keywords","content":"艾飛樂,艾飛樂數位文創個人工作室,插畫設計,LINE貼圖設計,社群視覺,客製周邊,品牌合作"}],["$","link","3",{"rel":"canonical","href":"https://www.aifeiler-design.com/"}],["$","meta","4",{"name":"google-site-verification","content":"HIlZvTSxdy_jgOn7TJSAinN1u6BSojHTQw92r3y2K4s"}],["$","meta","5",{"property":"og:title","content":"艾飛樂語錄｜艾飛樂數位文創個人工作室"}],["$","meta","6",{"property":"og:description","content":"艾飛樂數位文創個人工作室，由 Ivy 於 2022 年成立。用插畫與文字記錄生活裡的溫柔片刻，把每一句共鳴都畫成一顆星星，陪讀者度過黑夜、走向下一段日子。"}],["$","meta","7",{"property":"og:image","content":"https://www.aifeiler-design.com/images/brand/hero-cover.webp"}],["$","meta","8",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","9",{"name":"twitter:title","content":"艾飛樂語錄｜艾飛樂數位文創個人工作室"}],["$","meta","10",{"name":"twitter:description","content":"艾飛樂數位文創個人工作室，由 Ivy 於 2022 年成立。用插畫與文字記錄生活裡的溫柔片刻，把每一句共鳴都畫成一顆星星，陪讀者度過黑夜、走向下一段日子。"}],["$","meta","11",{"name":"twitter:image","content":"https://www.aifeiler-design.com/images/brand/hero-cover.webp"}],["$","link","12",{"rel":"icon","href":"/icon.png?8cc3144627b8f908","type":"image/png","sizes":"256x256"}],["$","$La","13",{}]]}]}]}],null]}],"isPartial":"$@b","staleTime":"$7","varyParams":null},{"rsc":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"isPartial":"$@e","staleTime":"$7","varyParams":"$f"},{"rsc":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"isPartial":"$@10","staleTime":"$7","varyParams":"$f"},{"rsc":["$","$1","c",{"children":[null,["$","$Lc",null,{"parallelRouterKey":"children","template":["$","$Ld",null,{}]}]]}],"isPartial":"$@11","staleTime":"$7","varyParams":"$f"}],"isUpgradeableISRFallback":false,"a":"$@12","rootVaryParams":null,"needsRuntimeRequest":"$@13"}
+5:null
+13:true
+7:300
+7:C
+12:0
+b:"$undefined"
+e:"$undefined"
+10:"$undefined"
+11:"$undefined"
+6:"$undefined"

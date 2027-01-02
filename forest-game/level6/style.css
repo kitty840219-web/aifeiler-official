@@ -1,0 +1,307 @@
+:root{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#442a1e;background:#202a31;font-weight:650;--cream:#fae5b9;--rust:#b95036;--ink:#432b22;--gold:#e8b451}
+*{box-sizing:border-box}body{margin:0;overscroll-behavior:none}button,a{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button{cursor:pointer;color:var(--ink);border:0}button:focus-visible,a:focus-visible{outline:3px solid #ffdd70;outline-offset:3px}.game{position:relative;margin:auto;width:100%;max-width:580px;min-height:100svh;padding:max(10px,env(safe-area-inset-top)) 10px max(15px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#26344423,#27140b00 40%,#29160d66),url('assets/stall.webp') center top/cover no-repeat;background-color:#a46a42;overflow:hidden}
+header{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:6px;text-align:center;margin-bottom:8px}.head{position:relative}.head span{font-family:serif;background:#f9d7a0;display:inline-block;font-weight:bold;line-height:1.3;border-radius:18px;padding:3px 12px;box-shadow:0 2px 2px #57372555;border:1px dashed #b97842}h1{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;color:#47251c;text-shadow:0 1px #fff6dc;font-size:clamp(24px,6.5vw,39px);margin:4px 0 0;background:linear-gradient(135deg,#f7dba8,#ffe7bc);border:2px solid #f9e2b4;outline:1px dashed #ad7148;outline-offset:-5px;padding:9px 5px;border-radius:30% 25% 26% 26%/30% 45% 38% 45%;box-shadow:0 4px 0 #74462955}.circle{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--cream);color:var(--ink);text-decoration:none;text-align:center;font-size:25px;box-shadow:0 3px 0 #7b4738}.stats{display:flex;gap:10px;justify-content:center}.badge{background:var(--cream);border-radius:19px;border:2px solid #f5ce8e;outline:1px dashed #ad7445;outline-offset:-5px;padding:6px 15px;box-shadow:0 3px 3px #65432766;font-size:14px}.badge strong{font-size:22px;color:#a33b29;font-weight:900;font-variant-numeric:tabular-nums}.badge.warn{animation:warn .65s infinite alternate}
+.stall{display:flex;align-items:end;justify-content:space-evenly;gap:6px;height:clamp(95px,28vw,154px);position:relative;margin:14px 0 3px}.actor,.customer{position:relative;height:100%;width:33%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;overflow:visible}.actor{width:39%;z-index:2}.actor img,.customer img{height:100%;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 2px #4b362f45)}.customer img{height:76%;animation:bob 2s infinite ease-in-out alternate}.customer:nth-child(3) img{animation-delay:.5s}.name{background:#f8d7a0e8;border-radius:6px;padding:1px 9px;font-size:11px;white-space:nowrap;margin-top:-6px;z-index:2}.talk{position:absolute;top:0;left:10%;max-width:100%;font-size:14px;line-height:1.1;white-space:nowrap;background:#fff3cf;border-radius:14px;padding:5px 8px;z-index:4;box-shadow:0 2px 2px #83573455}.talk:after{content:"";position:absolute;bottom:-6px;left:17px;border-top:7px solid #fff3cf;border-right:5px solid transparent;border-left:5px solid transparent}.actor.work img{animation:stir .28s ease-in-out 2}.actor.celebrate img{animation:bob .6s infinite alternate}.order{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#ffe3b0,#f6d39b);border:2px solid #efc486;padding:6px 10px;justify-content:space-between;border-radius:10px;box-shadow:0 3px 4px #4a241a80}.order .tiny{font-size:11px;display:block;color:#916147}.order strong{font-size:15px}.takeout{display:flex;gap:7px;background:#e4ba7d;padding:4px;border:1px dashed #956742;border-radius:6px}.takeout i{width:24px;height:24px;border-radius:100%;background:#f0d7ab;border:1px dashed #b58c60}.takeout i.filled{background:radial-gradient(circle at 30% 30%,#ffe9b1,#e7943b 60%,#a95622);border:2px solid #d18037}.counter{display:grid;grid-template-columns:11% minmax(0,1fr) 11%;gap:6px;align-items:center;margin-top:8px}
+.grill{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px;background:linear-gradient(135deg,#252c30,#3c3d3e 45%,#171f24);border:5px solid #735247;outline:1px dashed #d6a46c;outline-offset:-10px;border-radius:20px;box-shadow:0 6px 0 #4a2c21,0 8px 15px #291b1b66}
+.well{width:100%;aspect-ratio:1;position:relative;display:grid;place-items:center;background:#1e2427;border:3px solid #555055;border-radius:50%;box-shadow:inset 0 6px 8px #070a0b,inset 0 -2px 2px #7e736355;isolation:isolate;transition:border-color .13s,transform .15s}
+.well.selected{border-color:#ffdf73;outline:2px dashed #ffdc62;outline-offset:2px}.well.ready{animation:glow 1.1s infinite alternate}.well.burnt{border-color:#f18365}.well:active{transform:scale(.96)}.ball{position:absolute;inset:4%;border-radius:50%;display:grid;place-items:center;box-shadow:inset -3px -7px 8px #78421b70,inset 2px 3px 5px #fff1c955,0 3px 3px #0008;transition:background .25s;background:radial-gradient(ellipse at 34% 25%,#fff2c2,#f0bb65 74%,#bb8038);overflow:hidden}.ball.raw:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 30%,#708646 0 5%,transparent 5.8%),radial-gradient(circle at 70% 24%,#687c42 0 4%,transparent 5%),radial-gradient(circle at 68% 68%,#65803c 0 5%,transparent 5.8%),radial-gradient(circle at 34% 72%,#a36b35 0 3%,transparent 4%),radial-gradient(ellipse at 45% 50%,#e4a196 0 17%,#be6756 18% 23%,transparent 25%);opacity:.93}.ball.golden{background:radial-gradient(circle at 46% 30%,#3a6927 0 3%,transparent 5%),radial-gradient(ellipse at 25% 32%,#bc6729 0 4%,transparent 7%),radial-gradient(ellipse at 74% 52%,#a85b26 0 6%,transparent 10%),radial-gradient(circle at 44% 67%,#d37d2c 0 5%,transparent 10%),radial-gradient(circle at 30% 23%,#ffe9aa,#e1a34d 48%,#bf742c 76%,#8b461d);box-shadow:inset -3px -7px 8px #78421b70,inset 2px 3px 5px #fff1c955,0 3px 3px #0008}.ball.burnt{background:radial-gradient(ellipse at 35% 25%,#8e512e,#5b3025 45%,#2a2224 90%)}.ball.burnt:before{content:"╳";color:#e0996f;font-size:24px;font-weight:bold}.well-label{position:absolute;bottom:2%;z-index:2;background:#111b20cc;color:#fff1ca;border-radius:8px;padding:2px 5px;font-size:10px;line-height:1.15;white-space:nowrap}.well.empty:before{content:"+";font-size:24px;color:#7b7d7b}.bar{position:absolute;top:5%;width:56%;height:4px;border-radius:5px;background:#42362a;overflow:hidden;z-index:2}.bar i{display:block;height:100%;background:#ffdb66;border-radius:5px;width:0}.steam{position:absolute;top:-13%;width:5px;border-radius:100%;height:50%;background:#fff4dd80;transform:rotate(18deg);filter:blur(2px);animation:steam 1.8s infinite;pointer-events:none}
+.ingredient{display:grid;gap:7px}.ingredient>div{aspect-ratio:.9;position:relative;border-radius:9px;border:3px solid #e7bb7a;background:#f8ddb0;box-shadow:0 2px 2px #321a15;display:grid;place-items:center}.octopus,.scallion{display:flex!important;flex-wrap:wrap;align-content:center;justify-content:center;gap:1px;padding:2px}.octopus i{width:11px;height:11px;background:#eeb4a8;border:2px solid #b15c54;border-radius:5px}.scallion i{width:10px;height:10px;background:#d0c684;border:3px solid #758c48;border-radius:50%}.ingredient .sauce{background:radial-gradient(circle,#724023 0 55%,#ebbf8b 57%);font-size:12px;color:#ffdaa2}.box{color:#b15d47;font-size:22px;transform:rotate(4deg);font-family:serif}
+.feedback{text-align:center;margin:12px auto 6px;color:#fff5d4;background:#3e2b21c9;font-size:14px;padding:5px 7px;border-radius:8px;min-height:29px;max-width:93%;line-height:1.4}.actions{display:flex;gap:7px;justify-content:center;margin:3px 0}.actions button{flex:1;white-space:nowrap;border:2px solid #eebf79;outline:1px dashed #a4693b;outline-offset:-5px;background:linear-gradient(140deg,#ffe8b8,#f4c98c);border-radius:16px;box-shadow:0 4px 0 #79402c;font-size:clamp(14px,4.5vw,24px);min-height:51px;display:flex;gap:4px;align-items:center;justify-content:center}.actions button span{font-size:25px;color:#98612f}.actions button.recommended{background:linear-gradient(#c86c47,#a9472e);color:#fff5d5;outline-color:#f9c78e}.actions button.recommended span{color:#ffdf77}.actions button:active{transform:translateY(3px);box-shadow:0 1px 0 #79402c}.tip{color:#fff6d8;text-shadow:0 1px 3px #382219;font-family:serif;text-align:center;line-height:1.3;margin:9px 0 5px;font-size:14px}.utility{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}.utility button{font-size:12px;background:#f9e3b8;border:1px solid #b99161;border-radius:9px;min-height:35px;padding:0 9px}
+dialog{width:min(93%,460px);padding:0;border:2px solid #eed0a0;border-radius:22px;box-shadow:0 15px 60px #20232a88;color:var(--ink);background:#fff1cd;max-height:90svh;overflow:auto}dialog::backdrop{background:#1b292ece;backdrop-filter:blur(2px)}.dialog-inner{padding:18px}.dialog-inner h2{text-align:center;font-family:serif;margin:0 0 10px}.dialog-inner p{font-size:14px;line-height:1.65}.modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.modal-actions button{padding:12px 20px;border-radius:12px;background:#ad4f36;color:#fff8dd;min-height:44px;border:1px dashed #ffdfa7}.modal-actions button.secondary{background:#456b69}.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}.role{height:auto;aspect-ratio:.85;background:#f0dcae;border:2px solid #cfb787;border-radius:9px;padding:2px;font-size:12px}.role img{width:100%;height:75%;object-fit:contain}.role.chosen{border-color:#ad4f36;background:#f5cc8c}.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}.legend div{padding:8px;border-radius:9px;background:#ffdf9e;border:1px dashed #a37849}.winner{text-align:center}.winner img{height:130px;width:100%;object-fit:contain;animation:bob .6s infinite alternate}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:3}#confetti i{position:absolute;top:-10%;animation:fall 2.5s linear infinite;border-radius:50% 10%;width:12px;height:15px}
+@keyframes fall{to{transform:translate(20px,115svh) rotate(420deg)}}@keyframes bob{to{transform:translateY(-5px)}}@keyframes stir{50%{transform:rotate(-4deg) translateY(-4px)}}@keyframes glow{to{box-shadow:inset 0 6px 8px #070a0b,0 0 7px 2px #efcf66}}@keyframes warn{to{color:#a22424;background:#ffb79d}}@keyframes steam{to{transform:translate(8px,-12px) rotate(-10deg);opacity:0}}
+@media(min-width:530px){.grill{gap:9px;padding:13px}.stall{height:145px}}@media(max-height:770px) and (max-width:500px){.stall{height:88px;margin-top:7px}.grill{max-width:330px;margin:auto;gap:6px}.counter{grid-template-columns:10% 1fr 10%;gap:4px}.actions button{min-height:45px}.feedback{margin-top:9px}.tip{margin-top:7px}.game{padding-top:7px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+/* Direct-touch cooking game: each cell shows its next action, not a distant selection. */
+.game{min-height:100svh}
+.rush{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:4px 8px;margin:4px 0 1px;background:#213e48e8;border:1px dashed #d3b889;border-radius:9px;color:#fff1cc;font-size:12px;line-height:1.2;min-height:23px;font-variant-numeric:tabular-nums}
+.rush.peak{background:#9c492be8;animation:warn 1.1s alternate 3}
+.counter{margin-top:4px}
+.grill{width:100%;max-width:min(100%,max(220px,calc(100svh - 445px)));margin-inline:auto}
+.well{position:relative;overflow:visible;transition:none;touch-action:manipulation}
+.well.selected{outline:0;outline-offset:0;border-color:#555055}
+.well.empty{border-color:#79736c}
+.well.raw,.well.gold{border-color:#b58a51}
+.well.flip{border:3px solid #ffd86f;box-shadow:0 0 9px #ffcd6b,inset 0 3px 6px #403326;animation:readyPulse .8s infinite alternate}
+.well.box{border:3px solid #9be58d;box-shadow:0 0 10px #91dc84,inset 0 3px 6px #335a37;animation:readyPulse .8s infinite alternate}
+.well.flip .well-label{background:#fbd26a;color:#4d331e}
+.well.box .well-label{background:#a7dc97;color:#16351f}
+.well.urgent{border-color:#ff6240!important;box-shadow:0 0 10px #ff6048!important;animation:danger .7s infinite alternate}
+.well.locked{opacity:.48;pointer-events:none}
+.well.tutorial.empty{border-color:#ffe29d;box-shadow:0 0 8px #ffcf68;animation:readyPulse 1s infinite alternate}
+.well-label{font-size:clamp(10px,2.8vw,13px);min-width:75%;text-align:center;font-weight:850;bottom:0;padding:3px 2px;letter-spacing:-.4px}
+.bar{top:7%}
+.steam{top:-30%;height:45%;width:8px;filter:blur(2.4px);animation:steam 1.1s infinite;z-index:1}
+.feedback{height:34px;min-height:34px;display:flex;align-items:center;justify-content:center;margin-top:7px;line-height:1.15}
+.actions button{min-height:42px;font-size:clamp(12px,3.6vw,16px);opacity:.84}
+.actions button span{font-size:19px}
+.actions button.recommended{opacity:1}
+.tip{margin:6px 0 4px}
+.stall{margin-top:7px}
+.utility button{min-height:31px}
+.takeout i{width:19px;height:19px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;background:#edd7a0;padding:8px;border-radius:14px;border:1px dashed #ae794a}
+.steps div{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}
+.steps b{font-size:13px}
+.demo{width:49px;height:49px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:#263237;color:#ffe3a4;border:3px solid #605856;box-shadow:inset 0 3px 5px #0e1517}
+.rawdemo{background:radial-gradient(circle at 30% 25%,#fff2ba,#efb258);color:#72401d;border-color:#ffcb63;box-shadow:0 0 5px #e6a144}
+.golddemo{background:radial-gradient(circle at 30% 25%,#ffcd70,#ae5421);color:#164d2a;border-color:#92d680;box-shadow:0 0 5px #95ba6d}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.foodfx{position:absolute;width:1px;height:1px;pointer-events:none}
+.foodfx b,.foodfx i,.foodfx small{position:absolute;display:block}
+.foodfx.pour b{height:8px;width:38px;left:-8px;top:-28px;border-radius:15px;background:#e5b36d;border:1px solid #865931;transform:rotate(-45deg);animation:pourMotion .45s ease-out both}
+.foodfx.pour i{width:14px;height:22px;border-radius:30% 60% 40% 50%;background:#ffe3a1;top:-22px;left:-7px;box-shadow:1px 2px #c2965d;animation:pourDrop .5s ease-in both}
+.foodfx.flip b{width:5px;height:67px;background:linear-gradient(90deg,#af8248,#f6dca2 55%,#946139);border-radius:3px;left:-3px;top:-57px;transform-origin:center bottom;animation:skewerFlip .5s ease both}
+.foodfx.flip i{width:25px;height:17px;border-radius:50%;background:#f7c397;border:1px solid #d09771;top:-61px;left:-8px;animation:handFlip .5s ease both}
+.foodfx.pack b{width:35px;height:35px;border-radius:50%;left:-17px;top:-17px;background:radial-gradient(circle at 33% 25%,#ffecba,#df9a43 42%,#a45b20 84%);box-shadow:0 5px 10px #2219;animation:ballFly .62s ease-out both}
+.foodfx.pack small{color:#fff8d0;font-size:15px;font-weight:900;white-space:nowrap;text-shadow:0 1px 3px #482d1b;animation:floatScore .7s ease-out both}
+@keyframes readyPulse{to{filter:brightness(1.18)}}@keyframes danger{to{filter:brightness(1.38)}}@keyframes pourMotion{0%{opacity:0;transform:translate(30px,-40px) rotate(-10deg)}45%{opacity:1;transform:rotate(-65deg)}100%{opacity:0;transform:translate(20px,-15px) rotate(-25deg)}}@keyframes pourDrop{0%{opacity:0;transform:translateY(-20px) scale(.5)}55%{opacity:1}100%{opacity:0;transform:translateY(21px) scale(1.4,.35)}}@keyframes skewerFlip{0%{opacity:0;transform:rotate(48deg) translateY(-40px)}45%{opacity:1;transform:rotate(-35deg)}100%{opacity:0;transform:rotate(48deg) translateY(-38px)}}@keyframes handFlip{0%{opacity:0;transform:translate(30px,-30px)}60%{opacity:1;transform:translate(9px,7px) rotate(-30deg)}100%{opacity:0;transform:translate(28px,-28px)}}@keyframes ballFly{0%{transform:scale(1.3)}60%{opacity:.9;transform:translate(40px,-100px) rotate(170deg) scale(.8)}100%{opacity:0;transform:translate(75px,-180px) rotate(300deg) scale(.45)}}@keyframes floatScore{to{opacity:0;transform:translateY(-70px)}}
+@media(max-height:785px) and (max-width:500px){h1{font-size:clamp(20px,6vw,29px);padding:7px 4px}header{margin-bottom:5px}.badge{padding:4px 12px}.badge strong{font-size:20px}.stall{height:76px;margin-top:5px}.order{padding:4px 9px}.grill{padding:7px;gap:5px;max-width:min(100%,max(225px,calc(100svh - 385px)))}.feedback{height:30px;min-height:30px;margin-top:6px}.actions button{min-height:36px}.tip{font-size:12px}}
+@media(max-height:670px) and (max-width:500px){.stall{height:63px}.game{padding-top:4px}.head span{font-size:12px}.rush{min-height:21px;padding:3px 5px}.grill{max-width:225px}.utility{gap:3px}.utility button{font-size:11px;padding:0 6px;min-height:29px}}
+.settings-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 15px}.settings-panel button{font-size:15px;background:#f4d5a1;border:1px dashed #ac7c49;border-radius:13px;min-height:50px;color:#4c2a1b;padding:8px}.settings-panel button span{margin-left:4px;color:#ac4b34;font-size:20px}.settings-note{text-align:center}.volume{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;background:#f2d69e;border-radius:10px;padding:8px 10px}.volume input{width:100%;accent-color:#c45b3f;min-height:32px}.volume{white-space:nowrap}header .circle{width:42px;height:42px}header{grid-template-columns:42px 1fr 42px}
+/* Individually illustrated food/supply cutouts and chef-twelve layer. */
+.stall{height:clamp(128px,36vw,180px);align-items:flex-end;gap:0;overflow:visible;position:relative;margin-block:4px 0;isolation:isolate;padding-bottom:4px}.stall:after{content:"";position:absolute;height:13px;bottom:0;left:0;right:0;border-top:3px solid #e4ac6f;background:linear-gradient(180deg,#a7603d,#81412c);border-radius:2px;box-shadow:0 3px 4px #62332366;z-index:1}.actor{width:48%;z-index:2;overflow:visible}.actor img{width:130%;height:100%;object-position:center bottom;object-fit:contain;transform-origin:bottom center;z-index:2}.customer{width:26%;z-index:0}.customer img{height:90%;object-position:bottom;object-fit:contain}.customer:nth-child(3) img{height:87%}.actor .name{position:absolute;bottom:4px;left:27%;z-index:4}.customer .name{position:absolute;bottom:0;z-index:4}.talk{left:0;top:0;z-index:5}.actor.work img{animation:chefMotion .4s ease-in-out 1}.name{background:#fbdfadee}
+@keyframes chefMotion{30%{transform:rotate(-5deg) translate(6px,2px)}65%{transform:rotate(3deg) translate(-2px,0)}}
+.ingredient{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;align-self:stretch;min-width:0}.ingredient img{width:125%;height:auto;max-height:30%;object-fit:contain;filter:drop-shadow(1px 3px 1px #54281877);z-index:2}.ingredient.right img{width:115%}.ingredient.left img:nth-child(1){transform:rotate(-7deg)}.ingredient.left img:nth-child(2){transform:rotate(5deg)}.ingredient.right img:nth-child(1){transform:rotate(9deg)}
+.counter{grid-template-columns:13% minmax(0,1fr) 13%;gap:2px}
+.grill{background:linear-gradient(135deg,#292b35,#3d3439 45%,#27232d);box-shadow:0 6px 0 #4a2c21,0 8px 15px #291b1b66,inset 0 0 10px #b3734e;position:relative;z-index:1}
+.food-sprite{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(1px 4px 2px #0008);pointer-events:none;z-index:1;animation:foodPop .18s ease-out both}
+@keyframes foodPop{from{transform:scale(.83)}to{transform:scale(1)}}
+.well.raw .food-sprite,.well.flip .food-sprite{transform:scale(.94)}
+.well-label,.bar{z-index:3}.steam{z-index:2}
+.takeout i.filled{background:transparent url('assets/art/done.webp') center/contain no-repeat;border:0}
+.actions button img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(1px 2px 1px #72502d55)}
+.demo img{width:95%;height:95%;object-fit:contain}
+.foodfx img{position:absolute;width:67px;height:67px;object-fit:contain;left:-17px;top:-51px;transform-origin:center bottom;filter:drop-shadow(0 2px 2px #0005)}
+.foodfx.pour img{animation:pourMotion .5s ease-out both}
+.foodfx.flip img{animation:skewerFlip .54s ease both}
+.foodfx.pack b{background:transparent url('assets/art/done.webp') center/contain no-repeat;box-shadow:none}
+@media(max-height:785px) and (max-width:500px){.stall{height:102px}.grill{max-width:min(100%,max(225px,calc(100svh - 405px)))}.actions button img{width:26px;height:26px}}
+@media(max-height:670px) and (max-width:500px){.stall{height:88px}.grill{max-width:225px}.actions button img{width:22px;height:22px}}
+/* Reference-composition: roof above the figures, three grounded customers, cook leaning in foreground. */
+.game{background-position:center top,center -40px;background-size:100% 100%,100% auto;background-color:#27313d}
+header{margin-top:3px}header h1{font-size:clamp(26px,7.4vw,43px);padding:11px 2px;font-weight:900;line-height:1.21;box-shadow:0 4px 0 #a96440aa,0 6px 5px #522a2866}
+.head span{font-size:clamp(17px,5vw,24px);border:2px solid #ffd69b;color:#603022;font-weight:900;padding:2px 15px}.badge{font-family:"Noto Serif TC","Songti TC",serif;display:flex;align-items:center;gap:5px;justify-content:center;border:2px solid #ffdda4;font-weight:900;letter-spacing:.1em;padding:6px 10px}.hud-icon{font-family:serif;font-size:19px;font-weight:900;margin-right:2px}.badge strong{font-size:23px}
+.stall{height:clamp(145px,43vw,205px);margin-top:4px;padding:0;overflow:visible;position:relative}
+.stall:after{height:17px;bottom:0;left:0;right:0;z-index:1}
+.stall .actor{position:absolute;bottom:0;left:-2%;width:48%;height:100%;z-index:3}.stall .actor img{height:100%;width:113%;margin:0;object-position:bottom center;filter:drop-shadow(0 3px 2px #492f2655)}
+.stall .customer{position:absolute;bottom:9px;height:78%;width:31%;z-index:0;overflow:visible;align-items:center;justify-content:flex-end}
+.stall .customer:nth-child(2){left:38%;bottom:10px;height:82%}
+.stall .customer:nth-child(3){left:59%;bottom:10px;height:67%}
+.stall .customer:nth-child(4){left:76%;bottom:10px;height:83%}
+.stall .customer img{width:100%;height:100%;object-fit:contain;object-position:bottom;animation:bob 2s infinite alternate;transform-origin:bottom}
+.stall .customer .name{font-size:9px;padding:1px 5px;bottom:-11px;border-radius:5px}
+.stall .actor .name{bottom:-3px;left:30%}
+.stall .talk{top:-8px;left:50%;max-width:100px;white-space:normal;text-align:center;line-height:1.2;font-size:11px;filter:drop-shadow(0 1px 0 #4627);pointer-events:none}
+.order{padding:3px 9px;line-height:1.05;border-radius:8px;min-height:30px;gap:5px;margin-top:5px}.order strong{font-size:12px}.order .tiny{display:none}.takeout{padding:2px;gap:3px}.takeout i{width:15px;height:15px}.order #boxed{font-size:12px}.rush{margin:3px 0 1px;min-height:20px;font-size:11px;padding:3px 7px}
+.counter{position:relative;grid-template-columns:14% minmax(0,1fr) 14%;gap:2px}
+.ingredient img{width:140%;max-height:30%}.ingredient.right img{width:130%}
+#serving-box{position:relative;width:150%;max-height:36%;isolation:isolate;transform:translateX(-6%) rotate(3deg);z-index:5}#serving-box #servingArt{width:100%;max-height:none;height:auto;object-fit:contain;display:block;filter:drop-shadow(1px 2px 2px #26170f7f)}
+#boxBalls{display:grid;grid-template-columns:repeat(2,1fr);gap:0;position:absolute;left:15%;right:15%;top:53%;height:40%;align-content:end;z-index:2;overflow:hidden}#boxBalls img{width:100%;max-height:none;height:auto;object-fit:contain;filter:none;transform:none}
+#serving-box.served #boxBalls{display:none}#serving-box.served{animation:boxCelebrate .7s ease-in-out}
+@keyframes boxCelebrate{50%{transform:translate(-6%,-4px) rotate(-6deg) scale(1.13)}}
+.actions{gap:5px}.actions button{font-family:"Noto Serif TC","Songti TC",serif;font-weight:850;font-size:clamp(14px,4.3vw,20px);min-height:50px;box-shadow:0 3px 0 #79402c}.actions button img{width:39px;height:39px;flex-shrink:0}.actions button.recommended{box-shadow:0 4px 0 #79402c,0 0 0 1px #f6c66b}
+@media(max-height:785px) and (max-width:500px){.stall{height:123px}.stall .talk{top:-5px;font-size:10px}header h1{font-size:26px;padding:7px 2px}.head span{font-size:17px}.badge{padding:4px 8px}.badge strong{font-size:20px}.grill{max-width:min(100%,max(223px,calc(100svh - 408px)))}.actions button{min-height:42px}.actions button img{width:31px;height:31px}}
+@media(max-height:670px) and (max-width:500px){.stall{height:99px}.stall .talk{font-size:10px;max-width:70px}.grill{max-width:225px}.actions button{min-height:36px}.actions button img{width:25px;height:25px}.game{background-position:center top,center -35px}}
+/* Composited, event-specific paper action animation layers. */
+.foodfx{z-index:4}
+.foodfx img{position:absolute;object-fit:contain;pointer-events:none;width:auto;height:auto;opacity:0;animation:none;filter:drop-shadow(0 2px 1px #2d211a55)}
+.foodfx .pour-hand{width:124px;height:124px;left:-31px;top:-120px;transform-origin:25% 85%;z-index:4;animation:ladleAction .55s ease-out both}
+.foodfx .batter-stream{width:22px;height:48px;left:-10px;top:-48px;z-index:3;animation:streamAction .49s .06s ease-in both}
+.foodfx .sprinkle-hand{width:90px;height:90px;left:-19px;top:-87px;z-index:4;animation:sprinkleAction .55s .40s ease-out both}
+.foodfx .octopus-fall{width:22px;height:22px;left:3px;top:-4px;z-index:5;animation:pieceFall .43s .43s ease-out both}
+.foodfx .green-fall{width:18px;height:18px;left:-15px;top:-3px;z-index:5;animation:pieceFall .40s .51s ease-out both}
+.foodfx .green-fall.two{left:7px;top:9px;animation-delay:.60s}
+.well.anim-pour .food-sprite{animation:batterReveal .95s ease-out both}
+.foodfx .flip-hand{width:124px;height:124px;left:-111px;top:-108px;transform-origin:90% 87%;z-index:5;animation:pickTurn .66s ease-in-out both}
+.foodfx .turn-ball{width:var(--well);height:var(--well);left:calc(var(--well)/-2);top:calc(var(--well)/-2);z-index:3;animation:rollingBall .55s ease-in-out both}
+.well.anim-flip .food-sprite{animation:hiddenTurn .6s ease both}
+.foodfx .brush-hand{width:113px;height:113px;left:-96px;top:-100px;transform-origin:92% 92%;z-index:5;animation:brushAction .55s ease-out both}
+.foodfx .sauce-drizzle{width:40px;height:25px;left:-20px;top:-13px;z-index:4;animation:drizzleAction .5s .17s ease both}
+.foodfx .sauce-ball{width:var(--well);height:var(--well);left:calc(var(--well)/-2);top:calc(var(--well)/-2);z-index:3;animation:ballBox 1s ease-in-out both}
+.foodfx.pack small{animation:floatScore .55s .59s ease-out both;opacity:0;top:-10px;left:-4px}
+.well.anim-pack:before{visibility:hidden}
+@keyframes ladleAction{0%{opacity:0;transform:translate(18px,-40px) rotate(18deg)}25%{opacity:1;transform:translate(0,-7px) rotate(-8deg)}62%{opacity:1;transform:translate(-3px,8px) rotate(-28deg)}100%{opacity:0;transform:translate(17px,-34px) rotate(7deg)}}
+@keyframes streamAction{0%{opacity:0;transform:translateY(-14px) scaleY(.3)}30%{opacity:1;transform:translateY(-5px) scaleY(.8)}70%{opacity:1;transform:translateY(4px) scaleY(1.05)}100%{opacity:0;transform:translateY(24px) scaleY(.2)}}
+@keyframes sprinkleAction{0%{opacity:0;transform:translate(30px,-30px) rotate(-25deg)}40%,61%{opacity:1;transform:translate(-4px,5px) rotate(12deg)}to{opacity:0;transform:translate(22px,-25px) rotate(-18deg)}}
+@keyframes pieceFall{0%{opacity:0;transform:translate(19px,-48px) rotate(-30deg) scale(.65)}20%{opacity:1}70%{opacity:1;transform:translate(0,0) rotate(70deg)}100%{opacity:0;transform:translate(0,5px) scale(.8)}}
+@keyframes batterReveal{0%{opacity:0;transform:scale(.1,.1)}27%{opacity:.7;transform:scale(.7,.7)}45%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}
+@keyframes pickTurn{0%{opacity:0;transform:translate(-14px,-24px) rotate(-22deg)}24%{opacity:1;transform:translate(0,0) rotate(0deg)}60%{opacity:1;transform:translate(4px,-4px) rotate(37deg)}to{opacity:0;transform:translate(-12px,-20px) rotate(-20deg)}}
+@keyframes rollingBall{0%{opacity:1;transform:rotateX(0deg) scale(1)}45%{opacity:1;transform:translateY(-13px) rotateX(90deg) rotate(90deg) scale(1.12)}90%{opacity:1;transform:rotateX(0deg) rotate(180deg) scale(1)}100%{opacity:0}}
+@keyframes hiddenTurn{0%,72%{opacity:0}100%{opacity:1}}
+@keyframes brushAction{0%{opacity:0;transform:translate(-16px,-22px) rotate(18deg)}22%{opacity:1;transform:translate(-4px,0) rotate(0)}67%{opacity:1;transform:translate(8px,5px) rotate(-22deg)}100%{opacity:0;transform:translate(-14px,-32px) rotate(7deg)}}
+@keyframes drizzleAction{0%{opacity:0;clip-path:inset(0 100% 0 0)}65%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes ballBox{0%,15%{opacity:1;transform:scale(1)}45%{opacity:1;transform:translate(calc(var(--dx)*.35),calc(var(--dy)*.35 - 42px)) rotate(40deg) scale(.93)}75%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(145deg) scale(.55)}87%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(.38)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.35)}}
+.foodfx .plain-ball{width:var(--well);height:var(--well);left:calc(var(--well)/-2);top:calc(var(--well)/-2);animation:plainBeforeSauce .45s linear both;z-index:2}
+.foodfx .brush-hand{animation:brushDip .73s ease-out both}
+.foodfx .sauce-drizzle{animation:drizzleAction .4s .31s ease both}
+.foodfx .sauce-ball{animation:ballBoxAfterSauce 1.3s ease-in-out both}
+.foodfx.pack small{animation:scoreAfterPack .45s .80s ease-out both}
+@keyframes plainBeforeSauce{0%,78%{opacity:1}100%{opacity:0}}
+@keyframes brushDip{0%{opacity:0;transform:translate(calc(var(--sx) - 8px),calc(var(--sy) - 18px)) rotate(-16deg)}15%{opacity:1;transform:translate(var(--sx),var(--sy)) rotate(5deg)}30%{opacity:1;transform:translate(calc(var(--sx) + 4px),calc(var(--sy) - 12px)) rotate(-15deg)}53%{opacity:1;transform:translate(-5px,-8px) rotate(12deg)}78%{opacity:1;transform:translate(10px,4px) rotate(-14deg)}100%{opacity:0;transform:translate(-9px,-32px) rotate(10deg)}}
+@keyframes ballBoxAfterSauce{0%,28%{opacity:0;transform:scale(1)}34%,50%{opacity:1;transform:scale(1)}67%{opacity:1;transform:translate(calc(var(--dx)*.35),calc(var(--dy)*.35 - 42px)) rotate(40deg) scale(.9)}91%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(145deg) scale(.46)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+@keyframes scoreAfterPack{0%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+/* Specific selectors override the older simple preview effects. */
+.foodfx.pour img.pour-hand{animation:ladleAction .55s ease-out both}
+.foodfx.pour img.batter-stream{animation:streamAction .49s .06s ease-in both}
+.foodfx.pour img.sprinkle-hand{animation:sprinkleAction .55s .40s ease-out both}
+.foodfx.pour img.octopus-fall{animation:pieceFall .43s .43s ease-out both}
+.foodfx.pour img.green-fall{animation:pieceFall .40s .51s ease-out both}
+.foodfx.pour img.green-fall.two{animation-delay:.60s}
+.foodfx.flip img.flip-hand{animation:pickTurn .66s ease-in-out both}
+.foodfx.flip img.turn-ball{animation:rollingBall .55s ease-in-out both}
+/* Fit the complete kitchen into the visible screen, including touch controls. */
+.game{width:min(100%,580px,59dvh);height:100dvh;min-height:0;display:flex;flex-direction:column;padding:max(7px,env(safe-area-inset-top)) 10px max(9px,env(safe-area-inset-bottom));overflow:hidden}
+.game>header,.game>.stats,.game>.stall,.game>.order,.game>.rush,.game>.feedback,.game>.actions,.game>.tip{flex-shrink:0}
+header{margin-top:0;margin-bottom:5px;grid-template-columns:44px 1fr 44px}header .circle{width:44px;height:44px}.head span{font-size:clamp(16px,2.4dvh,23px)}header h1{font-size:clamp(24px,4dvh,39px);padding:7px 2px}
+.stall{height:clamp(100px,19dvh,175px)}
+.counter{flex:1 1 auto;min-height:0;align-items:center;margin-top:3px;grid-template-rows:minmax(0,1fr)}
+.counter .grill{height:100%;width:auto;max-width:100%;aspect-ratio:1;max-height:100%;min-width:0;min-height:0;justify-self:center;align-self:center;grid-template-rows:repeat(3,minmax(0,1fr));padding:8px;gap:6px}
+.counter .well{width:100%;height:100%;min-height:0;min-width:0;aspect-ratio:auto}
+.counter .ingredient{height:100%;min-height:0;overflow:visible}
+.counter .ingredient img{min-height:0;max-height:28%}
+.counter .ingredient #servingArt{max-height:none}
+.feedback{margin-top:5px;margin-bottom:3px;height:30px;min-height:30px;font-size:12px}
+.actions{margin:2px 0 0}.actions button{min-height:46px;font-size:clamp(13px,2.3dvh,19px)}.actions button img{width:30px;height:30px}
+.tip{margin:6px 0 0;font-size:12px}
+@media(max-height:745px){.game{width:min(100%,580px,64dvh);padding-inline:8px}.stall{height:clamp(88px,16dvh,120px)}header h1{font-size:clamp(20px,3.6dvh,28px);padding:6px 2px}.head span{font-size:16px}.badge{padding:3px 8px;font-size:12px}.badge strong{font-size:20px}.counter .grill{padding:6px;gap:5px}.feedback{height:28px;min-height:28px}.actions button{min-height:44px}.actions button img{width:27px;height:27px}.tip{font-size:11px;margin-top:4px}}
+@media(max-height:570px){.game{height:auto;min-height:100dvh;overflow:visible;width:min(100%,390px)}.counter{height:240px;flex:none}.game>.stall{height:93px}}
+/* Each order is a short story: guests enter, order, eat, and leave. */
+.stall .guest-talk{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:3px 5px;border-radius:9px;background:#fff1d2;border:1px solid #dcad67;color:#643626;white-space:nowrap;font-size:clamp(9px,2.6vw,12px);font-weight:850;line-height:1.05;z-index:8;box-shadow:0 2px 3px #4227;pointer-events:none}
+.stall .guest-talk:empty{display:none}.stall .guest-talk:not(:empty):after{content:'';position:absolute;left:45%;bottom:-5px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #fff1d2}
+.stall .customer:nth-child(3) .guest-talk{top:-9px}.stall .customer:nth-child(4) .guest-talk{left:37%}
+.stall .customer.arriving{animation:guestEnter .9s var(--delay) ease-out both}
+.stall .customer.arriving img,.stall .customer.departing img{animation:guestWalk .19s infinite alternate}
+.stall .customer.arriving .guest-talk{animation:guestSpeak .35s calc(.78s + var(--delay)) both}
+.stall .customer.departing{animation:guestExit .87s var(--delay) ease-in both}
+.stall .customer.eating img{animation:guestChew .31s var(--delay) infinite alternate;transform-origin:center 70%}
+.stall .customer.eating .guest-talk{animation:guestSpeak .45s calc(.1s + var(--delay)) both}
+.game.scene-paused .stall .customer,.game.scene-paused .stall .customer img,.game.scene-paused .guest-talk{animation-play-state:paused!important}
+@keyframes guestEnter{0%{transform:translateX(300%);opacity:0}12%{opacity:1}100%{transform:translateX(0);opacity:1}}
+@keyframes guestWalk{0%{transform:translateY(0) rotate(-2deg)}100%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes guestExit{0%{transform:translateX(0);opacity:1}85%{opacity:1}100%{transform:translateX(320%);opacity:0}}
+@keyframes guestSpeak{from{opacity:0;transform:translateX(-50%) scale(.65)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes guestChew{0%{transform:scaleX(1.01) scaleY(1) rotate(-1deg)}100%{transform:scaleX(.99) scaleY(.98) rotate(1deg)}}
+/* Six real guests, two independent service areas at the same counter. */
+.stall{height:clamp(168px,28dvh,247px);margin-top:6px}
+.stall .actor{width:43%;left:-5%;height:83%;z-index:3}
+.stall .actor img{width:120%}
+.stall .actor .talk{top:-15px;left:32%;max-width:110px}
+.guest-bank{position:absolute;left:39%;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:0;z-index:2;align-items:end;isolation:isolate}
+.takeaway-bank{top:10px;height:44%;z-index:0}
+.dine-bank{bottom:8px;height:49%;z-index:2}
+.bank-label{position:absolute;left:4px;top:-13px;font-size:9px;white-space:nowrap;color:#5d351f;background:#f5cb88;border-radius:5px;padding:1px 5px;border:1px solid #bd7c4f}
+.guest-bank:after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:5px;border-radius:2px;background:linear-gradient(#e0a56c,#89502e);z-index:-1}
+.stall .guest-bank .customer{position:relative;width:100%;height:100%;min-height:0;left:auto;bottom:auto;z-index:initial;align-items:center;justify-content:end;overflow:visible}
+.stall .guest-bank .customer img{width:115%;height:100%;object-position:bottom;object-fit:contain;animation:none}
+.stall .guest-bank .customer .name{bottom:0;font-size:9px;left:auto;max-width:100%;padding:1px 3px}
+.stall .guest-bank .guest-talk{top:-6px;left:50%;white-space:nowrap;font-size:10px;padding:3px 4px;z-index:7;line-height:1.07}
+.stall .guest-bank .customer.current{z-index:5}
+.stall .guest-bank .customer.current img{filter:drop-shadow(0 0 4px #ffd35b) drop-shadow(0 2px 3px #321b11)}
+.stall .guest-bank .customer.current .name{background:#ffcf65;color:#663c1f;box-shadow:0 0 4px #fff1ad}
+.stall .guest-bank .customer.arriving{animation:guestEnter .9s var(--delay) ease-out both}.stall .guest-bank .customer.arriving img,.stall .guest-bank .customer.departing img{animation:guestWalk .19s infinite alternate}
+.stall .guest-bank .customer.departing{animation:guestExit .87s ease-in both}
+.stall .guest-bank .customer.eating img{animation:guestChew .31s infinite alternate}
+.stall .guest-bank .customer.impatient img{animation:guestImpatient .28s infinite alternate;filter:drop-shadow(0 0 4px #e96250)}
+.stall .guest-bank .customer.happy img{animation:guestHappy .55s ease-in-out infinite alternate}
+.stall .guest-bank .customer.happy:before{content:'♡';position:absolute;top:12%;right:0;z-index:5;font-size:22px;color:#e66069;animation:guestHeart .75s ease-in-out infinite alternate;text-shadow:0 1px #fff}
+.stall .guest-bank .customer.gone{visibility:hidden;pointer-events:none}
+@keyframes guestImpatient{0%{transform:rotate(-3deg)}100%{transform:rotate(3deg)}}@keyframes guestHappy{0%{transform:translateY(0)}100%{transform:translateY(-5px) rotate(3deg)}}@keyframes guestHeart{to{transform:translateY(-13px) scale(1.22);opacity:.3}}
+@media(max-height:745px){.stall{height:clamp(144px,25dvh,190px)}.stall .actor{height:75%}.bank-label{font-size:8px}.stall .guest-bank .guest-talk{font-size:9px}}
+.stall .dine-bank .customer .seat-base{display:none}
+.stall .dine-bank .customer.seated-pose .seat-base{display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:44%;width:100%;object-fit:contain;object-position:center bottom;animation:none;z-index:0}
+.stall .dine-bank .customer.seated-pose .guest-main{position:absolute;bottom:32%;left:0;width:100%;height:68%;object-position:bottom;z-index:1}
+.stall .dine-bank .customer.seated-pose .name{z-index:2}
+/* Roomier guest faces, reserved speech lanes, and a twelve-well rectangular iron. */
+.game{width:min(100%,580px,64dvh)}
+.stall{height:clamp(213px,32dvh,282px);margin-top:8px}
+.stall .actor{width:30%;height:77%;left:-3%}
+.stall .actor img{width:133%;height:100%;object-fit:contain}
+.stall .actor .name{left:17%;bottom:1px}
+.stall .actor .talk{top:-22px;left:12%;width:94%;max-width:100px;font-size:10px;padding:4px 5px;line-height:1.14}
+.guest-bank{left:29%;right:1%;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.takeaway-bank{top:22px;height:calc(46% - 23px)}
+.dine-bank{bottom:8px;height:calc(53% - 17px)}
+.guest-bank .bank-label{top:-20px;left:0;font-size:10px;padding:2px 5px;z-index:2}
+.stall .guest-bank .customer img{width:104%;height:100%}
+.stall .guest-bank .customer .guest-talk{top:-20px;left:50%;max-width:105px;font-size:10px;line-height:1.05;white-space:nowrap;padding:3px 5px}
+.stall .guest-bank .customer:first-of-type .guest-talk{left:40%}
+.stall .guest-bank .customer:last-child .guest-talk{left:45%}
+.stall .guest-bank .customer .guest-talk:not(:empty):after{bottom:-4px}
+.stall .guest-bank .customer .name{bottom:-2px;font-size:9px;padding:1px 3px}
+.stall .dine-bank .customer.seated-pose .guest-main{height:68%;bottom:32%;width:100%}
+.counter{grid-template-columns:9% minmax(0,1fr) 9%;gap:4px;min-height:0}
+.counter .grill{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));width:100%;height:auto;aspect-ratio:4/3;min-height:0;max-height:100%;gap:5px;padding:6px;border-width:4px;outline-offset:-7px;border-radius:17px}
+.counter .well{width:100%;height:100%;aspect-ratio:auto;border-width:2px}.well-label{font-size:clamp(9px,2.4vw,12px);padding:2px 1px;letter-spacing:-.5px}
+.counter .ingredient img{width:155%}.counter .ingredient.right img{width:145%}
+#serving-box{width:158%}
+@media(max-height:745px){.game{width:min(100%,580px,67dvh)}.stall{height:clamp(181px,29dvh,220px)}.stall .actor{height:76%}.stall .guest-bank .customer .guest-talk{font-size:9px;top:-18px}.guest-bank .bank-label{font-size:9px;top:-18px}.counter .grill{gap:4px;padding:5px}.well-label{font-size:9px}}
+@media(max-height:570px){.game>.stall{height:209px}.counter{height:231px}.game{height:auto;min-height:100dvh}}
+/* User correction: physically enlarge the existing nine cooking wells, not their count.
+   Compact title and timer reclaim vertical room for the kitchen. */
+.game>header{margin:0 0 4px;gap:4px;grid-template-columns:44px minmax(0,1fr) 44px}
+.head{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.head span{font-size:12px;line-height:1.15;padding:1px 8px;border-width:1px;border-radius:8px;box-shadow:none}
+.head h1{width:100%;font-size:clamp(20px,4.8vw,32px);padding:3px 2px;line-height:1.12;margin:3px 0 0;outline-offset:-3px;border-radius:16px}
+.stats{gap:6px}
+.stats .badge{font-family:inherit;border-radius:10px;outline-offset:-3px;padding:2px 8px;line-height:1.15;font-size:12px;gap:3px;letter-spacing:0;border-width:1px}
+.stats .badge strong{font-size:19px;line-height:1.1}
+.stats .hud-icon{font-size:16px}
+.game>.stall{height:clamp(213px,32dvh,282px);margin-top:9px}
+.counter{grid-template-columns:8% minmax(0,1fr) 8%;gap:2px}
+.counter .grill{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));width:auto;height:100%;aspect-ratio:1;max-width:100%;max-height:100%;gap:6px;padding:6px;border-width:4px;outline-offset:-7px}
+.counter .well{width:100%;height:100%;min-width:0;aspect-ratio:auto;border-width:3px}
+.counter .well-label{font-size:clamp(10px,2.6vw,13px);padding:2px 1px}
+@media(max-height:745px){.game>.stall{height:clamp(175px,28dvh,215px)}.head h1{font-size:clamp(19px,4.7vw,28px)}.head span{font-size:11px}.stats .badge{padding:2px 6px;font-size:11px}.stats .badge strong{font-size:17px}.counter .grill{gap:4px;padding:5px}}
+@media(max-height:570px){.game>.stall{height:195px}.counter{height:245px}}
+
+/* Mobile playfield priority: a full-size, nine-well iron, not twelve wells.
+   The visual grill and the actual touch targets share the same geometry. */
+.game{width:min(100%,580px);height:auto;min-height:100dvh;padding:6px 6px max(6px,env(safe-area-inset-bottom));overflow:hidden}
+.game>header{margin:0 0 2px;grid-template-columns:34px minmax(0,1fr) 34px;gap:4px}
+header .circle{width:34px;height:34px;font-size:21px}
+.head{flex-direction:row;gap:4px;white-space:nowrap}
+.head span{font-size:11px;padding:2px 4px;flex:none}
+.head h1{font-size:clamp(17px,4.5vw,28px);margin:0;padding:4px 2px;outline-offset:-2px}
+.stats{gap:5px;min-height:23px}
+.stats .badge{padding:1px 7px;font-size:11px}
+.stats .badge strong{font-size:17px}
+.game>.stall{height:clamp(142px,25dvh,226px);margin:4px 0 2px}
+.stall .actor{height:72%;width:28%}
+.guest-bank{left:28%;right:1%;gap:3px}
+.takeaway-bank{top:16px;height:calc(48% - 18px)}
+.dine-bank{bottom:5px;height:calc(51% - 16px)}
+.guest-bank .bank-label{font-size:8px;top:-14px;padding:1px 4px}
+.stall .guest-bank .customer .guest-talk{top:-16px;font-size:9px;padding:2px 4px}
+.game>.order{padding:2px 6px;min-height:28px;gap:4px}
+.order strong{font-size:12px}
+.takeout{padding:2px;gap:3px}
+.takeout i{width:17px;height:17px}
+#boxed{font-size:12px;white-space:nowrap}
+.game>.rush{min-height:19px;margin:2px 0 0;padding:2px 5px;font-size:11px}
+.game>.counter{flex:none;height:max(48dvh,calc(min(100vw,580px)*.83));min-height:0;grid-template-columns:7% minmax(0,1fr) 7%;gap:2px;margin:3px 0 0}
+.counter .grill{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;gap:5px;padding:6px;border-width:4px;outline-offset:-7px}
+.counter .well{border-radius:50%;width:100%;height:100%;min-height:0}
+.counter .well-label{font-size:clamp(10px,2.9vw,15px)}
+.counter .ingredient img{width:135%;max-width:none;object-fit:contain}
+.counter .ingredient.right img{width:132%}
+#serving-box{width:135%}
+.game>.feedback{height:auto;min-height:24px;line-height:1.2;margin:3px auto 2px;padding:4px 6px;font-size:11px}
+.game>.actions{margin:0;gap:4px}
+.actions button{min-height:39px;font-size:clamp(13px,3.7vw,20px);border-radius:12px}
+.actions button img{width:25px;height:25px}
+.game>.tip{margin:3px 0 0;font-size:10px}
+@media(min-width:501px){.game>.counter{height:max(48dvh,350px);max-height:490px}}
+@media(max-height:570px){.game>.counter{height:max(48dvh,calc(min(100vw,480px)*.83))}}
+
+/* Unified title, without a separate stage-number badge. */
+.head h1{font-size:clamp(16px,4.2vw,26px);white-space:nowrap;background:none;border:0;outline:none;box-shadow:none;color:#522e22;text-shadow:0 1px 2px #fff0c8;margin:0;padding:3px 0}
+
+.head h1 .level-number{display:inline;color:#912b22;font:inherit;font-size:.82em;letter-spacing:.01em;background:none;border:0;outline:none;box-shadow:none;border-radius:0;padding:0;margin-right:4px;text-shadow:0 1px 2px #ffe4bf}
+
+/* Direct touch: the complete grid responds on contact, with a tiny visual pulse. */
+.grill{touch-action:none;-webkit-user-select:none;user-select:none}
+.well,.well *{touch-action:none;-webkit-user-select:none;user-select:none}
+.well>*{pointer-events:none}
+.well.locked{pointer-events:auto}
+.well.tapped{filter:brightness(1.23);box-shadow:0 0 0 2px #fff1b4,inset 0 0 14px #ffffff33}
+.head h1 .level-number{color:#fff1bc;text-shadow:0 1px 2px #572e24,1px 0 #572e24,-1px 0 #572e24,0 -1px #572e24;paint-order:stroke fill;-webkit-text-stroke:1px #71392c;font-weight:950}

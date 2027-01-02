@@ -1,0 +1,246 @@
+:root{--ink:#263e45;--cream:#fff0da;--teal:#2b7580;--red:#b75343;--shadow:0 3px 0 #264b55; font-family:"Noto Serif TC","PingFang TC",serif;color:var(--ink);background:#153d4c;font-weight:750}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{display:flex;align-items:center;justify-content:center}button,select,a{font:inherit;-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #f5bf61;outline-offset:2px}
+.game{width:min(100%,520px);min-height:100svh;height:100svh;display:flex;flex-direction:column;background:#478b98;position:relative;overflow:hidden;background-image:url("assets/paper.svg");padding-top:env(safe-area-inset-top)}
+.head{z-index:3;position:relative;padding:9px 12px 6px;background-color:#397f8b;background-image:url("assets/paper.svg");box-shadow:0 4px 8px #233b4c33}.headrow{display:flex;align-items:center;justify-content:space-between}.headrow a,.headrow button{font-size:13px;text-decoration:none;color:#fff4df;border:0;background:transparent;padding:7px}.tag,h1,.stats>div{background:var(--cream);background-image:url("assets/paper.svg");box-shadow:0 2px 3px #153e5155;border:2px solid #f6d7ad;outline:1px dashed #bc9161;outline-offset:-5px;border-radius:100px}.tag{padding:6px 18px;font-size:16px;color:#583b26}h1{font-size:clamp(26px,7.6vw,39px);text-align:center;line-height:1.25;padding:9px 3px;margin:3px 3px 8px;color:#3f3029;letter-spacing:.06em;font-weight:950}
+.stats{display:grid;grid-template-columns:1.12fr 1fr 1.05fr;gap:5px}.stats>div{font-size:clamp(12px,3.6vw,17px);padding:8px 3px;text-align:center;color:#394a42;white-space:nowrap}.stats b{font-variant-numeric:tabular-nums}#hearts{color:#b64b42;letter-spacing:1px}.star{color:#e99916}.progress{height:4px;background:#d5edea55;border-radius:10px;margin:5px 8px 0;overflow:hidden}.progress i{display:block;width:0;height:100%;background:#ffd16a;transition:width .15s}
+.scene{position:relative;flex:1;min-height:265px;overflow:hidden;background:#a8d1dc url("assets/snow-scene.webp") center/100% 100% no-repeat;touch-action:none;isolation:isolate}.objects,.roadFX,.snow{position:absolute;inset:0;pointer-events:none}.roadFX{background:linear-gradient(0deg,#fff4e65e 0%,transparent 45%);z-index:0}.objects{z-index:2}.obj{position:absolute;transform:translate(-50%,-55%);will-change:left,top,width;filter:drop-shadow(0 3px 2px #52758733);pointer-events:none}.obj.star{background:url("assets/star.svg") center/contain no-repeat}.obj.rock{background:url("assets/rock.svg") center/contain no-repeat}.obj.star,.obj.rock{aspect-ratio:1.25}
+.sled{position:absolute;z-index:4;bottom:3.5%;left:50%;width:28%;height:39%;transform:translateX(-50%);will-change:left;pointer-events:none;transform-origin:center bottom}.sledbase{position:absolute;left:2%;right:2%;bottom:5%;height:42%;background:#b55243;border-radius:47% 47% 30% 30%;box-shadow:0 4px 0 #783d36,0 10px 12px #37505c66;background-image:url("assets/paper.svg");border:2px solid #d58b62;transform:perspective(130px) rotateX(-8deg)}.sledbase:before,.sledbase:after{content:"";position:absolute;width:12%;height:90%;background:#c6a57c;box-shadow:inset 0 2px 0 #e1c9a8;bottom:-23%;border-radius:5px;z-index:-1}.sledbase:before{left:19%}.sledbase:after{right:19%}.rider{position:absolute;bottom:13%;left:50%;height:108%;width:166%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 2px 1px #25313f22)}.sledfront{position:absolute;bottom:5%;left:0;right:0;height:25%;border-radius:23% 23% 36% 36%;background:#a6483b url("assets/paper.svg");border:2px solid #c2755e;outline:2px dashed #edb991;outline-offset:-8px;box-shadow:0 3px 0 #84433b}.wake{position:absolute;bottom:0;left:-15%;width:130%;height:20%;background:radial-gradient(ellipse,#ffffffbf,transparent 68%);filter:blur(2px);transform:rotate(-4deg);animation:wake .45s infinite alternate}.bubble{position:absolute;top:-7%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:#fff4df;border:1px dashed #be9466;padding:4px 8px;border-radius:12px;box-shadow:0 3px 8px #344d5366;opacity:0;transition:opacity .2s}.bubble.show{opacity:1}.sled.hit{animation:hit .3s 3}.snow{z-index:5;background-image:radial-gradient(circle at 20% 40%,#fff9 1px,transparent 2px),radial-gradient(circle at 60% 15%,#ffff 1px,transparent 2px);background-size:85px 80px,100px 120px;animation:snow 4s linear infinite;opacity:.5}
+@keyframes snow{to{background-position:50px 180px,20px 240px}}@keyframes wake{to{transform:rotate(5deg) scaleX(1.15)}}@keyframes hit{50%{transform:translateX(-50%) rotate(13deg);opacity:.45}}
+.timer,.pause{position:absolute;top:8px;z-index:9;border-radius:14px;background:#fff4dfeb;padding:6px 9px;box-shadow:0 2px 4px #163f5633;font-size:14px;border:1px solid #c8b18d}.timer{left:8px}.pause{right:8px;color:var(--ink);min-width:40px}.overlay{position:absolute;inset:0;z-index:10;background:#10354752;display:grid;place-items:center;padding:12px;overflow:auto;backdrop-filter:blur(2px)}.overlay[hidden]{display:none}.card{width:min(92%,340px);background:var(--cream) url("assets/paper.svg");border:2px solid #e7bc83;outline:1px dashed #ba8758;outline-offset:-7px;box-shadow:0 8px 20px #1f445755;border-radius:23px;padding:15px 18px;text-align:center}.resultPose{height:100px;width:100%;object-fit:contain}h2{margin:4px 0 8px;font-size:24px}p{margin:7px 0;line-height:1.6;font-size:15px}.card label{display:block;font-size:14px;margin:7px 0}select{font-size:16px;width:100%;background:#fffaf0;border:1px solid #be9461;color:var(--ink);border-radius:10px;padding:8px}.primary{display:block;width:100%;margin:10px 0 0;padding:12px;border:2px solid #e5be88;border-radius:30px;background:#a8463b url("assets/paper.svg");color:white;box-shadow:0 3px 0 #713f34;cursor:pointer;font-size:18px;outline:1px dashed #f8d8af;outline-offset:-6px}
+footer{z-index:6;background:#f7dec3 url("assets/paper.svg");padding:7px 12px max(8px,env(safe-area-inset-bottom));text-align:center;box-shadow:0 -3px 6px #3c526333}footer p{font-size:clamp(16px,4.5vw,21px);font-weight:900;color:#664a35;margin:3px 0 7px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.controls button{border:2px solid #ecce9c;border-radius:36px;color:#fff4de;padding:12px 5px;font-size:clamp(21px,6vw,30px);font-weight:900;background:var(--teal) url("assets/paper.svg");outline:2px dashed #dfd09f;outline-offset:-8px;box-shadow:var(--shadow);line-height:1.1;cursor:pointer}.controls button+button{background:var(--red) url("assets/paper.svg");box-shadow:0 3px 0 #843c33}.controls button:active{transform:translateY(2px);box-shadow:none}footer small{font-size:11px;color:#715c46;display:block;margin-top:7px}dialog{max-width:min(90vw,400px);background:var(--cream);border:2px solid #c09567;border-radius:18px;color:var(--ink);padding:22px;text-align:center}dialog::backdrop{background:#12374699}
+@media(min-height:850px){.head{padding-top:15px}h1{padding:13px 3px}.stats>div{padding:11px 3px}footer{padding:15px 15px 22px}.controls button{padding:17px 7px}}
+@media(max-height:680px){.headrow{height:30px}h1{margin:2px 4px 5px;padding:5px 3px;font-size:27px}.stats>div{padding:5px 2px}footer{padding:4px 10px 5px}footer p{font-size:15px;margin:2px 0 5px}.controls button{padding:9px 5px}.card{padding:10px 14px}.resultPose{height:70px}footer small{display:none}}
+@media(prefers-reduced-motion:reduce){.snow,.wake,.hit{animation:none}}
+.tiltbar{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;flex-wrap:wrap}.tiltbar button{font-size:13px;min-height:34px;padding:6px 10px;border-radius:16px;border:1px dashed #9a7852;background:#fff4dc;color:#3d5e62;cursor:pointer}.tiltbar button[aria-pressed=true]{background:#3b7981;color:#fff8e9}.tiltbar button[hidden],.combo[hidden],.countdown[hidden]{display:none}.tiltbar span{font-size:12px;color:#594837;min-width:66px}.controls button{touch-action:none;user-select:none;-webkit-user-select:none}.obj.bank{aspect-ratio:1.25;background:url("assets/bank.svg") center/contain no-repeat}.combo{position:absolute;top:9px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#f8d675;color:#72441f;border:2px solid #fff1b7;border-radius:20px;font-weight:900;font-size:16px;z-index:9}.combo.pop{animation:combo .28s ease-out}.countdown{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none;color:#fff1ca;font-size:100px;font-weight:950;text-shadow:0 4px 0 #a8633b,0 0 32px #173c58;animation:combo .25s ease-out}.roadFX.fast{background:linear-gradient(0deg,#fff4e66b 0%,transparent 45%);animation:wake 1s infinite alternate}.starBurst{position:absolute;font-size:32px;color:#ffc052;pointer-events:none;z-index:8;text-shadow:0 1px 1px #fff7d9;animation:burst .6s ease-out forwards}@keyframes burst{from{transform:translate(-50%,-50%) scale(.7);opacity:1}to{transform:translate(-50%,-160%) scale(1.4);opacity:0}}@keyframes combo{0%{scale:.8}50%{scale:1.12}100%{scale:1}}
+@media(max-height:680px){.tiltbar{margin-top:4px}.tiltbar button{min-height:28px;padding:3px 8px}.tiltbar span{font-size:11px}.card .resultPose{height:58px}.scene{min-height:230px}}
+.touchMode{font-weight:800}.tapzones{position:absolute;inset:30% 0 0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;z-index:3;opacity:.10;transition:opacity .6s}.tapzones span{border:1px dashed #226c83;display:flex;align-items:center;justify-content:center;font-size:15px;color:#184c60;font-weight:900;text-shadow:0 1px #fff}.tapzones.guide{opacity:.65}.tapzones.guide span{background:#c6e3e444}.tiltbar #touchMode[aria-pressed=true]{background:#3b7981;color:#fff8e9}.tiltbar{gap:4px}.tiltbar button{padding-inline:7px}.tiltbar span{min-width:0}
+/* Collision is a distinct rider animation, leaving the sled behind. */
+.sled.tumble .rider{z-index:7;transform-origin:center 55%;animation:sledTumble 1.12s cubic-bezier(.28,.68,.37,1) both;filter:drop-shadow(0 4px 3px #30485655)}
+.sled.tumble .sledbase,.sled.tumble .sledfront{animation:sledSkid .7s ease-out both}
+.sled.recovering .rider,.sled.recovering .sledfront{animation:recover .25s ease-in-out 4}
+@keyframes sledTumble{0%{transform:translateX(-50%) translateY(0) rotate(0deg)}23%{transform:translateX(calc(-50% + var(--tumble-dir,1)*32%)) translateY(-65%) rotate(calc(var(--tumble-dir,1)*100deg))}54%{transform:translateX(calc(-50% + var(--tumble-dir,1)*55%)) translateY(-80%) rotate(calc(var(--tumble-dir,1)*260deg))}82%{transform:translateX(calc(-50% + var(--tumble-dir,1)*47%)) translateY(0%) rotate(calc(var(--tumble-dir,1)*360deg))}100%{transform:translateX(calc(-50% + var(--tumble-dir,1)*48%)) translateY(18%) rotate(calc(var(--tumble-dir,1)*385deg))}}
+@keyframes sledSkid{45%{transform:rotate(calc(var(--tumble-dir,1)*-17deg)) translateX(calc(var(--tumble-dir,1)*-10%))}100%{transform:rotate(calc(var(--tumble-dir,1)*-9deg))}}
+@keyframes recover{50%{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.sled.tumble .rider{animation-duration:.8s;animation-name:gentleFall}@keyframes gentleFall{0%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(calc(-50% + var(--tumble-dir,1)*22%)) translateY(-35%)}100%{transform:translateX(calc(-50% + var(--tumble-dir,1)*45%)) translateY(9%)}}}
+/* The final art follows the paper-cut composition of the approved mockup. */
+.game{height:100dvh;min-height:0;background:#397f8b}
+.head{padding-top:5px;background-image:url("assets/snow-branch.svg"),url("assets/paper.svg");background-size:82px 70px,150px 150px;background-position:left -15px top -4px,center;background-repeat:no-repeat,repeat}
+.headrow button{font-size:24px;line-height:1;color:#5b4636;background:#fff0da url("assets/paper.svg");border-radius:50%;width:40px;height:40px;border:1px dashed #c08c62;box-shadow:0 2px 3px #153e5155}
+.headrow a{background:#275f6a95;border-radius:14px}
+h1{margin-inline:10px;border-radius:45% 40% 35% 38%/30% 32% 31% 33%;letter-spacing:.035em}
+.scene{min-height:0;background-size:100% 126%;background-position:center bottom;flex:1 1 0}
+.sled{width:33%;height:40%;bottom:3%}
+.sledbase{left:-7%;right:-7%;height:43%;bottom:0;background:transparent url("assets/sled.svg") center bottom/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;transform:none}
+.sledbase:before,.sledbase:after{display:none}
+.sledfront{left:-7%;right:-7%;bottom:4%;height:23%;background:transparent url("assets/sled-front.svg") center bottom/100% 100% no-repeat;outline:none;border:0;box-shadow:none;border-radius:0}
+.rider{height:112%;width:155%;bottom:10%}
+.shore{position:absolute;bottom:0;width:21%;height:23%;z-index:6;pointer-events:none;background:url("assets/snow-branch.svg") bottom left/contain no-repeat}
+.leftShore{left:-2%}.rightShore{right:-2%;transform:scaleX(-1)}
+footer{background-image:url("assets/snow-branch.svg"),url("assets/paper.svg");background-size:64px 62px,150px 150px;background-position:left bottom,center;background-repeat:no-repeat,repeat}
+footer p{font-size:clamp(15px,4.15vw,21px);margin:2px 0 5px}
+.controls button{min-height:49px}
+.tiltbar{min-height:34px}
+.menuButton{display:block;text-decoration:none;padding:11px;margin:8px 0 0;border:1px dashed #bc9161;border-radius:14px;background:#fdf5e5 url("assets/paper.svg");color:#334f54;width:100%;font-size:16px;text-align:center}
+dialog{overflow-y:auto;max-height:90dvh}
+.game.paused .snow,.game.paused .wake,.game.paused .sled *,.game.paused .roadFX,.game.paused .combo{animation-play-state:paused!important}
+@media(max-height:680px){.headrow{height:32px}.headrow button{width:32px;height:32px;font-size:20px;padding:2px}.tag{font-size:14px;padding:4px 15px}.stats>div{font-size:12px}.controls button{min-height:42px}.tiltbar{min-height:29px}.scene{min-height:0}}
+@media(max-height:520px){h1{font-size:20px}.tag{font-size:12px}.headrow{height:26px}.stats>div{padding:3px}.controls button{min-height:34px;font-size:18px;padding:4px}.tiltbar button{min-height:24px}.head{padding-bottom:3px}footer p{font-size:12px}.scene .card{max-height:100%;overflow:auto}.card .resultPose{display:none}}
+.scene{background-size:100% 100%;background-position:center}
+/* Seated rear view: preserve the approved family identity and layer the rim in front
+   of the lower body. This is a seated assembly, not a standing sprite on the sled. */
+.sled{width:38%;height:42%;bottom:1.5%}
+.sledbase{height:43%;bottom:0;left:-4%;right:-4%;z-index:1}
+.rider{height:152%;width:205%;bottom:-26%;z-index:3;clip-path:inset(0 0 31% 0);filter:none;transform:translateX(-50%) scaleX(1.12);object-position:center bottom}
+.sledfront{left:-4%;right:-4%;bottom:4.5%;height:23%;z-index:6}
+.grip{position:absolute;bottom:24%;width:25%;height:24%;z-index:4;pointer-events:none;transform-origin:bottom center}
+.grip-left{left:1%;transform:rotate(-22deg)}
+.grip-right{right:1%;transform:rotate(22deg)}
+.grip:before{content:"";position:absolute;width:54%;height:78%;left:23%;top:-14%;background:var(--sleeve,#bb786a) url("assets/paper.svg");border:1px solid #5c42354f;border-radius:48% 45% 42% 42%}
+.grip:after{content:"";position:absolute;width:51%;height:43%;left:24%;bottom:0;background:#e5b58b url("assets/paper.svg");border:1px solid #b98362;border-radius:48% 40% 43% 39%;box-shadow:inset 0 -3px 0 #c58f6b55}
+.scarf{display:none;position:absolute;z-index:2;left:-29%;bottom:44%;width:94%;height:21%;background:url("assets/scarf.svg") center/contain no-repeat;transform-origin:right center;animation:scarfFlutter .68s ease-in-out infinite alternate}
+.sled[data-role="xiaoai"] .scarf{display:block}
+@keyframes scarfFlutter{0%{transform:rotate(-3deg) scaleX(.98)}100%{transform:rotate(8deg) scaleX(1.04)}}
+.sled[data-pose="back_left"] .rider{transform:translateX(-50%) scaleX(1.12) rotate(-4deg)}
+.sled[data-pose="back_right"] .rider{transform:translateX(-50%) scaleX(1.12) rotate(4deg)}
+.sled.tumble .rider{height:110%;width:166%;bottom:13%;clip-path:none;z-index:7}
+.sled.tumble .grip,.sled.tumble .scarf{visibility:hidden}
+.spray{position:absolute;width:19%;height:23%;bottom:0;z-index:5;background:url("assets/snow-spray.svg") left bottom/contain no-repeat;pointer-events:none;opacity:.92}
+.spray-left{left:-2%;transform:rotate(-8deg)}.spray-right{right:-2%;transform:scaleX(-1) rotate(-8deg)}
+.roadFX.fast~.spray{animation:powder .7s ease-in-out infinite alternate}
+@keyframes powder{to{opacity:.65;scale:1.06}}
+.shore{width:20%;height:23%;opacity:.95}
+.sled.recovering .grip,.sled.recovering .scarf{animation:recover .25s ease-in-out 4}
+.game.paused .scarf,.game.paused .spray{animation-play-state:paused!important}
+/* 21%, 50%, 79% lane centers leave room for the complete seated sled. */
+.sled{width:35%}
+.sledbase,.sledfront{left:0;right:0}
+.rider{width:190%}
+.scarf{left:-12%;width:78%;bottom:44%}
+.sled[data-pose="back_left"] .rider{transform:translateX(-50%) scaleX(1.08) rotate(-3deg)}
+.sled[data-pose="back_right"] .rider{transform:translateX(-50%) scaleX(1.08) rotate(3deg)}
+.rider{transform:translateX(-50%) scaleX(1.08)}
+
+/* One unified input surface, minimal footer, actual acceleration feedback. */
+footer{padding:5px 8px max(6px,env(safe-area-inset-bottom))}
+footer p{font-size:clamp(13px,3.5vw,17px);margin:0;line-height:1.2}
+footer small{display:block;font-size:10px;line-height:1.25;margin:3px 0 0}
+.tapzones{opacity:0}.tapzones.guide{opacity:.35}
+.obj.product{aspect-ratio:1;background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 0 5px #fff1b5) drop-shadow(0 3px 2px #52758744)}
+.speed-chip{position:absolute;z-index:7;right:8px;top:8px;padding:5px 9px;border:1px solid #edc690;border-radius:16px;background:#fff3dfe8;color:#894931;font-size:13px;font-weight:900;pointer-events:none}
+.speedlines{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 38%,transparent 0deg 13deg,#ffffff9e 14deg 15deg,transparent 16deg 29deg);mask-image:radial-gradient(ellipse at center,transparent 24%,#000 84%);transition:opacity .18s}
+.roadFX.fast~.speedlines{opacity:.15;animation:zoomSpeed .65s infinite}
+.roadFX.boost~.speedlines{opacity:.72;animation:zoomSpeed .27s linear infinite}
+.roadFX.boost~.spray{animation:powder .22s ease-in-out infinite alternate}
+.roadFX.boost~.sled .wake{animation-duration:.18s}
+@keyframes zoomSpeed{from{transform:scale(.86);opacity:.15}to{transform:scale(1.12);opacity:.62}}
+.game.paused .speedlines{animation-play-state:paused!important}
+.celebration{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+.celebration[hidden]{display:none}
+.celebration i{position:absolute;top:-16px;width:9px;height:17px;border-radius:2px;animation:winFall 1.6s ease-in infinite}
+@keyframes winFall{to{transform:translate(24px,110dvh) rotate(580deg);opacity:.3}}
+/* Papercut obstacles and their independent warning/impact reactions. */
+.obj.hazard{aspect-ratio:1;background-position:center;background-repeat:no-repeat;background-size:contain}
+.obj.snowman{background-image:url("assets/snowman.svg")}.obj.bear{background-image:url("assets/bear.svg")}.obj.penguin{background-image:url("assets/penguin.svg")}.obj.cat{background-image:url("assets/cat.svg")}.obj.banana{background-image:url("assets/banana.svg")}
+.hazard-talk{position:absolute;left:50%;bottom:95%;transform:translateX(-50%);font-size:clamp(9px,2.5vw,12px);line-height:1.1;padding:4px 5px;border-radius:10px;background:#fff3d9;border:1px solid #b38255;color:#543a27;box-shadow:0 2px 3px #25485744;white-space:nowrap;opacity:0;z-index:60}
+.warn-visible .hazard-talk{opacity:1}.hazard-talk:after{content:'';position:absolute;left:45%;bottom:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff3d9}
+.sled .bubble{top:auto;bottom:135%;z-index:30;max-width:155px;white-space:normal;text-align:center;min-width:76px;font-size:12px;line-height:1.2;pointer-events:none}
+.hazardReaction{position:absolute;inset:-20% -14% -5%;z-index:8;pointer-events:none}
+.hazardReaction[hidden]{display:none}.hazardReaction img{position:absolute;width:65%;height:64%;object-fit:contain;bottom:1%;left:17%}
+.hazardReaction.bear img{width:105%;height:100%;left:-2%;bottom:1%;animation:bearIn 1.35s ease-in-out both}
+.bear-paw{position:absolute;top:40%;width:31%;height:16%;background:#9d7254 url("assets/paper.svg");border:2px solid #6f4c39;border-radius:50%;z-index:2;animation:bearHug 1.35s ease-in-out both}
+.paw-0{left:12%;transform:rotate(25deg)}.paw-1{right:12%;transform:rotate(-25deg)}
+.sled.tumble[data-crash="bear"] .rider{animation:bearScared 1.35s ease-in-out both;z-index:9;height:104%;width:140%;bottom:10%}
+.sled.tumble[data-crash="penguin"] .rider{animation:penguinSpin 1.1s ease-in-out both}
+.sled.tumble[data-crash="cat"] .rider{animation:catSideFall 1.05s ease-in-out both}
+.sled.tumble[data-crash="banana"] .rider{animation:bananaSlip 1.12s ease-in-out both}
+.sled.tumble[data-crash="snowman"] .rider{animation:snowCrash 1.15s ease-in-out both}
+.hazardReaction.cat img{animation:catDash 1.05s ease-in-out both}.hazardReaction.penguin img{animation:penguinWaddle 1.1s ease-in-out both}.hazardReaction.banana img{animation:bananaSlide 1.12s ease-out both}
+.hazardReaction.snowman img{animation:snowDissolve 1.15s ease-out both}
+.snow-puff{position:absolute;top:58%;left:50%;width:20%;aspect-ratio:1;background:radial-gradient(circle,#fff8e8,#e0f3f6 65%,transparent 70%);animation:snowScatter 1.1s ease-out both;transform:rotate(var(--a)) translateX(0)}
+@keyframes bearIn{0%{scale:.4;opacity:0}20%,65%{scale:1;opacity:1}100%{scale:.75;opacity:0}}
+@keyframes bearHug{0%{opacity:0;scale:.6}20%,80%{opacity:1;scale:1}100%{opacity:0}}
+@keyframes bearScared{0%,100%{transform:translateX(-50%)}25%{transform:translateX(-48%) translateY(-8%) rotate(-7deg)}42%{transform:translateX(-52%) rotate(7deg)}60%{transform:translateX(-48%) rotate(-6deg)}}
+@keyframes penguinSpin{0%{transform:translateX(-50%)}35%{transform:translateX(-50%) rotate(145deg) translateY(-18%)}72%{transform:translateX(-50%) rotate(320deg)}100%{transform:translateX(-50%) rotate(360deg) translateY(12%)}}
+@keyframes catSideFall{0%{transform:translateX(-50%)}35%{transform:translateX(calc(-50% + var(--tumble-dir)*25%)) rotate(calc(var(--tumble-dir)*42deg))}75%,100%{transform:translateX(calc(-50% + var(--tumble-dir)*40%)) translateY(22%) rotate(calc(var(--tumble-dir)*70deg))}}
+@keyframes bananaSlip{0%{transform:translateX(-50%)}30%{transform:translateX(-50%) translateY(-24%) rotate(-50deg)}60%{transform:translateX(-50%) translateY(-38%) rotate(-170deg)}100%{transform:translateX(-50%) translateY(18%) rotate(-270deg)}}
+@keyframes snowCrash{0%{transform:translateX(-50%)}40%{transform:translateX(-50%) translateY(-15%) rotate(-25deg)}100%{transform:translateX(-50%) translateY(35%) rotate(14deg)}}
+@keyframes catDash{from{transform:translateX(50%)}to{transform:translateX(-150%);opacity:0}}@keyframes penguinWaddle{from{transform:rotate(-15deg)}to{transform:rotate(40deg) translateX(75%);opacity:0}}
+@keyframes bananaSlide{from{transform:translateX(0)}to{transform:translateX(-85%);opacity:.2}}
+@keyframes snowDissolve{0%{opacity:1}60%,100%{opacity:0;scale:.6}}@keyframes snowScatter{to{transform:rotate(var(--a)) translateX(160%);opacity:0}}
+.hazardReaction.bear{z-index:12}
+.hazardReaction.bear img{width:80%;height:83%;left:43%;bottom:2%}
+.hazardReaction.bear .paw-0{left:19%;top:49%}
+.hazardReaction.bear .paw-1{right:15%;top:49%}
+
+/* Each hazard reaction remains visible for its distinct gameplay freeze. */
+.sled.tumble[data-crash] .rider{animation-duration:var(--crash-duration,1.12s)}
+.hazardReaction:not([hidden]){animation-duration:var(--crash-duration,1.12s)}
+
+/* Travel-poster start card: illustration first, concise rules, bright stage tickets. */
+.overlay{background:#123b4d68;padding:9px;backdrop-filter:blur(1px)}
+.overlay .adventure-card{width:min(96%,410px);background:#fff2dd url("assets/paper.svg");padding:8px 10px 12px;border-radius:23px;outline-offset:-6px;text-align:left;overflow:auto;max-height:100%}
+.intro-hero{min-height:144px;height:clamp(144px,23dvh,200px);position:relative;display:flex;align-items:center;overflow:hidden;border-radius:17px;background:linear-gradient(90deg,#f5e5cbee 0%,#f5e5cbcc 45%,#d5e7e238 68%,transparent 100%),url("assets/snow-scene.webp") center 19%/100% auto no-repeat;border:1px solid #c7b28e;box-shadow:inset 0 0 10px #ffffff90}
+.intro-copy{position:relative;z-index:2;width:63%;padding:11px 0 11px 13px}
+.intro-kicker{display:block;color:#2d6874;font-size:9px;font-weight:950;letter-spacing:.06em;line-height:1.25}
+.intro-copy h2{margin:5px 0 3px;font-size:clamp(23px,6vw,32px);line-height:1.1;color:#304e58;letter-spacing:.02em;text-shadow:0 1px #fff}
+.intro-copy p{font-size:clamp(12px,3.4vw,15px);margin:3px 0;line-height:1.33;color:#3b5556;font-weight:800}
+.intro-portrait{position:absolute;right:-1%;top:0;bottom:0;width:43%;display:grid;place-items:center;z-index:1;overflow:hidden}
+.intro-portrait:before{content:'';position:absolute;bottom:4%;left:6%;right:6%;height:13%;border-radius:50%;background:#749eaa45;filter:blur(2px)}
+.intro-portrait .resultPose{display:block!important;width:100%;height:100%;object-fit:contain;object-position:center;transform:scale(1.32);filter:drop-shadow(0 3px 2px #2a485544);animation:heroWiggle 2.5s ease-in-out infinite alternate}
+.intro-snowflake{position:absolute;font-style:normal;right:7%;top:5%;font-size:21px;color:#fff;opacity:.9;animation:snowTwinkle 1.5s infinite alternate}
+@keyframes heroWiggle{0%{transform:scale(1.32) rotate(-2deg)}100%{transform:scale(1.32) rotate(2deg)}}@keyframes snowTwinkle{to{opacity:.35;transform:rotate(30deg)}}
+.stage-plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0 5px}
+.stage-plan>div{display:flex;gap:4px;align-items:center;justify-content:center;background:#d9e6df;border:1px solid #9cb5a6;border-radius:10px;min-height:38px;padding:4px 3px;color:#38534c}
+.stage-plan>div:nth-child(2){background:#f5dca7;border-color:#cba264;color:#79572d}
+.stage-plan>div:nth-child(3){background:#eac1ae;border-color:#c88272;color:#87493c}
+.stage-plan strong{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:#fff9ed;font-size:14px;box-shadow:0 1px 2px #65513d35}
+.stage-plan span{font-size:11px;line-height:1.15;font-weight:950;white-space:nowrap}
+.stage-plan small{display:block;font-size:10px;font-weight:800}
+.intro-tips{display:flex;align-items:center;justify-content:space-around;gap:3px;margin:5px 0 3px;font-size:11px;color:#5b503f}
+.intro-tips span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.intro-tips img{width:19px;height:19px;object-fit:contain}
+.adventure-card #choose label{font-size:12px;margin:4px 0 3px;text-align:left;font-weight:900}
+.adventure-card select{font-size:16px;padding:5px 9px;min-height:37px;border-radius:11px}
+.adventure-card .primary{margin:7px 0 0;padding:9px 8px;font-size:17px;line-height:1.25;min-height:42px}
+.adventure-card:not([data-view="ready"]) .intro-kicker{color:#8b5039}
+@media(max-height:610px){.intro-hero{height:116px;min-height:116px}.intro-copy{padding:6px 0 6px 9px}.intro-copy h2{font-size:21px}.intro-copy p{font-size:11px}.stage-plan{margin:5px 0 3px}.stage-plan>div{min-height:31px}.intro-tips{font-size:10px;margin:2px 0}.intro-tips img{width:16px;height:16px}.adventure-card .primary{min-height:36px;padding:6px}.adventure-card #choose label{margin:3px 0 1px}}
+@media(prefers-reduced-motion:reduce){.intro-portrait .resultPose,.intro-snowflake{animation:none}}
+/* Fierce bear with raised paws and animated heat sparks. */
+.obj.bear{background-image:url("assets/bear-roar.webp")}
+.obj.bear.warn-visible:before,.obj.bear.warn-visible:after{content:'✦';position:absolute;top:6%;font-size:clamp(11px,3.2vw,18px);line-height:1;color:#fbad48;text-shadow:0 0 4px #d14c2c,0 0 8px #ffcf66;animation:bearSpark .32s infinite alternate;pointer-events:none}
+.obj.bear.warn-visible:before{left:-8%}.obj.bear.warn-visible:after{right:-8%;animation-delay:.17s}
+.obj.bear .hazard-talk{background:#ffe7b3;border-color:#bf633e;color:#963b26;font-weight:950}
+@keyframes bearSpark{from{transform:scale(.75) rotate(-12deg);opacity:.55}to{transform:scale(1.45) rotate(15deg);opacity:1}}
+.obj.snowball{background-image:url("assets/snowball.svg");animation:snowballRoll .65s linear infinite}
+.obj.snowball .hazard-talk{animation:stayUpright .65s linear infinite}
+@keyframes snowballRoll{from{rotate:0deg}to{rotate:360deg}}@keyframes stayUpright{from{rotate:0deg}to{rotate:-360deg}}
+.obj.ice{background-image:url("assets/ice.svg");aspect-ratio:1.35}
+.sled.tumble[data-crash="snowball"] .rider{animation:catSideFall var(--crash-duration,1.15s) ease-in-out both}
+.sled.tumble[data-crash="ice"] .rider{animation:bananaSlip var(--crash-duration,1.36s) ease-in-out both}
+.hazardReaction.snowball img{animation:catDash var(--crash-duration,1.15s) ease-in-out both}
+.hazardReaction.ice img{animation:bananaSlide var(--crash-duration,1.36s) ease-out both}
+/* Confirmed Japanese winter panorama plus independently moving roadside cutouts. */
+.scene{background-image:url("assets/snow-scene-japan.webp")}
+.intro-hero{background-image:linear-gradient(90deg,#f5e5cbee 0%,#f5e5cbcc 45%,#d5e7e238 68%,transparent 100%),url("assets/snow-scene-japan.webp")}
+.roadside{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;isolation:isolate}
+.roadside-prop{position:absolute;transform:translate(-50%,-100%);height:auto;aspect-ratio:auto;object-fit:contain;will-change:left,top,width,opacity;filter:drop-shadow(0 2px 3px #36536533);pointer-events:none}
+.shore{display:none}
+.obj.snowball{background:none;animation:none}
+.obj.snowball:before{content:'';position:absolute;inset:0;background:url("assets/snowball.svg") center/contain no-repeat;animation:snowballRoll .65s linear infinite}
+.obj.snowball .hazard-talk{animation:none}
+.game.paused .obj.snowball:before,.game.paused .obj.bear:before,.game.paused .obj.bear:after{animation-play-state:paused!important}
+/* Approaching Fuji: scale only the distant masked panorama; the road geometry is fixed. */
+.distant-panorama{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;mask-image:linear-gradient(#000 0%,#000 34%,transparent 43%)}
+.mountain-art{position:absolute;inset:0;background:url("assets/snow-scene-japan.webp") center/100% 100% no-repeat;transform-origin:50% 35%;transform:scale(var(--mountain-grow,1));will-change:transform}
+.cloud-layer{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.cloud-layer i{position:absolute;top:7%;left:-35%;width:35%;height:12%;background:url("assets/roadside/cloud.webp") center/contain no-repeat;animation:cloudPass 23s linear infinite;opacity:.88}
+.cloud-layer i:nth-child(2){width:22%;top:15%;animation-duration:31s;animation-delay:-17s;opacity:.74}
+.cloud-layer i:nth-child(3){width:29%;top:2%;animation-duration:26s;animation-delay:-12s;opacity:.9}
+@keyframes cloudPass{to{transform:translateX(490%)}}
+.roadFX{z-index:1}
+.snow{opacity:.76;background-image:radial-gradient(circle at 20% 40%,#fff 1.1px,transparent 2.2px),radial-gradient(circle at 60% 15%,#fff9 1.8px,transparent 2.8px),radial-gradient(circle at 82% 68%,#f7fcffb0 .8px,transparent 1.8px);background-size:85px 80px,100px 120px,63px 130px;animation:snowfall20 2.3s linear infinite}
+@keyframes snowfall20{to{background-position:30px 180px,-30px 240px,15px 260px}}
+.roadFX.fast~.snow{animation-duration:1.7s}.roadFX.boost~.snow{animation-duration:.75s}
+.game.paused .cloud-layer i,.game.paused .snow{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.cloud-layer i{animation:none}}
+/* Road shoulder follows approved Japanese artwork: objects cannot cross into the snow lanes. */
+.roadside-bank{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.roadside-left{clip-path:polygon(0 0,46% 0,46% 35%,0 53%,0 100%)}
+.roadside-right{clip-path:polygon(54% 0,100% 0,100% 100%,100% 53%,54% 35%)}
+/* Approved miniature snowy wooden collectible stands, original catalogue items stay separate. */
+.obj.product{aspect-ratio:1.06;background:none!important;overflow:visible;filter:drop-shadow(0 3px 2px #45626b45)}
+.pickup-pedestal{position:absolute;left:-5%;right:-5%;bottom:-2%;height:31%;background:url("assets/pickup-pedestal.webp") center bottom/100% 100% no-repeat;filter:drop-shadow(0 0 3px #ffdb6a);z-index:1}
+.pickup-item{position:absolute;left:6%;right:6%;bottom:18%;width:88%;height:85%;object-fit:contain;object-position:center bottom;z-index:2;filter:drop-shadow(0 2px 1px #372b27aa)}
+.pickup-pedestal{height:40%;background-size:100% 100%}
+.pickup-item{bottom:27%;height:76%}
+/* Independent opaque paper clouds, confined to the sky with an uninterrupted offscreen loop. */
+.scene{background-image:url("assets/snow-scene-cloudless.webp")}
+.mountain-art{background-image:url("assets/snow-scene-cloudless.webp")}
+.intro-hero{background-image:linear-gradient(90deg,#f5e5cbee 0%,#f5e5cbcc 45%,#d5e7e238 68%,transparent 100%),url("assets/snow-scene-japan.webp")}
+.cloud-layer{clip-path:inset(0 0 80% 0)}
+.cloud-layer i{top:3%;left:-40%;width:33%;height:8%;opacity:1;animation:cloudTraverse 27s linear infinite}
+.cloud-layer i:nth-child(2){width:25%;top:10%;height:8%;animation-duration:34s;animation-delay:-19s;opacity:1}
+.cloud-layer i:nth-child(3){width:27%;top:1%;height:7%;animation-duration:39s;animation-delay:-28s;opacity:.95}
+@keyframes cloudTraverse{from{left:-40%}to{left:110%}}
+/* Coherent moving terrain: no free-floating cutout trees. Full panoramas share one vanishing point. */
+.landscape{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.landscape-panel{position:absolute;inset:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat;transform-origin:50% 35%;transform:scale(var(--landscape-scale,1));opacity:0;transition:opacity .85s ease-in-out;will-change:transform,opacity}
+.landscape-panel.active{opacity:1}
+#roadside{display:none}
+.cloud-layer{z-index:1}
+@media(prefers-reduced-motion:reduce){.landscape-panel{transition:none;transform:none}}
+.landscape-panel{transition:opacity .48s ease-in-out}
+/* Three direct touch zones, all simultaneous with automatic motion sensing. */
+.tapzones{grid-template-columns:repeat(3,1fr)}
+.tapzones span:nth-child(2){color:#874a2b;border-color:#bd8d55;background:#fff2c733}
+.tapzones.guide{opacity:.63}
+.tapzones span{font-size:clamp(12px,3.5vw,16px)}
+/* Continuous perspective streaks add actual perceived speed without blocking collectible art. */
+.roadFX.fast~.speedlines{opacity:.32;animation-duration:var(--road-streak-time,.55s)}
+.roadFX.boost~.speedlines{opacity:.75;animation-duration:var(--road-streak-time,.28s)}
+.roadFX.fast~.snow{animation-duration:calc(3.0s / var(--road-speed,1.5))}
+.roadFX.boost~.snow{animation-duration:calc(1.8s / var(--road-speed,2))}
+
+.music-volume{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;white-space:nowrap}.music-volume input{width:100%;accent-color:#a8463b}#mapBack[hidden]{display:none!important}
+
+.catalog-result{background:#347e83 url("assets/paper.svg");color:#fff6e7;border-color:#d2ae75;font-weight:900;box-shadow:0 2px 0 #265c62}.catalog-result[hidden],.prize-note[hidden]{display:none!important}.prize-note{margin:5px 0 0;font-size:11px;line-height:1.25;color:#705a4a;text-align:center}

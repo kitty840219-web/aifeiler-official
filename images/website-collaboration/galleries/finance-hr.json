@@ -1,0 +1,72 @@
+{
+  "tagline": "艾飛樂以沉穩深藍、青綠與香檳金建立企業系統視覺，將財會、人資及員工自助整合為三種工作台。此為可操作的原創設計示範，使用虛構資料及本機共享狀態；不是正式企業帳務或身分認證系統。",
+  "features": [
+    "三角色工作台",
+    "快速收支與會計傳票",
+    "資產負債與現金流",
+    "員工出勤與請假送審",
+    "薪資結算與薪資單",
+    "銀行牌告匯率比較",
+    "Excel 公式試算表",
+    "PDF／Excel／CSV／列印預覽",
+    "響應式設計"
+  ],
+  "screens": [
+    {
+      "title": "三角色企業登入首頁",
+      "description": "從三種工作台選擇展示角色，帳號與密碼已預填，訪客能立即體驗。",
+      "src": "/images/website-collaboration/galleries/finance-hr/login.webp",
+      "width": 1348,
+      "height": 926
+    },
+    {
+      "title": "管理後台・財務總覽",
+      "description": "收入、費用、淨利及期末現金依已核准傳票計算；待核准不列入正式示範報表。",
+      "src": "/images/website-collaboration/galleries/finance-hr/manager.webp",
+      "width": 1348,
+      "height": 926
+    },
+    {
+      "title": "人資後台・員工名冊",
+      "description": "虛構員工入離職、人事文件、出勤、假勤與薪資集中管理。",
+      "src": "/images/website-collaboration/galleries/finance-hr/hr.webp",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "title": "員工自助後台",
+      "description": "模擬員工可以登錄出勤、送出請假申請，並查看同一瀏覽器內主管的核准進度。",
+      "src": "/images/website-collaboration/galleries/finance-hr/employee.webp",
+      "width": 1348,
+      "height": 926
+    },
+    {
+      "title": "財會試算及企業工具",
+      "description": "報價利潤、分潤、應收應付預算、薪資與發票數學試算，Excel 含可編輯公式。",
+      "src": "/images/website-collaboration/galleries/finance-hr/calculators.webp",
+      "width": 1348,
+      "height": 926
+    },
+    {
+      "title": "銀行牌告匯率比較",
+      "description": "依銀行官方已取得牌告快照，區分現金與即期買賣；每個銀行附牌告時間與來源。",
+      "src": "/images/website-collaboration/galleries/finance-hr/fx.webp",
+      "width": 1348,
+      "height": 926
+    },
+    {
+      "title": "財務報表與列印預覽",
+      "description": "以核准資料輸出 PDF、Excel、CSV，提供可閱讀的 A4 列印預覽。",
+      "src": "/images/website-collaboration/galleries/finance-hr/print.webp",
+      "width": 1348,
+      "height": 926
+    }
+  ],
+  "steps": [
+    "點選管理後台、人資後台或員工後台；展示帳號與密碼已預填，直接按登入。",
+    "管理端可新增虛構收支、核准傳票及檢閱報表；人資端可管理員工、出勤、請假及薪資。",
+    "員工端登入虛構角色後，可送出出勤與請假；切換人資或管理端核准，回到員工端便可查看審核結果。",
+    "使用試算工具或銀行牌告匯率工作台，下載 PDF、Excel、CSV，亦可進入列印預覽。",
+    "本作品的示範資料只存在目前瀏覽器，並可由管理後台重設。不連線真實銀行、公司、政府或員工資料。"
+  ]
+}

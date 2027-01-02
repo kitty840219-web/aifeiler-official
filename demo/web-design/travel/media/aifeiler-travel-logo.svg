@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<title>AIFEILER TRAVEL – original brand mark</title>
+<g transform="translate(46 31)">
+ <path d="M35 267 C70 186 103 104 143 24 C153 13 165 18 170 33 L268 267 L210 267 L145 99 L80 267 Z" fill="#153D61"/>
+ <path d="M83 196 C130 177 180 146 224 99 C253 68 270 39 281 12 C275 79 243 135 189 176 C153 203 109 221 61 230 Z" fill="#B69A61"/>
+ <path d="M139 209 C177 195 211 177 238 156 L254 193 C218 216 177 231 133 241 Z" fill="#153D61"/>
+ <circle cx="282" cy="12" r="6" fill="#B69A61"/>
+</g>
+<g fill="#153D61" font-family="DejaVu Sans, Arial, sans-serif">
+ <text x="372" y="189" font-size="103" letter-spacing="10" font-weight="400">AIFEILER</text>
+ <path d="M375 219 H1128" stroke="#B69A61" stroke-width="2"/>
+ <text x="378" y="264" font-size="29" letter-spacing="13" fill="#9C8047">TRAVEL</text>
+</g></svg>
