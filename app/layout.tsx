@@ -12,6 +12,7 @@ import FloatingSocialLinks from "@/components/FloatingSocialLinks";
 import MainWrapper from "@/components/MainWrapper";
 import PageTransition from "@/components/PageTransition";
 import EntryGate from "@/components/EntryGate";
+import MaintenanceNotice from "@/components/MaintenanceNotice";
 import ReviewBridge from "@/components/ReviewBridge";
 import MeteorShower from "@/components/MeteorShower";
 import StarField from "@/components/StarField";
@@ -90,6 +91,7 @@ export default function RootLayout({
         <Footer />
         <BottomNav />
         <FloatingSocialLinks />
+        <MaintenanceNotice />
       </body>
     </html>
   );
