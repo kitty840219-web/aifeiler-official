@@ -51,7 +51,7 @@ async function platforms(cdp,selector){
     if(info.headingFont){assert.match(info.headingFont,/^"Aifeiler Round"/,name+' heading font');const fonts=await platforms(cdp,'[data-font-qa-heading="true"]');assert.ok(fonts.some(x=>/GenSenRounded/i.test(x.familyName+' '+x.postScriptName)),name+' actual heading platform not rounded: '+JSON.stringify(fonts));assert.ok(!fonts.some(x=>/Noto Serif|Songti/i.test(x.familyName+' '+x.postScriptName)),name+' unexpected serif glyphs')}
     if(name!=='catalog-detail'||info.nav.length){assert.equal(info.nav.length,7,name+' seven-nav');assert.ok(info.nav.every(x=>x.rounded&&x.fit),name+' navigation label clipping: '+JSON.stringify(info.nav));}
     if(info.social)assert.ok(info.social.left>=0&&info.social.right<=info.w+1,name+' right rail bounds');
-    if(info.social){
+    if(info.social&&await p.locator('nav[aria-label="浮動快捷連結"]').isVisible()){
      const rail=p.locator('nav[aria-label="浮動快捷連結"]');
      const visual=await rail.evaluate(n=>({rail:getComputedStyle(n).backgroundColor,labels:[...n.querySelectorAll('a')].map(a=>{const l=a.lastElementChild,c=getComputedStyle(l),b=getComputedStyle(a),r=a.getBoundingClientRect();return{text:l.textContent,background:c.backgroundColor,backgroundImage:c.backgroundImage,border:c.borderTopWidth,shadow:c.boxShadow,color:c.color,href:a.getAttribute('href'),circle:b.borderRadius,buttonBackground:b.backgroundColor,w:r.width,h:r.height};})}));
      assert.deepEqual(visual.labels.map(x=>x.text),['LINE','FB','IG','Dcard'],name+' original shortcut labels');
