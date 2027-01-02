@@ -189,3 +189,49 @@ html:not([data-theme="light"]) .soul-companion .soul-intro{
 }
 @media(max-width:359px){.soul-companion .soul-intro,html[data-view-mode] .soul-companion .soul-intro{margin-inline:-9px}.soul-companion .soul-intro h1{font-size:30px}.soul-companion .soul-intro-copy p:last-child{font-size:13px}}
 @media(min-width:701px){html[data-view-mode="mobile"] .soul-companion .soul-intro{margin-inline:-20px}html[data-view-mode="mobile"] .soul-companion .soul-intro .soul-intro-content{height:148px;gap:12px;justify-content:space-around;padding:8px 14px}html[data-view-mode="mobile"] .soul-companion .soul-intro h1{font-size:34px}html[data-view-mode="mobile"] .soul-companion .soul-intro .soul-kicker{font-size:12px}html[data-view-mode="mobile"] .soul-companion .soul-intro-copy p:last-child{font-size:15px}}
+
+/* Daily quote: keep the artwork frame, but remove the long text/action frame.
+   Center all action rows in the viewport-safe lane rather than the left edge. */
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] {
+  border:0;
+  border-radius:0;
+  background:transparent;
+  padding:0;
+  box-shadow:none;
+  text-align:center;
+}
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="caption"],
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="readable"],
+.soul-companion .soul-quote [class*="world"] > [class*="actions"],
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="actions"],
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="downloads"] {
+  margin-inline:auto;
+  justify-content:center;
+  text-align:center;
+}
+.soul-companion .soul-quote [class*="world"] > [class*="actions"],
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="actions"],
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="downloads"] {
+  margin-block:12px;
+}
+@media(max-width:700px) {
+  .soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="caption"],
+  .soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="readable"],
+  .soul-companion .soul-quote [class*="world"] > [class*="actions"],
+.soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="actions"],
+  .soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="downloads"] {
+    width:100%;
+    max-width:calc(100% - 96px);
+    margin-inline:auto;
+    flex-wrap:wrap;
+    justify-content:center;
+    z-index:auto;
+  }
+  .soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > [class*="readable"] {
+    padding-inline:0;
+  }
+  .soul-companion .soul-quote [class*="world"] [class*="quoteInfo"] > :is([class*="actions"],[class*="downloads"]) > button {
+    max-width:100%;
+    white-space:normal;
+  }
+}
