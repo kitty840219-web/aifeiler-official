@@ -16,7 +16,7 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
     try{
       for(const width of [320,390,430,1280]){
         const p=await b.newPage({viewport:{width,height:width<500?844:900},deviceScaleFactor:1,isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce'});
-        await p.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.fulfill({status:204,body:''}));
+        await p.route('**/*',r=>{const url=new URL(r.request().url());if(url.origin===base)return r.continue();if(url.hostname==='raw.githubusercontent.com'&&url.pathname==='/kitty840219-web/aifeiler-official/site-maintenance-status/maintenance-status.json')return r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({schemaVersion:1,active:false,windowId:null,startsAt:null,endsAt:null})});return r.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*'},body:''})});
         await p.addInitScript(()=>{if(!localStorage.getItem('aifeiler.theme.v2'))localStorage.setItem('aifeiler.theme.v2','light');Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__articleShare=d}})});
         const failures=[];p.on('pageerror',e=>failures.push(e.message));
         await p.goto(base+'/story/',{waitUntil:'domcontentloaded'});await p.locator('.brand-story-v6 h1').waitFor();
