@@ -21,6 +21,13 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         const failures=[];p.on('pageerror',e=>failures.push(e.message));
         await p.goto(base+'/story/',{waitUntil:'domcontentloaded'});await p.locator('.brand-story-v6 h1').waitFor();
         const story=await p.evaluate(()=>({h:getComputedStyle(document.querySelector('.brand-story-v6 h1')).fontFamily,b:getComputedStyle(document.querySelector('.brand-story-v6')).fontFamily}));
+        // Owner requested a clean article-style dark background, not the
+        // former diagonal paper stripes. Preserve the independent day design.
+        const background=await p.evaluate(()=>{const root=document.documentElement,story=document.querySelector('.brand-story-v6'),cta=story.querySelector('.cta');const original=root.dataset.theme;root.dataset.theme='light';const light={color:getComputedStyle(story).backgroundColor,image:getComputedStyle(story).backgroundImage};root.dataset.theme='dark';const dark={color:getComputedStyle(story).backgroundColor,image:getComputedStyle(story).backgroundImage,size:getComputedStyle(story).backgroundSize,ctaColor:getComputedStyle(cta).backgroundColor,ctaImage:getComputedStyle(cta).backgroundImage};root.dataset.theme=original||'light';return {light,dark}});
+        assert.equal(background.light.color,'rgb(250, 246, 238)');assert.match(background.light.image,/repeating-linear-gradient/,'light paper design retained');
+        assert.equal(background.dark.color,'rgb(17, 23, 46)');assert.match(background.dark.image,/radial-gradient/);assert.doesNotMatch(background.dark.image,/repeating-linear-gradient/);assert.equal(background.dark.size,'140px 190px, 173px 213px');assert.equal(background.dark.ctaColor,'rgb(40, 36, 61)');assert.doesNotMatch(background.dark.ctaImage,/repeating-linear-gradient/);
+        if(width===390||width===1280){await p.evaluate(()=>document.documentElement.dataset.theme='dark');await p.screenshot({path:dest+'/story-clean-night-'+engine+'-'+width+'.png'});await p.evaluate(()=>document.documentElement.dataset.theme='light');}
+        console.log('STORY CLEAN NIGHT BACKGROUND',engine,width,'PASS',JSON.stringify(background.dark));
         if(width<500){const storyLayout=await p.evaluate(()=>({gutters:[...document.querySelectorAll('.brand-story-v6 .editorial')].map(e=>[parseFloat(getComputedStyle(e).paddingLeft),parseFloat(getComputedStyle(e).paddingRight)]),root:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));assert.ok(storyLayout.gutters.length>0&&storyLayout.gutters.every(([l,r])=>l<=18&&r<=18)&&storyLayout.root<=storyLayout.viewport+1,JSON.stringify(storyLayout));}
         await p.goto(base+'/works/',{waitUntil:'domcontentloaded'});await p.locator('.editorial-feature').waitFor();
         await p.waitForFunction(()=>document.documentElement.dataset.theme);
@@ -71,6 +78,14 @@ const CATS=['全部文章','最新活動','最新語錄','最新短片','最新M
         await p.goto(base+'/works/?category='+encodeURIComponent('服務資訊')+'&article=service-line-official-account-design-20261231',{waitUntil:'domcontentloaded'});await dialog.waitFor();assert.equal(await dialog.locator('a[href="https://lin.ee/uOHsP7k"]').count(),2);
         await p.getByRole('button',{name:'關閉文章'}).click();
         await p.goto(base+'/works/?category=maintenance',{waitUntil:'domcontentloaded'});await p.locator('.editorial-maintenance-row').first().click();await dialog.waitFor();assert.ok(await dialog.locator('ol li').count()>0);await p.getByRole('button',{name:'關閉文章'}).click();
+
+        const articleNight=await p.locator('.article-editorial').evaluate(el=>getComputedStyle(el).backgroundColor);
+        assert.equal(articleNight,'rgb(17, 23, 46)');
+        await p.goto(base+'/works/catalog/',{waitUntil:'domcontentloaded'});await p.locator('[data-catalog-list-section]').waitFor();
+        const catalogTheme=await p.evaluate(()=>{const doc=document.documentElement,page=document.querySelector('[data-catalog-page]'),list=document.querySelector('[data-catalog-list-section]'),card=list.querySelector('[aria-label="商品一覽"] > a'),stars=list.querySelector('.bg-stars');const read=()=>({page:getComputedStyle(page).backgroundColor,list:getComputedStyle(list).backgroundColor,card:getComputedStyle(card).backgroundColor,stars:!!stars&&getComputedStyle(stars).display!=='none'});doc.dataset.theme='light';const light=read();doc.dataset.theme='dark';const dark=read();return {light,dark}});
+        assert.equal(catalogTheme.dark.page,articleNight);assert.equal(catalogTheme.dark.list,articleNight);assert.equal(catalogTheme.light.page,'rgb(253, 249, 240)');assert.equal(catalogTheme.light.list,'rgb(253, 249, 240)');assert.equal(catalogTheme.dark.card,catalogTheme.light.card);assert.ok(catalogTheme.dark.stars&&catalogTheme.light.stars);
+        if(width===390||width===1280){await p.locator('[data-catalog-list-section]').scrollIntoViewIfNeeded();await p.screenshot({path:dest+'/catalog-clean-night-'+engine+'-'+width+'.png'});}
+        console.log('CATALOG CLEAN NIGHT BACKGROUND',engine,width,'PASS',JSON.stringify(catalogTheme));
         assert.deepEqual(failures,[]);console.log('ARTICLE EDITORIAL',engine,width,'PASS',JSON.stringify({fonts,details,counts:Object.fromEntries(CATS.map(c=>[c,records.filter(a=>c==='全部文章'?a.tag!=='系統維護':a.tag===c).length]))}));await p.close();
       }
     }finally{await b.close()}
