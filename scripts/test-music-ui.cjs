@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+require('./test-music-queue.cjs');
 const assert=require('node:assert/strict');
 const {createServer}=require('node:http');
 const fs=require('node:fs/promises');
@@ -135,7 +136,7 @@ async function measureEntry(b,base,saveData,index){
   await p.getByRole('button',{name:'選擇歌曲'}).click();
   await p.getByRole('button',{name:'♫ 只聽歌曲'}).nth(1).click();
   await p.waitForFunction(()=>window.__musicTest.index===1&&window.__musicTest.activeYT);
-  const selectedVideo=await p.evaluate(()=>window.__musicTest.videoId);
+  let selectedVideo=await p.evaluate(()=>window.__musicTest.videoId);
   assert.notEqual(selectedVideo,await p.evaluate(()=>window.__musicTest.events.find(e=>e.name==='yt-create').videoId),'explicit song selection changes video');
   assert.equal(await p.evaluate(()=>window.__musicTest.events.find(e=>e.name==='yt-create').playlist),null,'single video, no advancing playlist');
   await p.evaluate(()=>{window.__musicTest.seconds=27.5});
@@ -143,16 +144,28 @@ async function measureEntry(b,base,saveData,index){
   if(width>=768){await p.getByRole('button',{name:'開啟選單'}).click();const menu=p.getByRole('navigation',{name:'主要選單'});await menu.getByRole('link',{name:/最新文章/}).click();}else await p.locator('nav[aria-label="主要導覽"]').getByRole('link',{name:/最新文章/}).click();await p.waitForURL(/\/works\/?$/);
   await p.getByRole('heading',{name:'最新文章',exact:true}).waitFor();
   assert.deepEqual(await p.evaluate(()=>[window.__musicTest.players,window.__musicTest.videoId,window.__musicTest.seconds,window.__musicTest.events.filter(e=>e.name==='yt-play').length]),[1,selectedVideo,27.5,playCount]);
-  // Natural completion must loop the same selected song, with no next track.
-  await p.evaluate(()=>window.__musicTest.player.end());
-  await p.waitForFunction(()=>window.__musicTest.activeYT&&window.__musicTest.seconds===0);
-  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.index,window.__musicTest.events.filter(e=>e.name==='yt-track').length]),[selectedVideo,1,1]);
-  assert.ok(await p.evaluate(()=>window.__musicTest.events.some(e=>e.name==='yt-seek'&&e.seconds===0)));
+  // Natural completion must advance through the persisted shuffled cycle;
+  // the mocked provider emits only synthetic state transitions, no music.
+  const checkpoint=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('aifeiler.music.checkpoint.v1')));
+  let before=await checkpoint();assert.equal(before.videoId,selectedVideo);assert.ok(before.remaining.length>0);const initialRoundCount=before.played.length+before.remaining.length;
+  const visited=new Set(before.played);
+  while(before.remaining.length){
+    const expected=before.remaining[0];
+    await p.evaluate(()=>window.__musicTest.player.end());
+    await p.waitForFunction(expected=>window.__musicTest.activeYT&&window.__musicTest.seconds===0&&window.__musicTest.videoId===expected,expected);
+    const next=await checkpoint();assert.notEqual(next.videoId,before.videoId);assert.ok(!visited.has(next.videoId));visited.add(next.videoId);assert.deepEqual(next.remaining,before.remaining.slice(1));assert.equal(next.seconds,0);before=next;
+  }
+  assert.equal(visited.size,initialRoundCount);
+  const previous=before.videoId;await p.evaluate(()=>window.__musicTest.player.end());
+  await p.waitForFunction(previous=>window.__musicTest.activeYT&&window.__musicTest.seconds===0&&window.__musicTest.videoId!==previous,previous);
+  const nextCycle=await checkpoint();assert.equal(nextCycle.played.length,1);assert.equal(nextCycle.remaining.length,initialRoundCount-1);selectedVideo=nextCycle.videoId;
+  assert.equal(await p.evaluate(()=>window.__musicTest.events.filter(e=>e.name==='yt-track').length),initialRoundCount);
+  const savedCycle={played:nextCycle.played,remaining:nextCycle.remaining};
   // Full document reload rehydrates only the actual same song's checkpoint.
   await p.evaluate(()=>{window.__musicTest.seconds=42.25});
   await p.reload({waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>window.__musicTest.players===1&&window.__musicTest.events.some(e=>e.name==='yt-play'));
-  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,42.25]);
+  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,42.25]);const restoredCycle=await checkpoint();assert.deepEqual({played:restoredCycle.played,remaining:restoredCycle.remaining},savedCycle);
   await p.evaluate(()=>{window.__musicTest.allowYT=true});
   await p.locator('main h1').first().click();
   await p.getByRole('button',{name:'關閉背景音樂',exact:true}).waitFor();
@@ -186,9 +199,9 @@ async function measureEntry(b,base,saveData,index){
   // previous song and position, not the starting song or a different track.
   await p.goto(base+'/story/',{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>window.__musicTest.players===1&&window.__musicTest.events.some(e=>e.name==='yt-play'));
-  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,15.75]);
+  assert.deepEqual(await p.evaluate(()=>[window.__musicTest.videoId,window.__musicTest.seconds]),[selectedVideo,15.75]);const forestRestored=await checkpoint();assert.deepEqual({played:forestRestored.played,remaining:forestRestored.remaining},savedCycle);
   assert.deepEqual(errors,[]);
-  await p.close();console.log('Music same song loop, SPA continuity, full reload checkpoint, forest return, blocked retry, manual stop',width,'PASS');
+  await p.close();console.log('Music shuffled full cycles, SPA continuity, persisted round, forest return, blocked retry, manual stop',width,'PASS');
  }
  // Direct paths and embedded rendering must exclude the common player as well.
  const p=await fixture(b,390,844);

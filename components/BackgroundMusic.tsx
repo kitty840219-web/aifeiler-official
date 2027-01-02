@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { advanceShuffleTrack, newShuffleCheckpoint, normalizeShuffleCheckpoint, selectShuffleTrack, type ShuffleCheckpoint } from "@/lib/musicQueue";
 
 const PLAYLIST_IDS = [
   "2MH3zN3VCn4",
@@ -15,20 +16,13 @@ const DEFAULT_VOLUME = 8;
 const VOLUME_KEY = "aifeiler.music.volume.v2";
 const INTENT_KEY = "aifeiler.music.intent.v1";
 const CHECKPOINT_KEY = "aifeiler.music.checkpoint.v1";
-type Checkpoint = { videoId: string; seconds: number };
-const defaultCheckpoint: Checkpoint = { videoId: PLAYLIST_IDS[0], seconds: 0 };
+type Checkpoint = ShuffleCheckpoint;
+const defaultCheckpoint: Checkpoint = newShuffleCheckpoint(PLAYLIST_IDS);
 let memoryIntent = true;
 let memoryCheckpoint = defaultCheckpoint;
 
 function validCheckpoint(value: unknown): Checkpoint {
-  if (value && typeof value === "object") {
-    const entry = value as Partial<Checkpoint>;
-    if (typeof entry.videoId === "string" && PLAYLIST_IDS.includes(entry.videoId) &&
-        typeof entry.seconds === "number" && Number.isFinite(entry.seconds) && entry.seconds >= 0) {
-      return { videoId: entry.videoId, seconds: entry.seconds };
-    }
-  }
-  return defaultCheckpoint;
+  return normalizeShuffleCheckpoint(PLAYLIST_IDS, value);
 }
 
 type YTPlayer = {
@@ -106,7 +100,7 @@ function BackgroundMusicInner() {
       // the initial zero during a new player's setup.
       if (player.getVideoData().video_id !== selected.videoId) return;
       const seconds = player.getCurrentTime();
-      if (Number.isFinite(seconds) && seconds >= 0) saveCheckpoint({ videoId: selected.videoId, seconds });
+      if (Number.isFinite(seconds) && seconds >= 0) saveCheckpoint({ ...selected, seconds });
     } catch { /* player may be unloaded; keep the last checkpoint */ }
   }, [saveCheckpoint]);
 
@@ -155,13 +149,12 @@ function BackgroundMusicInner() {
         catch { checkpoint = defaultCheckpoint; }
       }
     } catch { /* storage denied; preserve in-memory choice on SPA remount */ }
-    selectedRef.current = checkpoint;
-    memoryCheckpoint = checkpoint;
+    saveCheckpoint(checkpoint);
     queueMicrotask(() => { if (active) setCurrentIndex(PLAYLIST_IDS.indexOf(checkpoint.videoId)); });
     articleSuspended.current = Boolean(document.querySelector("[data-aifeiler-article-media]"));
     if (intentRef.current) queueMicrotask(() => { if (active) setRequested(true); });
     return () => { active = false; };
-  }, [embedded]);
+  }, [embedded, saveCheckpoint]);
 
   useEffect(() => {
     if (embedded || !showPlaylist) return;
@@ -198,7 +191,7 @@ function BackgroundMusicInner() {
       const initial = selectedRef.current;
       pendingTrack.current = false;
       observedVideoRef.current = null;
-      // One video only: never hand the player an auto-advancing playlist.
+      // One media item at a time: our persisted shuffle queue, not the provider, selects the next item.
       playerRef.current = new window.YT.Player(node, {
         videoId: initial.videoId,
         width: 1,
@@ -219,16 +212,25 @@ function BackgroundMusicInner() {
           onStateChange: (e) => {
             if (disposed) return;
             if (e.data === 0) {
-              // ENDED: replay only the selected video, never advance to a next
-              // song. Respect deliberate stop, foreground and media exclusivity.
-              if (pendingTrack.current) return;
-              try { if (e.target.getVideoData().video_id !== selectedRef.current.videoId) return; } catch { return; }
-              saveCheckpoint({ videoId: selectedRef.current.videoId, seconds: 0 });
+              // Advance only an observed, genuinely ended item. A stale
+              // event during a manual switch must not skip another item.
+              const current = selectedRef.current;
+              if (pendingTrack.current || observedVideoRef.current !== current.videoId) return;
+              try { if (e.target.getVideoData().video_id !== current.videoId) return; } catch { return; }
               observedVideoRef.current = null;
               actualPlaying.current = false;
               setPlaying(false);
-              if (!intentRef.current || articleSuspended.current || document.hidden || document.querySelector("[data-aifeiler-article-media]")) return;
-              try { e.target.seekTo(0, true); } catch { /* normal replay remains available */ }
+              if (!intentRef.current) {
+                saveCheckpoint({ ...current, seconds: 0 });
+                return;
+              }
+              const next = advanceShuffleTrack(PLAYLIST_IDS, current);
+              saveCheckpoint(next);
+              setCurrentIndex(PLAYLIST_IDS.indexOf(next.videoId));
+              pendingTrack.current = true;
+              // attemptPlayback respects the owner’s stop intent,
+              // article-media exclusivity, document visibility and browser
+              // autoplay controls. The next item remains queued if paused.
               attemptPlayback(e.target);
               return;
             }
@@ -329,7 +331,7 @@ function BackgroundMusicInner() {
     };
     const leave = () => { captureCheckpoint(); actualPlaying.current = false; playerRef.current?.pauseVideo(); };
     const restore = () => { if (intentRef.current && !actualPlaying.current) attemptPlayback(); };
-    const visibility = () => { if (document.hidden) captureCheckpoint(); };
+    const visibility = () => { if (document.hidden) captureCheckpoint(); else if (pendingTrack.current) attemptPlayback(); };
     // Periodic checkpoints also survive a tab/browser that lacks pagehide.
     const timer = window.setInterval(() => { if (actualPlaying.current) captureCheckpoint(); }, 2000);
     document.addEventListener("visibilitychange", visibility);
@@ -369,7 +371,7 @@ function BackgroundMusicInner() {
     const videoId = PLAYLIST_IDS[index];
     if (!videoId) return;
     if (videoId !== selectedRef.current.videoId) {
-      saveCheckpoint({ videoId, seconds: 0 });
+      saveCheckpoint(selectShuffleTrack(PLAYLIST_IDS, selectedRef.current, videoId));
       observedVideoRef.current = null;
       pendingTrack.current = true;
     }
