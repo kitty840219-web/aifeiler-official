@@ -224,6 +224,38 @@ export const CATALOG: CatalogItem[] = [
     "本商品為客製數位設計服務，不含廣告投放、社群代發或實體印刷；依實際需求報價。"
   ]
 },
+{
+  "id": "ai-game-website-ebook",
+  "name": "用 AI 做出我的第一個遊戲網站｜電子書 — 艾飛樂",
+  "category": "電子書",
+  "series": "AI 遊戲網站教材",
+  "image": "/images/catalog/ai-game-website-ebook/00.webp",
+  "price": "NT$380",
+  "shopeeUrl": null,
+  "digitalService": true,
+  "gallery": [
+    "/images/catalog/ai-game-website-ebook/00.webp",
+    "/images/catalog/ai-game-website-ebook/01.webp",
+    "/images/catalog/ai-game-website-ebook/02.webp",
+    "/images/catalog/ai-game-website-ebook/03.webp",
+    "/images/catalog/ai-game-website-ebook/04.webp",
+    "/images/catalog/ai-game-website-ebook/05.webp",
+    "/images/catalog/ai-game-website-ebook/06.webp",
+    "/images/catalog/ai-game-website-ebook/07.webp",
+    "/images/catalog/ai-game-website-ebook/08.webp",
+    "/images/catalog/ai-game-website-ebook/09.webp",
+    "/images/catalog/ai-game-website-ebook/10.webp"
+  ],
+  "description": "從一句指令到第一款能玩的遊戲。以艾飛樂實際開發互動遊戲網站的經驗為主軸，帶領初學者從 AI 協作、遊戲構想與指令撰寫，逐步理解製作、測試、修正及 GitHub 網站發布。",
+  "intro": "完整電子書教材製作中，即將推出。現階段開放前 10 頁免費試閱，不開放付款或下載完整教材。正式推出後，請透過官方 LINE 聯絡小編辦理付款，收到電子書驗證密碼後，即可在官網驗證並自行下載完整 PDF。",
+  "features": [
+    "AI 協作與遊戲網站製作入門",
+    "操作步驟、畫面與箭頭流程說明",
+    "從遊戲規則到指令撰寫、測試和修正",
+    "以實際遊戲案例理解 GitHub 網站發布",
+    "電子書 PDF 數位教材（無實體寄送）"
+  ]
+},
   {
     "id": "notebook",
     "name": "線圈筆記本（大）| 你走得慢也沒關係 X 艾飛樂202612",
@@ -904,7 +936,7 @@ export const CATALOG: CatalogItem[] = [
     "intro": "內在小孩原創插畫手機殼，適用 iPhone 15 Pro。"
   }
 ];
-export const CATALOG_CATEGORIES = ["全部","生活居家","隨身配件","文具紙品","袋包系列","旅行小物","牌卡桌遊","數位貼圖","客製設計服務"];
+export const CATALOG_CATEGORIES = ["全部","生活居家","隨身配件","文具紙品","袋包系列","旅行小物","牌卡桌遊","數位貼圖","客製設計服務","電子書"];
 
 export function catalogGroupKey(item: CatalogItem) {
   return item.variantName && item.shopeeUrl ? item.shopeeUrl : item.id;
