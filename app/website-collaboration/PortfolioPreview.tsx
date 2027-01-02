@@ -18,6 +18,7 @@ export default function PortfolioPreview({ slug, title, category, url, children,
   const [error, setError] = useState(false);
   const [relatedGallery, setRelatedGallery] = useState<Gallery | null>(null);
   const [relatedError, setRelatedError] = useState(false);
+  const [relatedSelected, setRelatedSelected] = useState(false);
   async function loadRelatedGallery() {
     if (!related) return;
     setRelatedError(false);
@@ -48,6 +49,7 @@ export default function PortfolioPreview({ slug, title, category, url, children,
     previousOverflow.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     lockedScroll.current = true;
+    setRelatedSelected(false);
     dialog.current.showModal();
     dialog.current.scrollTop = 0;
     if (!gallery) void loadGallery();
@@ -86,7 +88,12 @@ export default function PortfolioPreview({ slug, title, category, url, children,
             {caseStudy && <h3 className="mb-2 mt-2 font-serif text-xl font-semibold">製作背景</h3>}
             <p className="text-[15px] leading-7 text-[#eee3cf] sm:text-base">{gallery.tagline}</p>
             <ul className="mt-4 flex flex-wrap gap-2" aria-label={caseStudy ? "網站內容" : "網站功能"}>{gallery.features.map(f => <li key={f} className="rounded-full border border-[#d6bd8e]/35 px-3 py-1.5 text-xs text-[#e6cd9f]">{f}</li>)}</ul>
-            <div className="mb-4 mt-8 border-t border-[#d6bd8e]/30 pt-6"><p className="text-[10px] tracking-[0.24em] text-[#d6bd8e]">DESIGN IN DETAIL</p><h3 className="mt-1 font-serif text-xl font-semibold">網站畫面與設計介紹</h3></div>
+            {related && <div data-related-switch role="group" aria-label="旅行網站作品切換" className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
+              <button type="button" data-agency-tab aria-pressed={!relatedSelected} onClick={() => setRelatedSelected(false)} className={`min-h-11 min-w-0 rounded-xl border px-2 py-3 text-center text-sm font-semibold leading-snug transition sm:px-4 ${!relatedSelected ? "border-[#d6bd8e] bg-[#d6bd8e] text-[#142339]" : "border-[#d6bd8e]/45 bg-[#1d314a] text-[#f5eddb] hover:border-[#d6bd8e]"}`}>艾飛樂旅行社</button>
+              <button type="button" data-planner-tab aria-pressed={relatedSelected} onClick={() => { setRelatedSelected(true); if (!relatedGallery && !relatedError) void loadRelatedGallery(); }} className={`min-h-11 min-w-0 rounded-xl border px-2 py-3 text-center text-sm font-semibold leading-snug transition sm:px-4 ${relatedSelected ? "border-[#d6bd8e] bg-[#d6bd8e] text-[#142339]" : "border-[#d6bd8e]/45 bg-[#1d314a] text-[#f5eddb] hover:border-[#d6bd8e]"}`}>艾飛樂自由行網站</button>
+            </div>}
+            {!relatedSelected && <>
+              <div className="mb-4 mt-8 border-t border-[#d6bd8e]/30 pt-6"><p className="text-[10px] tracking-[0.24em] text-[#d6bd8e]">DESIGN IN DETAIL</p><h3 className="mt-1 font-serif text-xl font-semibold">網站畫面與設計介紹</h3></div>
             <div className="space-y-7">{gallery.screens.map((screen,i) => (
               <figure key={screen.title} data-preview-screen className="overflow-hidden rounded-xl border border-[#d6bd8e]/20 bg-[#1b2d43]">
                 <div className="flex items-center justify-center bg-[#0d192a] p-2 sm:p-3">
@@ -98,8 +105,9 @@ export default function PortfolioPreview({ slug, title, category, url, children,
               </figure>
             ))}</div>
             <section className="mt-8 rounded-xl border border-[#d6bd8e]/25 bg-[#0f1c30] p-5"><p className="text-[10px] tracking-[0.24em] text-[#d6bd8e]">{caseStudy ? "DESIGN PROCESS" : "HOW TO USE"}</p><h3 className="mt-1 font-serif text-xl font-semibold">{caseStudy ? "設計與建置過程" : "如何操作"}</h3><ol className="mt-4 space-y-3">{gallery.steps.map((s,i)=><li className="flex items-start gap-3 text-sm leading-6" key={s}><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#d6bd8e] font-bold text-[#142339]">{i+1}</span><span>{s}</span></li>)}</ol></section>
+            </>}
           </> : error ? <div role="alert" className="py-12 text-center"><p>介紹載入失敗，請重試。</p><button type="button" onClick={loadGallery} className="mt-3 underline">重新載入</button></div> : <p role="status" className="py-12 text-center text-[#e6cd9f]">正在載入作品介紹⋯</p>}
-          {related && <section data-related-portfolio-intro className="mt-10 border-t-2 border-[#d6bd8e]/60 pt-8">
+          {related && relatedSelected && <section data-related-portfolio-intro className="mt-8 border-t border-[#d6bd8e]/30 pt-6">
             <div className="mb-4 text-center"><p className="text-[10px] font-bold tracking-[0.24em] text-[#d6bd8e]">AIFEILER · TRAVEL PLANNER</p><h3 className="mt-2 font-serif text-2xl font-bold leading-snug sm:text-3xl">{related.title}</h3></div>
             {relatedGallery ? <>
               <p className="text-[15px] leading-7 text-[#eee3cf] sm:text-base">{relatedGallery.tagline}</p>
