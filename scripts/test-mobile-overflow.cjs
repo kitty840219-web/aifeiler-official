@@ -35,7 +35,13 @@ async function measure(p){
  });
 }
 async function go(p,url,route){
- const res=await p.goto(url+route,{waitUntil:'domcontentloaded',timeout:45000});assert.equal(res.status(),200,route);
+ const retiredRoutes={'/pricing/':{path:'/works/catalog/',ready:'[aria-label="商品一覽"]'},'/line-guide/':{path:'/contact/',ready:'[data-contact-editorial]'}};
+ const retired=retiredRoutes[route];
+ const res=await p.goto(url+route,{waitUntil:retired?'commit':'domcontentloaded',timeout:45000});assert.equal(res.status(),200,route);
+ // Exported Next redirects can finish after the legacy document mounts its
+ // navbar. Wait for the expected real destination before measuring or issuing
+ // the next navigation, especially in WebKit. All original width checks follow.
+ if(retired){await p.waitForURL(u=>u.origin===new URL(url).origin&&u.pathname.replace(/\/$/,'')===retired.path.replace(/\/$/,''),{waitUntil:'domcontentloaded',timeout:45000});await p.locator(retired.ready).waitFor({state:'visible',timeout:15000});console.log('Retired-route destination verified',route,p.url());}
  await p.locator('.site-navbar-row').waitFor({state:'visible',timeout:15000});
  if(!exclusive.has(route))await p.locator('[data-test-yt-layout]').waitFor({state:'attached',timeout:12000});
  // Wait for two layout frames, not network/audio.
