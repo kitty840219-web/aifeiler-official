@@ -158,3 +158,34 @@ html[data-view-mode="mobile"] .soul-companion{max-width:430px;padding-inline:12p
 
 /* Approved reading direction: the compact two-column group stays centered; the copy itself reads left to right. */
 .soul-intro .soul-intro-copy,html[data-view-mode] .soul-intro .soul-intro-copy{text-align:left}
+
+/* Reuse the actual Journal masthead visual language: borderless full-width
+   star-paper header, left editorial copy and complete original art on right.
+   The tabs, content panels and shared site shell remain untouched. */
+.soul-companion .soul-intro,html[data-view-mode] .soul-companion .soul-intro{
+  --soul-hero-ink:#4e2d42;--soul-hero-muted:#796966;--soul-hero-kicker:#6d7453;
+  margin:-24px -46px 0;padding:0;border:0;border-radius:0;box-shadow:none;
+  background-color:#f8efe1;background-image:radial-gradient(ellipse at 12% 25%,#b7996c0b,transparent 55%),repeating-linear-gradient(104deg,#99765507 0px,#99765507 1px,transparent 1px,transparent 5px)
+}
+html:not([data-theme="light"]) .soul-companion .soul-intro{
+  --soul-hero-ink:#f5dfb4;--soul-hero-muted:#c9c1d0;--soul-hero-kicker:#c1c9a4;
+  background-color:#11172e;background-image:radial-gradient(circle at 15% 10%,#e6d0a580 0 1px,transparent 1.5px),radial-gradient(circle at 76% 36%,#e6d0a580 0 1px,transparent 1.5px);background-size:140px 190px,173px 213px
+}
+.soul-companion .soul-intro::before{content:none}
+.soul-companion .soul-intro .soul-intro-content,html[data-view-mode] .soul-companion .soul-intro .soul-intro-content{
+  display:flex;align-items:center;justify-content:center;gap:36px;height:200px;width:100%;max-width:1056px;margin:auto;padding:12px 20px
+}
+.soul-companion .soul-intro .soul-intro-copy{order:0;text-align:left;min-width:0}
+.soul-companion .soul-intro .soul-intro-art,html[data-view-mode] .soul-companion .soul-intro .soul-intro-art{order:1;flex:0 0 auto;width:auto;height:100%;max-width:42%;margin:0;display:flex;align-items:center;justify-content:center}
+.soul-companion .soul-intro-art img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 4px 3px #80542a18);border:0;border-radius:0;background:transparent}
+.soul-companion .soul-intro .soul-kicker{color:var(--soul-hero-kicker);font-size:13px;line-height:1.5;letter-spacing:.13em;font-weight:700;margin:0;white-space:nowrap}
+.soul-companion .soul-intro h1{color:var(--soul-hero-ink);font-size:clamp(38px,5vw,58px);line-height:1.22;letter-spacing:.05em;margin:7px 0 9px;font-weight:750}
+.soul-companion .soul-intro-copy p:last-child{color:var(--soul-hero-muted);font-size:16px;line-height:1.65;margin:0}
+.soul-companion .soul-moon{display:none!important}
+@media(max-width:700px){
+ .soul-companion .soul-intro,html[data-view-mode] .soul-companion .soul-intro{margin:-16px -12px 0}
+ .soul-companion .soul-intro .soul-intro-content,html[data-view-mode] .soul-companion .soul-intro .soul-intro-content{height:148px;gap:12px;justify-content:space-around;padding:8px 14px}
+ .soul-companion .soul-intro h1{font-size:34px}.soul-companion .soul-intro .soul-kicker{font-size:12px}.soul-companion .soul-intro-copy p:last-child{font-size:15px;line-height:1.6}
+}
+@media(max-width:359px){.soul-companion .soul-intro,html[data-view-mode] .soul-companion .soul-intro{margin-inline:-9px}.soul-companion .soul-intro h1{font-size:30px}.soul-companion .soul-intro-copy p:last-child{font-size:13px}}
+@media(min-width:701px){html[data-view-mode="mobile"] .soul-companion .soul-intro{margin-inline:-20px}html[data-view-mode="mobile"] .soul-companion .soul-intro .soul-intro-content{height:148px;gap:12px;justify-content:space-around;padding:8px 14px}html[data-view-mode="mobile"] .soul-companion .soul-intro h1{font-size:34px}html[data-view-mode="mobile"] .soul-companion .soul-intro .soul-kicker{font-size:12px}html[data-view-mode="mobile"] .soul-companion .soul-intro-copy p:last-child{font-size:15px}}
