@@ -537,3 +537,15 @@ html[data-view-mode="mobile"] body:has([data-accounting-view="category"], [data-
 html[data-view-mode="desktop"] .site-ordinary-footer{padding-bottom:calc(122px + env(safe-area-inset-bottom,0px))}
 html[data-view-mode="desktop"] .site-ordinary-footer-copy{flex-direction:row;justify-content:space-between;gap:14px;padding-inline:8px}
 .site-shell:has(> footer.site-ordinary-footer):not(:has(> .site-bottom-nav)) > footer.site-ordinary-footer{padding-bottom:14px}
+
+/* Desktop computer layout: the original top menu remains available, so the
+   fixed seven-item phone dock and its dedicated safe area are unnecessary.
+   Respect the existing view-mode toggle and keep the dock on touch devices
+   (including tablet/phone desktop mode) and manually selected mobile mode. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  html[data-view-mode="desktop"] body.site-shell > .site-bottom-nav { display: none; }
+  html[data-view-mode="desktop"] body.site-shell:has(> .site-bottom-nav) > .site-content { padding-bottom: 0; }
+  html[data-view-mode="desktop"] body.site-shell:has(> .site-bottom-nav) > .site-ordinary-footer { padding-bottom: 14px; }
+  html[data-view-mode="desktop"] body.site-shell:has(> .site-bottom-nav) > .story-ending-footer > .story-ending-footer-copy { padding-bottom: 24px; }
+  html[data-view-mode="desktop"]:has(body.site-shell > .site-bottom-nav):has([data-accounting-root]) { scroll-padding-bottom: 0; }
+}
