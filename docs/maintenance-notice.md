@@ -1,0 +1,7 @@
+# Website maintenance notice status
+
+Normal site browsing is unchanged. The status is read from the existing public repository's dedicated `site-maintenance-status` branch, `maintenance-status.json`. It contains no private or customer data, is not part of a Pages deployment, and is inactive by default.
+
+To enable for an approved real maintenance window, replace the file using its current blob SHA. Set `schemaVersion: 1`, `active: true`, a new non-personal unique `windowId` using letters/digits/underscore/hyphen, and valid timezone-qualified ISO-8601 `startsAt` and `endsAt` with a maximum seven-day window. Both timestamps are required: missing, future, expired, malformed, or oversized windows never display. To end early, set `active: false`; do not reuse a window ID for new maintenance. A status-only commit need not redeploy Pages. Never turn on for an illustrative preview alone.
+
+The browser fetches the file on shared official site mount and every minute while visible, with a minute-level cache key and no credentials or referrer. Allow for network/CDN lag and browser clock skew; this is a visitor notice, intentionally not a site-access restriction. Unavailable or malformed status never blocks the site. It expires locally even without a subsequent network response, and each window opens at most once per browser-tab session; the user can dismiss it immediately. Independent HTML demo sites are not included.
