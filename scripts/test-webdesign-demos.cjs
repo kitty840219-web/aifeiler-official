@@ -632,5 +632,42 @@ for(const width of [320,390,430,1280])for(const theme of ['light','dark']){
  await p.close();console.log('Contact editorial real QR/LINE/local form/hero alignment/bottom safe area',width,theme,'PASS');
 }
 
+ // Ebook: approved public 10-page sample only, matching gallery counts, safe locked redemption.
+ for(const width of [320,390,1280])for(const theme of ['light','dark']){
+   const base='http://127.0.0.1:'+http.address().port;
+   const p=await b.newPage({viewport:{width,height:900},deviceScaleFactor:1,isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
+   await p.route('**/*',r=>{const request=r.request(),u=new URL(request.url());return u.origin===base&&request.resourceType()!=='media'&&!/\.(?:mp4|m4a|mp3|wav|ogg|aac|webm)(?:$|\?)/i.test(u.pathname)&&!u.pathname.endsWith('/analytics.js')?r.continue():r.abort()});
+   await p.addInitScript(theme=>{localStorage.setItem('aifeiler.theme.v2',theme);localStorage.setItem('aifeiler-analytics-optout-v1','1');sessionStorage.setItem('aifeiler-view-mode-v2',innerWidth>=768?'desktop':'mobile');HTMLMediaElement.prototype.play=function(){return Promise.resolve()};HTMLMediaElement.prototype.pause=function(){}},theme);
+   await p.goto(base+'/works/catalog/',{waitUntil:'domcontentloaded'});
+   const group=p.getByRole('group',{name:'商品一覽'});await group.waitFor();
+   const ids=await group.locator(':scope > a').evaluateAll(a=>a.slice(0,5).map(x=>x.getAttribute('href').split('/').filter(Boolean).at(-1)));
+   assert.deepEqual(ids,['custom-web-design','line-official-account-design','custom-record-card','social-content-design','ai-game-website-ebook']);
+   const card=group.locator('a[href="/works/catalog/ai-game-website-ebook/"]');assert.match(await card.innerText(),/NT\$380/);await card.click();
+   const heading=p.getByRole('heading',{name:/用 AI 做出我的第一個遊戲網站/});await heading.waitFor();
+   assert.equal(await p.locator('[data-product-price]').innerText(),'NT$380');
+   assert.equal(await p.locator('button[aria-label^="第 "][aria-label$=" 張商品DM"]').count(),9);
+   await p.getByRole('button',{name:'第 9 張商品DM',exact:true}).click();
+   assert.equal(await p.locator('img[alt$="商品圖 9"]').count(),1);
+   await p.getByRole('button',{name:'第 1 張商品DM',exact:true}).click();
+   const links=p.locator('[role="tabpanel"] a[href*="/images/catalog/ai-game-website-ebook/"]');
+   assert.deepEqual(await links.evaluateAll(a=>a.map(x=>x.getAttribute('href').split('/').at(-1))),Array.from({length:11},(_,i)=>String(i).padStart(2,'0')+'.webp'));
+   await links.evaluateAll(async a=>{await Promise.all(a.map(x=>{let i=x.querySelector('img');i.loading='eager';return i.decode()}))});
+   assert.ok(await links.evaluateAll(a=>a.every(x=>x.querySelector('img').naturalWidth===1200)));
+   assert.equal(await p.getByRole('link',{name:'前往蝦皮',exact:true}).count(),0);
+   await p.getByRole('tab',{name:'交付資訊'}).click();assert.match(await p.getByRole('tabpanel').innerText(),/本商品採用數位交付，無實體寄送/);
+   await p.getByRole('button',{name:/免費試閱前10頁/}).click();await p.locator('#ebook-preview').waitFor();
+   const redeem=p.getByRole('button',{name:'線上下單／領取電子書'});await redeem.click();const dlg=p.getByRole('dialog');await dlg.waitFor();
+   assert.match(await dlg.innerText(),/付款與下載功能尚未開放/);assert.match(await dlg.innerText(),/通關密碼/);
+   await dlg.getByLabel('請輸入電子書驗證密碼',{exact:true}).fill('QA_INVALID_SAMPLE');
+   await dlg.getByRole('button',{name:'驗證並領取電子書'}).click();
+   assert.match(await dlg.innerText(),/目前尚未開放驗證與下載/);
+   assert.equal(await dlg.locator('input').inputValue(),'');assert.equal(await p.locator('a[href$=".pdf"]').count(),0);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(width===390||width===1280)await p.screenshot({path:dest+'/ebook-redemption-'+width+'-'+theme+'.png'});
+   await dlg.getByRole('button',{name:'關閉領取電子書'}).click();await dlg.waitFor({state:'hidden'});
+   await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));if(width===390||width===1280)await p.screenshot({path:dest+'/ebook-product-'+width+'-'+theme+'.png'});
+   await p.close();console.log('Ebook catalog + 9/11 image counts + password gate locked',width,theme,'PASS');
+ }
+
 }finally{await b.close();http.close()}})().catch(e=>{console.error(e);process.exit(1)});
 
