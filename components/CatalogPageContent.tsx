@@ -10,7 +10,7 @@ const catalogAnnouncement = [
 ];
 
 export default function CatalogPageContent() {
-  return <div className="min-h-screen bg-night-dark">
+  return <div className={`${styles.page} min-h-screen bg-night-dark`} data-catalog-page>
     <section className={styles.top} aria-labelledby="catalog-hero-title">
       <div data-catalog-masthead className={styles.masthead}>
         <div data-catalog-hero-copy className={styles.copy}>
@@ -30,7 +30,7 @@ export default function CatalogPageContent() {
         </div>
       </div>
     </section>
-    <section className="site-section relative overflow-hidden bg-night-dark pb-16 pt-4">
+    <section className={`${styles.list} site-section relative overflow-hidden bg-night-dark pb-16 pt-4`} data-catalog-list-section>
       <div className="bg-stars pointer-events-none absolute inset-0 opacity-50" />
       <div className="relative mx-auto max-w-[92rem] px-4"><ProductCatalog /></div>
     </section>

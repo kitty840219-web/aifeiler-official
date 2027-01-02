@@ -51,3 +51,10 @@
 @media(max-width:359px) {
   .copy h1, :global(html[data-view-mode="mobile"]) .copy h1 { font-size: 30px; }
 }
+
+/* Continue the approved article night field beneath the catalog masthead.
+   Keep existing star overlay, paper product cards, and every light color. */
+:global(html:not([data-theme="light"])) .page,
+:global(html:not([data-theme="light"])) .list {
+  background-color: #11172e;
+}

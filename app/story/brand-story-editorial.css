@@ -344,10 +344,10 @@ html:not([data-theme="light"]) .brand-story-v6 .archive-img{background:#5569683d
 .brand-story-v6 #history .timeline article:nth-child(3n){background:#ebe6ee;border-color:#b3a8c176}
 .brand-story-v6 .archive-img{background:#e6e3d7aa}
 .brand-story-v6 .timeline b,.brand-story-v6 .chapter-index{color:#8b713f}
-html:not([data-theme="light"]) .brand-story-v6{--book-paper:#302d43;--book-ink:#f0e7d4;--book-gold:#d8bf91;--book-sage:#a2af99;--book-deep:#242238;--book-muted:#ded8de;background-color:var(--book-paper);background-image:repeating-linear-gradient(115deg,#f5e8c608 0,#f5e8c608 1px,transparent 1px,transparent 7px),radial-gradient(ellipse at 8% 4%,#81709139 0,transparent 40%),radial-gradient(ellipse at 84% 50%,#555e5b36 0,transparent 60%)}
+html:not([data-theme="light"]) .brand-story-v6{--book-paper:#11172e;--book-ink:#f0e7d4;--book-gold:#d8bf91;--book-sage:#a2af99;--book-deep:#242238;--book-muted:#ded8de;background-color:var(--book-paper);background-image:radial-gradient(circle at 15% 10%,#e6d0a580 0 1px,transparent 1.5px),radial-gradient(circle at 76% 36%,#e6d0a580 0 1px,transparent 1.5px);background-size:140px 190px,173px 213px}
 html:not([data-theme="light"]) .brand-story-v6 .hero-copy h1.hero-thought>span,html:not([data-theme="light"]) .brand-story-v6 .hero-copy h1.hero-thought>span:last-child{color:#f4ead8}
 html:not([data-theme="light"]) .brand-story-v6 .hero-copy .hero-marquee{color:#d8bf91;border-color:#d0b7884d}
-html:not([data-theme="light"]) .brand-story-v6 .manifesto,html:not([data-theme="light"]) .brand-story-v6 .cta{background-color:#28243d;background-image:radial-gradient(ellipse at 72% 10%,#70677b3a 0,transparent 65%),repeating-linear-gradient(109deg,#ece0b908 0,#ece0b908 1px,transparent 1px,transparent 7px)}
+html:not([data-theme="light"]) .brand-story-v6 .manifesto,html:not([data-theme="light"]) .brand-story-v6 .cta{background-color:#28243d;background-image:radial-gradient(ellipse at 72% 10%,#70677b3a 0,transparent 65%)}
 html:not([data-theme="light"]) .brand-story-v6 #history .timeline article:nth-child(3n+1){background:#433d48;border-color:#907d5b78}
 html:not([data-theme="light"]) .brand-story-v6 #history .timeline article:nth-child(3n+2){background:#3c4948;border-color:#82957969}
 html:not([data-theme="light"]) .brand-story-v6 #history .timeline article:nth-child(3n){background:#494157;border-color:#8e80a176}
