@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, useCallback, type KeyboardEvent as ReactKe
 import portfolioManifest from "@/lib/data/portfolioManifest.json";
 import { BOOK_TOTAL_PAGES, bookImage } from "@/lib/data/book";
 import ShortsCarousel from "@/components/ShortsCarousel";
+import BrandClosing from "@/components/BrandClosing";
 import { asset } from "@/lib/basePath";
 import "./brand-story-editorial.css";
 
@@ -244,20 +245,7 @@ export default function BrandStoryEditorial() {
 </div>
 </section>
 </div>
-<section className="cta">
-<div>
-<h2 className="closing-heading">
-<span>讓你的故事，</span>
-<span>也有自己的光。</span>
-</h2>
-<p>從一段文字、一個角色，到想像中的品牌，我們一起把它做成有溫度的作品。</p>
-<div className="actions">
-<a className="primary" href="/website-collaboration/" target="_blank" rel="noopener">查看網站與合作作品</a>
-<a className="outline" href="https://line.me/R/ti/p/@153yhemn" target="_blank" rel="noopener">洽談合作</a>
-</div>
-</div>
-<Image src={asset("/images/brand/story-outro-new.webp")} width={1536} height={1024} unoptimized alt="全新艾飛樂風格紙藝插畫：小艾與藍鳥飛向晨光" />
-</section>
+<BrandClosing className="cta" />
 </div>
  {reader === "portfolio" && <StoryArchiveModal key="portfolio" kind="portfolio" onClose={closePortfolio} returnFocus={returnPortfolioFocus} />}
  {reader === "book" && <StoryArchiveModal key="book" kind="book" onClose={closePortfolio} returnFocus={returnBookFocus} />}

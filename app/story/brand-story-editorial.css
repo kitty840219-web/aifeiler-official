@@ -582,3 +582,7 @@ html:not([data-theme="light"]) .brand-story-v6 #story,
 html:not([data-theme="light"]) .brand-story-v6 #creator {
   background: transparent;
 }
+
+/* The common ending now follows the same navy night canvas. */
+html:not([data-theme="light"]) .brand-story-v6 .cta { background-color: #11172e; background-image: none; }
+html:not([data-theme="light"]) .story-ending-footer { background: #11172e; }

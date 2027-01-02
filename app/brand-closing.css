@@ -1,0 +1,72 @@
+/* One owner-approved ending on every ordinary official page. Independent
+   games and demos retain their existing footer. */
+.site-ordinary-footer.site-brand-ending-footer {
+  padding-top: 0;
+  padding-inline: 0;
+  background-color: #514a67;
+  color: #fff5e7;
+}
+html:not([data-theme="light"]) .site-ordinary-footer.site-brand-ending-footer {
+  background-color: #11172e;
+}
+.site-brand-ending {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 38px;
+  max-width: 1152px;
+  padding: 62px 24px 24px;
+  margin: 0 auto;
+  color: #f5e6ca;
+}
+.site-brand-ending > div { width:100%; }
+.site-brand-ending .closing-heading {
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.45;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.site-brand-ending .closing-heading span { display: block; }
+.site-brand-ending p {
+  max-width: 720px;
+  color: #f0e3cf;
+  margin: 16px auto 24px;
+  font-size: clamp(16px, 1.8vw, 19px);
+  line-height: 1.9;
+}
+.site-brand-ending .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 12px; }
+.site-brand-ending .actions a {
+  display: inline-flex; justify-content: center; align-items: center;
+  border: 1px solid #e6c095; border-radius: 6px; padding: 12px 18px;
+  min-height: 46px; font-family: inherit; font-weight: 700; font-size: 15px;
+  line-height: 1.5; text-decoration: none; white-space: normal;
+}
+.site-brand-ending .primary { background: #e6c095; color: #253749; }
+.site-brand-ending .outline { background: transparent; color: #fff4de; }
+.site-brand-ending .actions a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.site-brand-ending img { display: block; width: 100%; max-width: 980px; height: auto; margin: 0 auto; object-fit: contain; }
+.site-brand-ending-footer .site-ordinary-footer-copy {
+  color: #fff5e7;
+  padding: 8px 16px 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+html[data-view-mode="desktop"] .site-brand-ending-footer .site-ordinary-footer-copy {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 16px;
+}
+@media(max-width:640px) {
+  .site-brand-ending { padding: 44px 16px 20px; gap: 24px; }
+  .site-brand-ending .closing-heading { font-size: clamp(28px, 8vw, 39px); }
+  .site-brand-ending-footer .site-ordinary-footer-copy { font-size: 13px; }
+}
+html[data-view-mode="mobile"] .site-brand-ending { padding: 44px 16px 20px; gap: 24px; }
+html[data-view-mode="mobile"] .site-brand-ending .closing-heading { font-size: 31px; }

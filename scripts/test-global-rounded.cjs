@@ -85,17 +85,22 @@ async function platforms(cdp,selector){
      if(width===390||width===1280){await p.screenshot({path:path.join(outDir,'catalog-masthead-'+width+'-'+theme+'.png')});await p.locator('nav[aria-label="浮動快捷連結"]').screenshot({path:path.join(outDir,'social-labels-'+width+'-'+theme+'.png')});}
      console.log('CATALOG MATCH ARTICLE MASTHEAD / UNFRAMED SOCIAL LABELS',width,theme,'PASS');
     }
-    // Footer is shared by ordinary official pages, but the purple story close is independent.
+    const ending=p.locator('[data-brand-closing]');assert.equal(await ending.count(),1,name+' one brand ending');
+    assert.equal(await ending.getByRole('heading').count(),1);assert.match(await ending.locator('h2').textContent(),/讓你的故事，也有自己的光。/);assert.equal(await ending.getByText('從一段文字、一個角色，到想像中的品牌，我們一起把它做成有溫度的作品。',{exact:true}).count(),1);
+    assert.equal(await ending.getByRole('link',{name:'查看網站與合作作品',exact:true}).getAttribute('href'),'/website-collaboration/');assert.equal(await ending.getByRole('link',{name:'洽談合作',exact:true}).getAttribute('href'),'https://line.me/R/ti/p/@153yhemn');assert.match(await ending.locator('img').getAttribute('src'),/story-outro-new\.webp$/);
+    if(name!=='story')assert.equal(await p.locator('footer [data-brand-closing]').count(),1,name+' shared footer placement');
+    if(name==='story'||['catalog','contact','soul'].includes(name)){await ending.scrollIntoViewIfNeeded();const box=await ending.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1,name+' ending overflow');if([390,1280].includes(width))await ending.screenshot({path:path.join(outDir,'brand-ending-'+name+'-'+width+'-'+theme+'.png')});}
+    // One complete brand ending and original dock-safe footer spacing.
     if(name==='story'){
      const storyFooter=p.locator('footer.story-ending-footer');await storyFooter.waitFor();assert.equal(await storyFooter.getByText('重新觀看開場畫面',{exact:true}).count(),0);
-     assert.equal(await storyFooter.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(81, 74, 103)':'rgb(40, 36, 61)');if(width>=768)assert.equal(await storyFooter.locator('.story-ending-footer-copy').evaluate(f=>parseFloat(getComputedStyle(f).paddingBottom)),24);
+     assert.equal(await storyFooter.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(81, 74, 103)':'rgb(17, 23, 46)');if(width>=768)assert.equal(await storyFooter.locator('.story-ending-footer-copy').evaluate(f=>parseFloat(getComputedStyle(f).paddingBottom)),24);
     }else{
-     const footer=p.locator('footer.site-ordinary-footer');await footer.waitFor();assert.equal(await footer.getByText('重新觀看開場畫面',{exact:true}).count(),0);assert.match(await footer.locator('.site-ordinary-footer-copy').innerText(),/©\s*20\d{2}\s*艾飛樂語錄/);
-     assert.equal(await footer.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(253, 249, 240)':'rgb(24, 21, 66)');
+     const footer=p.locator('footer.site-ordinary-footer');await footer.waitFor();assert.equal(await footer.getByText('重新觀看開場畫面',{exact:true}).count(),0);assert.match(await footer.locator('.site-ordinary-footer-copy').innerText(),/2027 艾飛樂語錄｜艾飛樂數位文創工作室/);assert.equal(await footer.getByText('用插畫與文字陪你走過每個夜晚',{exact:true}).count(),1);assert.doesNotMatch(await footer.innerText(),/©|每個黑夜/);
+     assert.equal(await footer.evaluate(f=>getComputedStyle(f).backgroundColor),theme==='light'?'rgb(81, 74, 103)':'rgb(17, 23, 46)');
      assert.equal(await p.locator('main.site-content').evaluate(m=>parseFloat(getComputedStyle(m).paddingBottom)),0);
      if(name!=='home'){
       await p.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await p.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res))));
-      const geometry=await footer.evaluate(f=>{const r=f.getBoundingClientRect(),copy=f.querySelector('.site-ordinary-footer-copy').getBoundingClientRect(),dock=document.querySelector('.site-bottom-nav'),nav=dock&&getComputedStyle(dock).display!=='none'?dock.getBoundingClientRect():null;return{topInset:copy.top-r.top,copyBottom:copy.bottom,navTop:nav?.top??null,footBottom:r.bottom,viewport:innerHeight,footerPadding:parseFloat(getComputedStyle(f).paddingBottom)}});
+      const geometry=await footer.evaluate(f=>{const r=f.getBoundingClientRect(),ending=f.querySelector('[data-brand-closing]').getBoundingClientRect(),copy=f.querySelector('.site-ordinary-footer-copy').getBoundingClientRect(),dock=document.querySelector('.site-bottom-nav'),nav=dock&&getComputedStyle(dock).display!=='none'?dock.getBoundingClientRect():null;return{topInset:copy.top-ending.bottom,copyBottom:copy.bottom,navTop:nav?.top??null,footBottom:r.bottom,viewport:innerHeight,footerPadding:parseFloat(getComputedStyle(f).paddingBottom)}});
       assert.ok(geometry.topInset<=14&&geometry.topInset>=0,name+' copyright not moved up '+JSON.stringify(geometry));
       if(geometry.navTop!==null)assert.ok(geometry.copyBottom<=geometry.navTop-3&&geometry.navTop-geometry.copyBottom<=45,name+' copyright blocked or excessive gap '+JSON.stringify(geometry));else if(width>=768&&name!=='catalog-detail')assert.equal(geometry.footerPadding,14,name+' desktop nav safe area removed');
       if([390,1280,1440].includes(width)&&['articles','contact'].includes(name))await p.screenshot({path:path.join(outDir,'ordinary-footer-'+name+'-'+width+'-'+theme+'.png')});
