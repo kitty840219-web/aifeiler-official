@@ -100,6 +100,11 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
   const expected=slug==='new-year'?'/new-year-2027/':slug==='forest'?'https://www.aifeiler-design.com/forest-adventure/?game=1&share=2':'/demo/web-design/'+slug+'/';
   assert.equal(await link.getAttribute('href'),expected);
   if(slug==='travel'){
+    const switcher=dialog.locator('[data-related-switch]');await switcher.waitFor();const agencyTab=switcher.getByRole('button',{name:'艾飛樂旅行社',exact:true}),plannerTab=switcher.getByRole('button',{name:'艾飛樂自由行網站',exact:true});
+    assert.equal(await agencyTab.getAttribute('aria-pressed'),'true');assert.equal(await plannerTab.getAttribute('aria-pressed'),'false');assert.equal(await dialog.locator('[data-related-portfolio-intro]').count(),0);assert.ok(await dialog.locator('[data-preview-screen]').count()>=3);
+    const tabsOrder=await dialog.evaluate(d=>!!(d.querySelector('[data-related-switch]').compareDocumentPosition(d.querySelector('[data-preview-screen]'))&Node.DOCUMENT_POSITION_FOLLOWING));assert.equal(tabsOrder,true);
+    await switcher.scrollIntoViewIfNeeded();await dialog.screenshot({path:dest+'/portfolio-travel-switch-'+size+'.png'});
+    await plannerTab.click();assert.equal(await plannerTab.getAttribute('aria-pressed'),'true');assert.equal(await agencyTab.getAttribute('aria-pressed'),'false');assert.equal(await dialog.locator('[data-preview-screen]').count(),0);
     const related=dialog.locator('[data-related-portfolio-intro]');await related.waitFor();
     await related.getByRole('heading',{name:'艾飛樂自由行旅遊規劃',exact:true}).waitFor();
     await related.locator('[data-related-preview-screen]').first().waitFor();
@@ -116,7 +121,8 @@ for(const [size,viewport] of Object.entries({desktop:{width:1280,height:900},mob
     await second.scrollIntoViewIfNeeded();const a=await link.boundingBox(),b=await second.boundingBox();assert.ok(a&&b&&b.x>a.x&&Math.abs(a.y-b.y)<2,'travel CTAs should be side by side');
     assert.ok(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1));await dialog.screenshot({path:dest+'/portfolio-travel-planner-dual-cta-'+size+'.png'});
     if(size==='desktop'){const popupPromise=p.waitForEvent('popup');await second.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/travel-planner\//);assert.match(await popup.title(),/自由行旅遊規劃/);await popup.close();}
-  }else{assert.equal(await dialog.locator('[data-related-portfolio-intro],[data-related-preview-visit]').count(),0)}
+    await agencyTab.scrollIntoViewIfNeeded();await agencyTab.click();assert.equal(await agencyTab.getAttribute('aria-pressed'),'true');assert.ok(await dialog.locator('[data-preview-screen]').count()>=3);assert.equal(await related.count(),0);assert.equal(await second.getAttribute('href'),'/travel-planner/');
+  }else{assert.equal(await dialog.locator('[data-related-portfolio-intro],[data-related-preview-visit],[data-related-switch]').count(),0)}
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   if(slug==='travel'||slug==='freight'||slug==='finance-hr')await dialog.screenshot({path:dest+'/portfolio-intro-'+slug+'-'+size+'.png'});
   if(size==='desktop'&&slug==='architecture'){const popupPromise=p.waitForEvent('popup');await link.click();const popup=await popupPromise;await popup.waitForLoadState('domcontentloaded');assert.match(popup.url(),/\/demo\/web-design\/architecture\//);assert.match(await popup.locator('.demo-note').textContent(),/網站參考模板作品/);await popup.close();}
